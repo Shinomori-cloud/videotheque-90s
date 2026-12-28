@@ -6,6 +6,7 @@
   const CLES_STOCKAGE = {
     URL_API: 'vhs90_url_api',
     CODE_SECRET: 'vhs90_code_secret',
+    CLE_TMDB: 'vhs90_cle_tmdb',
     CACHE_CATALOGUE: 'vhs90_cache_catalogue',
     CACHE_CONFIG: 'vhs90_cache_config',
     DATE_SYNCHRO: 'vhs90_date_synchro'
@@ -18,13 +19,15 @@
         Lecteur_Prefere: 'VLC',
         Chemin_Base_Telephone: '/storage/emulated/0/Movies/Videotheque',
         Dernier_Scan_Disque: 'Aucun scan effectué',
-        Dernier_Scan_Telephone: 'Aucun scan effectué'
+        Dernier_Scan_Telephone: 'Aucun scan effectué',
+        Cle_API_TMDB: ''
       },
       filtresCatalogue: {
         recherche: '',
         support: 'TOUS',
         categorie: 'TOUTES',
-        tri: 'TITRE_ASC'
+        tri: 'TITRE_ASC',
+        modeAffichage: 'RAYONS'
       },
       vueActive: 'accueil',
       dossierDisqueHandle: null,
@@ -153,6 +156,15 @@
         urlApi: (localStorage.getItem(CLES_STOCKAGE.URL_API) || '').trim(),
         codeSecret: (localStorage.getItem(CLES_STOCKAGE.CODE_SECRET) || '').trim()
       };
+    },
+
+    /**
+     * Récupère la clé API TMDB (priorité au stockage local, repli sur la config Google Sheets)
+     */
+    obtenirCleTmdb: function () {
+      const locale = (localStorage.getItem(CLES_STOCKAGE.CLE_TMDB) || '').trim();
+      if (locale) return locale;
+      return String((App.etat.config && App.etat.config.Cle_API_TMDB) || '').trim();
     },
 
     /**
@@ -405,6 +417,12 @@
       const ids = App.obtenirIdentifiantsApi();
       document.getElementById('champ-url-api').value = ids.urlApi;
       document.getElementById('champ-code-secret').value = ids.codeSecret;
+
+      const champTmdb = document.getElementById('champ-cle-tmdb');
+      if (champTmdb) {
+        champTmdb.value = App.obtenirCleTmdb();
+      }
+
       document.getElementById('champ-chemin-tel').value =
         App.etat.config.Chemin_Base_Telephone || '/storage/emulated/0/Movies/Videotheque';
       document.getElementById('select-lecteur').value =
@@ -421,11 +439,13 @@
     },
 
     /**
-     * Valide et enregistre les réglages de connexion et de lecteur vidéo
+     * Valide et enregistre les réglages de connexion, TMDB et lecteur vidéo
      */
     enregistrerReglages: async function () {
       const urlApi = document.getElementById('champ-url-api').value.trim();
       const codeSecret = document.getElementById('champ-code-secret').value.trim();
+      const champTmdb = document.getElementById('champ-cle-tmdb');
+      const cleTmdb = champTmdb ? champTmdb.value.trim() : '';
       const cheminTel = document.getElementById('champ-chemin-tel').value.trim() || '/storage/emulated/0/Movies/Videotheque';
       const lecteur = document.getElementById('select-lecteur').value || 'VLC';
 
@@ -441,6 +461,11 @@
 
       localStorage.setItem(CLES_STOCKAGE.URL_API, urlApi);
       localStorage.setItem(CLES_STOCKAGE.CODE_SECRET, codeSecret);
+      if (cleTmdb) {
+        localStorage.setItem(CLES_STOCKAGE.CLE_TMDB, cleTmdb);
+      } else {
+        localStorage.removeItem(CLES_STOCKAGE.CLE_TMDB);
+      }
 
       const btnSave = document.getElementById('btn-enregistrer-reglages');
       App.definirChargementBouton(btnSave, true, 'Connexion…');
@@ -448,7 +473,8 @@
       try {
         await App.appelerApi('MAJ_CONFIG', {
           Lecteur_Prefere: lecteur,
-          Chemin_Base_Telephone: cheminTel
+          Chemin_Base_Telephone: cheminTel,
+          Cle_API_TMDB: cleTmdb
         });
         await App.appelerApi('CHARGER_CATALOGUE', {});
         App.fermerModaleReglages();
@@ -504,7 +530,10 @@
       });
     }
 
-    // 4. Initialisation des 3 modules visuels dédiés
+    // 4. Initialisation des modules visuels dédiés
+    if (window.MoteurTmdb && typeof window.MoteurTmdb.initialiser === 'function') {
+      window.MoteurTmdb.initialiser();
+    }
     if (window.VueAccueil && typeof window.VueAccueil.initialiser === 'function') {
       window.VueAccueil.initialiser();
     }
