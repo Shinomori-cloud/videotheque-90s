@@ -1,5 +1,5 @@
 /**
- * MODULE VUE FICHIERS : SCAN MANUEL, COPIE USB -> TÉLÉPHONE & SUPPRESSION LOCALE
+ * MODULE VUE FICHIERS : SCAN MANUEL (PC & ANDROID), COPIE USB -> TEL & SUPPRESSION
  */
 (function () {
   const EXTENSIONS_VIDEO = [
@@ -7,13 +7,65 @@
     '.webm', '.m4v', '.mpg', '.mpeg', '.ts', '.3gp', '.vob', '.divx'
   ];
 
+  const ACCEPT_VIDEO_ANDROID = 'video/*,' + EXTENSIONS_VIDEO.join(',');
+
   const VueFichiers = {
     operationEnCours: false,
+    inputAndroidDisque: null,
+    inputAndroidTel: null,
+
+    /**
+     * Indique si le navigateur prend en charge l'accès natif aux dossiers (PC / certains Chrome)
+     */
+    supporteAccesDossierNatif: function () {
+      return typeof window.showDirectoryPicker === 'function';
+    },
+
+    /**
+     * Crée les sélecteurs multi-fichiers compatibles Android (Chrome & Hermit)
+     */
+    creerSelecteursAndroid: function () {
+      if (!VueFichiers.inputAndroidDisque) {
+        const inpDisque = document.createElement('input');
+        inpDisque.type = 'file';
+        inpDisque.multiple = true;
+        inpDisque.accept = ACCEPT_VIDEO_ANDROID;
+        inpDisque.className = 'masque';
+        document.body.appendChild(inpDisque);
+
+        inpDisque.addEventListener('change', function () {
+          if (inpDisque.files && inpDisque.files.length > 0) {
+            const btnScan = document.getElementById('btn-scanner-disque');
+            VueFichiers.lancerScanListeFichiers('DISQUE', inpDisque.files, btnScan);
+          }
+        });
+        VueFichiers.inputAndroidDisque = inpDisque;
+      }
+
+      if (!VueFichiers.inputAndroidTel) {
+        const inpTel = document.createElement('input');
+        inpTel.type = 'file';
+        inpTel.multiple = true;
+        inpTel.accept = ACCEPT_VIDEO_ANDROID;
+        inpTel.className = 'masque';
+        document.body.appendChild(inpTel);
+
+        inpTel.addEventListener('change', function () {
+          if (inpTel.files && inpTel.files.length > 0) {
+            const btnScan = document.getElementById('btn-scanner-tel');
+            VueFichiers.lancerScanListeFichiers('TELEPHONE', inpTel.files, btnScan);
+          }
+        });
+        VueFichiers.inputAndroidTel = inpTel;
+      }
+    },
 
     /**
      * Branche tous les boutons de l'onglet Scan & USB
      */
     initialiser: function () {
+      VueFichiers.creerSelecteursAndroid();
+
       const selectMode = document.getElementById('mode-scan-disque');
       const groupePerso = document.getElementById('groupe-categorie-perso');
       if (selectMode && groupePerso) {
@@ -26,14 +78,22 @@
       const btnConnecterDisque = document.getElementById('btn-connecter-disque');
       if (btnConnecterDisque) {
         btnConnecterDisque.addEventListener('click', function () {
-          VueFichiers.connecterDossierDisque(btnConnecterDisque);
+          if (VueFichiers.supporteAccesDossierNatif()) {
+            VueFichiers.connecterDossierDisque(btnConnecterDisque);
+          } else {
+            VueFichiers.ouvrirSelecteurAndroid('DISQUE');
+          }
         });
       }
 
       const btnScannerDisque = document.getElementById('btn-scanner-disque');
       if (btnScannerDisque) {
         btnScannerDisque.addEventListener('click', function () {
-          VueFichiers.lancerScanHandle('DISQUE', btnScannerDisque);
+          if (VueFichiers.supporteAccesDossierNatif()) {
+            VueFichiers.lancerScanHandle('DISQUE', btnScannerDisque);
+          } else {
+            VueFichiers.ouvrirSelecteurAndroid('DISQUE');
+          }
         });
       }
 
@@ -41,12 +101,16 @@
       const inputSecoursDisque = document.getElementById('input-secours-disque');
       if (btnSecoursDisque && inputSecoursDisque) {
         btnSecoursDisque.addEventListener('click', function () {
+          if (!VueFichiers.supporteAccesDossierNatif()) {
+            VueFichiers.ouvrirSelecteurAndroid('DISQUE');
+            return;
+          }
           inputSecoursDisque.value = '';
           inputSecoursDisque.click();
         });
         inputSecoursDisque.addEventListener('change', function () {
           if (inputSecoursDisque.files && inputSecoursDisque.files.length > 0) {
-            VueFichiers.lancerScanSecours('DISQUE', inputSecoursDisque.files, btnSecoursDisque);
+            VueFichiers.lancerScanListeFichiers('DISQUE', inputSecoursDisque.files, btnSecoursDisque);
           }
         });
       }
@@ -55,14 +119,22 @@
       const btnConnecterTel = document.getElementById('btn-connecter-tel');
       if (btnConnecterTel) {
         btnConnecterTel.addEventListener('click', function () {
-          VueFichiers.connecterDossierTelephone(btnConnecterTel);
+          if (VueFichiers.supporteAccesDossierNatif()) {
+            VueFichiers.connecterDossierTelephone(btnConnecterTel);
+          } else {
+            VueFichiers.ouvrirSelecteurAndroid('TELEPHONE');
+          }
         });
       }
 
       const btnScannerTel = document.getElementById('btn-scanner-tel');
       if (btnScannerTel) {
         btnScannerTel.addEventListener('click', function () {
-          VueFichiers.lancerScanHandle('TELEPHONE', btnScannerTel);
+          if (VueFichiers.supporteAccesDossierNatif()) {
+            VueFichiers.lancerScanHandle('TELEPHONE', btnScannerTel);
+          } else {
+            VueFichiers.ouvrirSelecteurAndroid('TELEPHONE');
+          }
         });
       }
 
@@ -70,17 +142,41 @@
       const inputSecoursTel = document.getElementById('input-secours-tel');
       if (btnSecoursTel && inputSecoursTel) {
         btnSecoursTel.addEventListener('click', function () {
+          if (!VueFichiers.supporteAccesDossierNatif()) {
+            VueFichiers.ouvrirSelecteurAndroid('TELEPHONE');
+            return;
+          }
           inputSecoursTel.value = '';
           inputSecoursTel.click();
         });
         inputSecoursTel.addEventListener('change', function () {
           if (inputSecoursTel.files && inputSecoursTel.files.length > 0) {
-            VueFichiers.lancerScanSecours('TELEPHONE', inputSecoursTel.files, btnSecoursTel);
+            VueFichiers.lancerScanListeFichiers('TELEPHONE', inputSecoursTel.files, btnSecoursTel);
           }
         });
       }
 
       VueFichiers.mettreAJourAffichageDossiers();
+    },
+
+    /**
+     * Ouvre directement le sélecteur de fichiers natif Android (sélection multiple)
+     */
+    ouvrirSelecteurAndroid: function (source) {
+      if (VueFichiers.operationEnCours) {
+        App.notifier('Un scan est déjà en cours, patiente quelques secondes.', 'alerte');
+        return;
+      }
+
+      if (source === 'DISQUE' && VueFichiers.inputAndroidDisque) {
+        App.notifier('Ouvre ton dossier USB, appui long sur une vidéo puis « Tout sélectionner ».', 'info', 4500);
+        VueFichiers.inputAndroidDisque.value = '';
+        VueFichiers.inputAndroidDisque.click();
+      } else if (source === 'TELEPHONE' && VueFichiers.inputAndroidTel) {
+        App.notifier('Ouvre Movies/Videotheque, appui long sur une vidéo puis « Tout sélectionner ».', 'info', 4500);
+        VueFichiers.inputAndroidTel.value = '';
+        VueFichiers.inputAndroidTel.click();
+      }
     },
 
     /**
@@ -160,42 +256,50 @@
     },
 
     /**
-     * Met à jour les encarts d'état des dossiers Disque et Téléphone
+     * Met à jour les encarts d'état LCD des dossiers Disque et Téléphone
      */
     mettreAJourAffichageDossiers: function () {
+      const modeNatif = VueFichiers.supporteAccesDossierNatif();
+
       const blocDisque = document.getElementById('etat-dossier-disque');
       if (blocDisque) {
-        const nomDisque = App.etat.dossierDisqueHandle
-          ? 'Connecté (« ' + App.echapperHtml(App.etat.dossierDisqueHandle.name) + ' »)'
-          : 'Non sélectionné dans cette session';
+        let statutDisque;
+        if (!modeNatif) {
+          statutDisque = 'Mode Android prêt (choisis la catégorie ci-dessous puis clique Scanner)';
+        } else if (App.etat.dossierDisqueHandle) {
+          statutDisque = 'Connecté (« ' + App.echapperHtml(App.etat.dossierDisqueHandle.name) + ' »)';
+        } else {
+          statutDisque = 'Non sélectionné dans cette session';
+        }
         const dernierDisque = App.echapperHtml(App.etat.config.Dernier_Scan_Disque || 'Aucun');
         blocDisque.innerHTML =
-          'Statut session : <strong>' + nomDisque + '</strong><br />' +
+          'Statut : <strong>' + statutDisque + '</strong><br />' +
           'Dernier scan : <span id="date-scan-disque">' + dernierDisque + '</span>';
       }
 
       const blocTel = document.getElementById('etat-dossier-tel');
       if (blocTel) {
-        const nomTel = App.etat.dossierTelHandle
-          ? 'Connecté (« ' + App.echapperHtml(App.etat.dossierTelHandle.name) + ' »)'
-          : 'Non connecté dans cette session';
+        let statutTel;
+        if (!modeNatif) {
+          statutTel = 'Mode Android prêt (clique Scanner pour sélectionner tes vidéos)';
+        } else if (App.etat.dossierTelHandle) {
+          statutTel = 'Connecté (« ' + App.echapperHtml(App.etat.dossierTelHandle.name) + ' »)';
+        } else {
+          statutTel = 'Non connecté dans cette session';
+        }
         const dernierTel = App.echapperHtml(App.etat.config.Dernier_Scan_Telephone || 'Aucun');
         blocTel.innerHTML =
-          'Statut session : <strong>' + nomTel + '</strong><br />' +
+          'Statut : <strong>' + statutTel + '</strong><br />' +
           'Dernier scan : <span id="date-scan-tel">' + dernierTel + '</span>';
       }
     },
 
     /**
-     * Ouvre le sélecteur de dossier Android/Chrome pour le disque dur USB (lecture)
+     * Ouvre le sélecteur de dossier natif (PC) pour le disque dur USB
      */
     connecterDossierDisque: async function (bouton) {
-      if (typeof window.showDirectoryPicker !== 'function') {
-        App.notifier(
-          'Ton navigateur ne prend pas en charge l’accès direct aux dossiers : utilise Chrome à jour ou le bouton « Mode scan alternatif ».',
-          'alerte',
-          6000
-        );
+      if (!VueFichiers.supporteAccesDossierNatif()) {
+        VueFichiers.ouvrirSelecteurAndroid('DISQUE');
         return false;
       }
 
@@ -220,15 +324,11 @@
     },
 
     /**
-     * Ouvre le sélecteur de dossier pour le téléphone avec permission lecture + écriture
+     * Ouvre le sélecteur de dossier natif (PC) pour le téléphone
      */
     connecterDossierTelephone: async function (bouton) {
-      if (typeof window.showDirectoryPicker !== 'function') {
-        App.notifier(
-          'Ouvre l’application dans Chrome sur ton Honor 200 pour autoriser la gestion directe du dossier Téléphone.',
-          'alerte',
-          6000
-        );
+      if (!VueFichiers.supporteAccesDossierNatif()) {
+        VueFichiers.ouvrirSelecteurAndroid('TELEPHONE');
         return false;
       }
 
@@ -240,15 +340,11 @@
         });
         App.etat.dossierTelHandle = handle;
         VueFichiers.mettreAJourAffichageDossiers();
-        App.notifier('Dossier Téléphone « ' + handle.name + ' » prêt (lecture, copie et suppression) !', 'succes');
+        App.notifier('Dossier Téléphone « ' + handle.name + ' » prêt !', 'succes');
         return true;
       } catch (err) {
         if (err && err.name !== 'AbortError') {
-          App.notifier(
-            'Accès refusé à ce dossier. Choisis un sous-dossier dédié (ex : Movies/Videotheque) plutôt que la racine d’Android.',
-            'erreur',
-            6000
-          );
+          App.notifier('Accès refusé à ce dossier : ' + err.message, 'erreur', 6000);
         }
         return false;
       } finally {
@@ -260,7 +356,6 @@
      * Détermine la catégorie et le sous-dossier d'une vidéo selon le mode choisi
      */
     deduireClassement: function (source, segmentsChemin) {
-      // segmentsChemin contient [dossier1, dossier2, ..., nomFichier]
       const dossiersParents = segmentsChemin.slice(0, -1);
 
       if (source === 'TELEPHONE') {
@@ -309,7 +404,7 @@
     },
 
     /**
-     * Parcourt récursivement un dossier sélectionné pour lister les vidéos
+     * Parcourt récursivement un dossier natif (PC) pour lister les vidéos
      */
     parcourirDossierRecursif: async function (dirHandle, segmentsParents, source, accumulateur) {
       for await (const entree of dirHandle.values()) {
@@ -349,7 +444,7 @@
     },
 
     /**
-     * Lance un scan manuel complet depuis le dossier connecté (Disque ou Téléphone)
+     * Lance un scan complet depuis le dossier natif connecté (PC)
      */
     lancerScanHandle: async function (source, bouton) {
       if (VueFichiers.operationEnCours) {
@@ -357,7 +452,6 @@
         return;
       }
 
-      // Si le dossier n'est pas encore sélectionné dans cette session, on ouvre le sélecteur
       if (source === 'DISQUE' && !App.etat.dossierDisqueHandle) {
         const ok = await VueFichiers.connecterDossierDisque(bouton);
         if (!ok) return;
@@ -380,7 +474,6 @@
       try {
         const fichiersTrouves = [];
         await VueFichiers.parcourirDossierRecursif(handleCible, [], source, fichiersTrouves);
-
         await VueFichiers.envoyerResultatsScan(source, fichiersTrouves);
       } catch (err) {
         App.notifier('Erreur pendant le scan : ' + err.message, 'erreur');
@@ -392,14 +485,14 @@
     },
 
     /**
-     * Mode de scan alternatif (via input webkitdirectory) si un support USB n'apparaît pas dans le sélecteur principal
+     * Traite les fichiers choisis via le sélecteur Android (Chrome / Hermit) ou le mode secours
      */
-    lancerScanSecours: async function (source, fileList, bouton) {
+    lancerScanListeFichiers: async function (source, fileList, bouton) {
       if (VueFichiers.operationEnCours) return;
 
       VueFichiers.operationEnCours = true;
       App.definirChargementBouton(bouton, true, 'Lecture…');
-      VueFichiers.afficherProgression(true, 'Analyse des fichiers sélectionnés…', 30, 'Filtrage des vidéos…');
+      VueFichiers.afficherProgression(true, 'Analyse des vidéos sélectionnées…', 30, 'Filtrage des fichiers…');
 
       try {
         const fichiersTrouves = [];
@@ -412,7 +505,6 @@
 
           const cheminBrut = String(f.webkitRelativePath || f.name);
           const morceaux = cheminBrut.split('/').filter(Boolean);
-          // Le premier segment de webkitRelativePath est le dossier choisi lui-même : on le retire
           const segmentsRelatifs = morceaux.length > 1 ? morceaux.slice(1) : morceaux;
           const classement = VueFichiers.deduireClassement(source, segmentsRelatifs);
 
@@ -430,7 +522,7 @@
 
         await VueFichiers.envoyerResultatsScan(source, fichiersTrouves);
       } catch (err) {
-        App.notifier('Erreur lors du scan alternatif : ' + err.message, 'erreur');
+        App.notifier('Erreur lors du scan : ' + err.message, 'erreur');
       } finally {
         VueFichiers.operationEnCours = false;
         VueFichiers.afficherProgression(false);
@@ -447,15 +539,15 @@
       const synchroniserAbsents = Boolean(elSync && elSync.checked);
 
       if (fichiersTrouves.length === 0 && !synchroniserAbsents) {
-        App.notifier('Aucune vidéo reconnue (.mp4, .mkv, .avi…) dans ce dossier.', 'alerte');
+        App.notifier('Aucune vidéo reconnue (.mp4, .mkv, .avi…) dans ta sélection.', 'alerte');
         return;
       }
 
       if (fichiersTrouves.length === 0 && synchroniserAbsents) {
         const confirmerVide = await App.demanderConfirmation({
-          titre: 'DOSSIER VIDE DÉTECTÉ',
+          titre: 'AUCUNE VIDÉO SÉLECTIONNÉE',
           texte:
-            'Aucune vidéo n’a été trouvée dans ce dossier. Veux-tu vraiment retirer les badges « ' +
+            'Aucune vidéo n’a été trouvée. Veux-tu vraiment retirer les badges « ' +
             (source === 'DISQUE' ? 'Sur le disque' : 'Sur le téléphone') + ' » correspondants ?',
           libelleConfirmer: 'Oui, synchroniser',
           classeBouton: 'btn-primaire'
@@ -488,10 +580,9 @@
     },
 
     /**
-     * Retrouve un FileHandle précis dans un dossier connecté (par chemin relatif, puis par nom + taille en secours)
+     * Retrouve un FileHandle précis dans un dossier natif (PC)
      */
     trouverFichierDansHandle: async function (racineHandle, cheminRelatif, nomFichierCible, tailleAttendue) {
-      // 1. Recherche directe via le chemin relatif enregistré
       if (cheminRelatif) {
         try {
           const segments = String(cheminRelatif).split('/').filter(Boolean);
@@ -503,11 +594,10 @@
           const fileHandle = await dossierCourant.getFileHandle(nomFinal, { create: false });
           return { dossierParent: dossierCourant, fileHandle: fileHandle, nomExact: nomFinal };
         } catch (e) {
-          // Si le dossier choisi par l'utilisateur est un sous-dossier différent de celui du scan, on passe à la recherche récursive
+          // Repli récursif ci-dessous
         }
       }
 
-      // 2. Recherche récursive de secours par nom exact (et taille si fournie)
       async function chercherRecursif(dirHandle) {
         for await (const entree of dirHandle.values()) {
           if (!entree || !entree.name || entree.name.charAt(0) === '.') continue;
@@ -532,9 +622,6 @@
       return await chercherRecursif(racineHandle);
     },
 
-    /**
-     * Nettoie un nom de sous-dossier pour éviter les caractères refusés par Android
-     */
     nettoyerNomDossier: function (nom) {
       return String(nom || 'Videos')
         .replace(/[<>:"/\\|?*]+/g, '-')
@@ -542,7 +629,7 @@
     },
 
     /**
-     * Copie un fichier vidéo du Disque USB vers le dossier du Téléphone par flux (compatible gros fichiers)
+     * Copie un fichier vidéo du Disque USB vers le Téléphone (direct sur PC, assisté sur Android)
      */
     copierVersTelephone: async function (idVideo, boutonDeclencheur) {
       if (VueFichiers.operationEnCours) {
@@ -556,18 +643,49 @@
         return;
       }
 
-      if (typeof window.showDirectoryPicker !== 'function') {
-        App.notifier('Ouvre l’application dans Chrome sur Android pour copier directement des fichiers.', 'alerte');
+      // Mode assisté Android (Chrome / Hermit bloque l'écriture directe sur la mémoire interne)
+      if (!VueFichiers.supporteAccesDossierNatif()) {
+        if (window.VueCatalogue && typeof VueCatalogue.copierDansPressePapiers === 'function') {
+          await VueCatalogue.copierDansPressePapiers(video.nomFichier);
+        }
+
+        const dossierTel = App.etat.config.Chemin_Base_Telephone || '/storage/emulated/0/Movies/Videotheque';
+        const valide = await App.demanderConfirmation({
+          titre: '📥 COPIER SUR TON HONOR 200',
+          texte:
+            'Android empêche les pages web d’écrire directement un film sur le téléphone. ' +
+            'Le nom du fichier (« ' + video.nomFichier + ' ») vient d’être copié. ' +
+            'Copie-le depuis ton disque USB vers « ' + dossierTel + ' » avec l’appli Fichiers du téléphone, puis clique ci-dessous pour activer le badge Téléphone.',
+          libelleConfirmer: 'C’est copié ! Activer le badge',
+          classeBouton: 'btn-cyan'
+        });
+
+        if (!valide) return;
+
+        App.definirChargementBouton(boutonDeclencheur, true, 'MAJ…');
+        try {
+          await App.appelerApi('MAJ_PRESENCE_TEL', {
+            idVideo: video.idVideo,
+            cleFichier: video.cleFichier,
+            surTelephone: true,
+            cheminRelatifTel: video.nomFichier
+          });
+          App.notifier('Badge mis à jour : disponible sur ton Honor 200 !', 'succes');
+        } catch (err) {
+          App.notifier('Erreur lors de la mise à jour : ' + err.message, 'erreur');
+        } finally {
+          App.definirChargementBouton(boutonDeclencheur, false);
+        }
         return;
       }
 
-      // Vérifie que les deux dossiers (Disque USB source et Téléphone destination) sont connectés
+      // Mode natif direct (PC / navigateurs compatibles showDirectoryPicker)
       if (!App.etat.dossierDisqueHandle || !App.etat.dossierTelHandle) {
         const pret = await App.demanderConfirmation({
           titre: '🔌 PRÉPARATION DU TRANSFERT USB -> TEL',
           texte:
             'Pour copier « ' + (video.titreAffiche || video.nomFichier) + ' » (' + (video.tailleLisible || '') + '), ' +
-            'assure-toi que ton disque dur est branché. Chrome va te demander de pointer le dossier du disque USB et/ou le dossier vidéo de ton Honor 200.',
+            'sélectionne le dossier du disque USB et le dossier vidéo de destination.',
           libelleConfirmer: 'Choisir les dossiers',
           classeBouton: 'btn-primaire'
         });
@@ -588,7 +706,7 @@
       App.naviguerVers('fichiers');
       VueFichiers.afficherProgression(
         true,
-        'Copie vers le Honor 200 : ' + (video.titreAffiche || video.nomFichier),
+        'Copie en cours : ' + (video.titreAffiche || video.nomFichier),
         2,
         'Recherche du fichier sur le disque USB…'
       );
@@ -596,7 +714,6 @@
       let fluxEcriture = null;
 
       try {
-        // 1. Localisation du fichier sur le disque USB
         const cibleSource = await VueFichiers.trouverFichierDansHandle(
           App.etat.dossierDisqueHandle,
           video.cheminRelatifDisque,
@@ -605,15 +722,12 @@
         );
 
         if (!cibleSource || !cibleSource.fileHandle) {
-          throw new Error(
-            'Fichier introuvable dans le dossier USB sélectionné. Vérifie que le disque est branché et que tu as sélectionné le bon dossier.'
-          );
+          throw new Error('Fichier introuvable dans le dossier USB sélectionné.');
         }
 
         const fichierSource = await cibleSource.fileHandle.getFile();
         const tailleTotale = fichierSource.size || 1;
 
-        // 2. Préparation du sous-dossier de catégorie sur le téléphone (ex : Films/MonFilm.mkv)
         let dossierDestination = App.etat.dossierTelHandle;
         let cheminRelatifTelFinal = fichierSource.name;
 
@@ -623,7 +737,6 @@
           cheminRelatifTelFinal = sousDossierTel + '/' + fichierSource.name;
         }
 
-        // 3. Copie par morceaux (streaming) pour préserver la mémoire RAM du téléphone
         const fichierDestHandle = await dossierDestination.getFileHandle(fichierSource.name, { create: true });
         fluxEcriture = await fichierDestHandle.createWritable();
         const lecteurFlux = fichierSource.stream().getReader();
@@ -654,8 +767,7 @@
         await fluxEcriture.close();
         fluxEcriture = null;
 
-        // 4. Mise à jour immédiate du badge dans Google Sheets
-        VueFichiers.afficherProgression(true, 'Finalisation…', 100, 'Mise à jour de ta fiche dans Google Sheets…');
+        VueFichiers.afficherProgression(true, 'Finalisation…', 100, 'Mise à jour dans Google Sheets…');
         await App.appelerApi('MAJ_PRESENCE_TEL', {
           idVideo: video.idVideo,
           cleFichier: video.cleFichier,
@@ -663,13 +775,13 @@
           cheminRelatifTel: cheminRelatifTelFinal
         });
 
-        App.notifier('« ' + (video.titreAffiche || video.nomFichier) + ' » est maintenant sur ton Honor 200 !', 'succes');
+        App.notifier('« ' + (video.titreAffiche || video.nomFichier) + ' » est maintenant disponible !', 'succes');
       } catch (err) {
         if (fluxEcriture) {
           try {
             await fluxEcriture.abort();
           } catch (eAbort) {
-            // Nettoyage silencieux du fichier incomplet
+            // Nettoyage silencieux
           }
         }
         App.notifier('Échec de la copie : ' + err.message, 'erreur', 6000);
@@ -681,7 +793,7 @@
     },
 
     /**
-     * Supprime physiquement la copie présente sur le téléphone et met à jour le badge Google Sheets
+     * Supprime la copie sur le téléphone (direct sur PC, assisté sur Android) et met à jour le badge
      */
     supprimerDuTelephone: async function (idVideo, boutonDeclencheur) {
       if (VueFichiers.operationEnCours) {
@@ -695,18 +807,54 @@
         return;
       }
 
-      if (typeof window.showDirectoryPicker !== 'function') {
-        App.notifier('Ouvre l’application dans Chrome sur Android pour supprimer un fichier local.', 'alerte');
+      // Mode assisté Android
+      if (!VueFichiers.supporteAccesDossierNatif()) {
+        if (window.VueCatalogue && typeof VueCatalogue.copierDansPressePapiers === 'function') {
+          await VueCatalogue.copierDansPressePapiers(video.nomFichier);
+        }
+
+        const dossierTel = App.etat.config.Chemin_Base_Telephone || '/storage/emulated/0/Movies/Videotheque';
+        const alerteDisque = video.surDisque
+          ? 'Ta fiche restera dans le catalogue en « Disque dur uniquement ».'
+          : 'ATTENTION : cette vidéo n’est PAS enregistrée sur ton disque dur !';
+
+        const valide = await App.demanderConfirmation({
+          titre: '🗑️ RETIRER DU HONOR 200',
+          texte:
+            'Android bloque la suppression directe depuis une page web. ' +
+            'Supprime « ' + video.nomFichier + ' » (nom copié) dans « ' + dossierTel + ' » via l’appli Fichiers, puis confirme ici. ' +
+            alerteDisque,
+          libelleConfirmer: 'C’est supprimé ! Retirer le badge',
+          classeBouton: 'btn-danger'
+        });
+
+        if (!valide) return;
+
+        App.definirChargementBouton(boutonDeclencheur, true, 'MAJ…');
+        try {
+          await App.appelerApi('MAJ_PRESENCE_TEL', {
+            idVideo: video.idVideo,
+            cleFichier: video.cleFichier,
+            surTelephone: false,
+            cheminRelatifTel: ''
+          });
+          App.notifier('Badge retiré du téléphone !', 'succes');
+        } catch (err) {
+          App.notifier('Erreur lors de la mise à jour : ' + err.message, 'erreur');
+        } finally {
+          App.definirChargementBouton(boutonDeclencheur, false);
+        }
         return;
       }
 
+      // Mode natif direct (PC)
       const avertissementSecurite = video.surDisque
-        ? 'Seule la copie stockée sur ton Honor 200 sera supprimée pour libérer de la place. Ta fiche restera visible dans le catalogue avec le badge « Disque dur uniquement ».'
-        : 'ATTENTION : cette vidéo n’est PAS marquée comme présente sur ton disque dur externe ! Si tu la supprimes du téléphone, tu risques de ne plus en avoir de copie.';
+        ? 'Seule la copie locale sera supprimée. Ta fiche restera visible avec le badge « Disque dur uniquement ».'
+        : 'ATTENTION : cette vidéo n’est PAS marquée comme présente sur ton disque dur externe !';
 
       const confirmer = await App.demanderConfirmation({
         titre: '🗑️ RETIRER DU TÉLÉPHONE',
-        texte: 'Supprimer « ' + (video.titreAffiche || video.nomFichier) + ' » de ton téléphone ? ' + avertissementSecurite,
+        texte: 'Supprimer « ' + (video.titreAffiche || video.nomFichier) + ' » ? ' + avertissementSecurite,
         libelleConfirmer: 'Supprimer du téléphone',
         classeBouton: 'btn-danger'
       });
@@ -731,13 +879,11 @@
 
         if (!cibleTel || !cibleTel.dossierParent) {
           const forcerMaj = await App.demanderConfirmation({
-            titre: 'FICHIER DÉJÀ ABSENT DU DOSSIER',
-            texte:
-              'Le fichier n’a pas été trouvé dans le dossier Téléphone connecté (il a peut-être déjà été effacé manuellement). Veux-tu mettre à jour son badge dans le catalogue ?',
-            libelleConfirmer: 'Mettre à jour le badge',
+            titre: 'FICHIER DÉJÀ ABSENT',
+            texte: 'Le fichier n’a pas été trouvé dans ce dossier. Veux-tu quand même retirer son badge Téléphone ?',
+            libelleConfirmer: 'Retirer le badge',
             classeBouton: 'btn-primaire'
           });
-
           if (!forcerMaj) return;
         } else {
           await cibleTel.dossierParent.removeEntry(cibleTel.nomExact);
@@ -750,7 +896,7 @@
           cheminRelatifTel: ''
         });
 
-        App.notifier('Vidéo supprimée du Honor 200 et badge mis à jour !', 'succes');
+        App.notifier('Vidéo supprimée et badge mis à jour !', 'succes');
       } catch (err) {
         App.notifier('Impossible de supprimer ce fichier : ' + err.message, 'erreur', 6000);
       } finally {
