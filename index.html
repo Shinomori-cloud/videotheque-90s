@@ -334,10 +334,11 @@
     </div>
   </div>
 
-  <!-- CHARGEMENT DES BRIQUES INDÉPENDANTES DE L'APPLICATION -->
-  <script src="api.js?v=3"></script>
-  <script src="accueil.js?v=3"></script>
-  <script src="catalogue.js?v=3"></script>
-  <script src="fichiers.js?v=4"></script>
+  <!-- CHARGEMENT AUTOMATIQUE SANS CACHE DES BRIQUES DE L'APPLICATION -->
+  <script>
+    ['api.js', 'accueil.js', 'catalogue.js', 'fichiers.js'].forEach(function (f) {
+      document.write('<script src="' + f + '?v=' + window.__VHS_V + '"><\/script>');
+    });
+  </script>
 </body>
 </html>
