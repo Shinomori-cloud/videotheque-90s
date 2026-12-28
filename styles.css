@@ -1,29 +1,35 @@
 /* ==========================================================================
-   CHARTE GRAPHIQUE : VIDÉO-CLUB 90'S (AÉRÉE, POP & MOBILE-FIRST)
+   CHARTE GRAPHIQUE : AUTHENTIQUE VIDÉO-CLUB 90'S (VHS / MAGNÉTOSCOPE / POP)
    ========================================================================== */
 
 :root {
-  /* Palette principale */
-  --encre-noire: #1b1d29;
-  --orange-action: #f56a00;
-  --blanc-carte: #ffffff;
-  --fond-general: #eaeaf7;
-  --bordure-douce: #cac9f6;
+  /* Palette 100 % Vidéo-Club 90's */
+  --bleu-nuit-vhs: #112255;
+  --papier-creme: #f5f0e1;
+  --papier-grille: #e6dec8;
+  --carte-jaquette: #fffdf7;
+  --rouge-rec: #e63946;
+  --bleu-videoclub: #0050b3;
+  --jaune-blockbuster: #ffd60a;
+  --menthe-90s: #00a896;
+  --magenta-90s: #d90368;
+  --violet-tdk: #6c2bd9;
+  --orange-fuji: #f77f00;
+  --lcd-fond: #0b0f14;
+  --lcd-vert: #39ff14;
+  --lcd-ambre: #ffb703;
 
-  /* Accents pop 90's */
-  --cyan-succes: #1ed5db;
-  --jaune-arcade: #ffd02c;
-  --bleu-info: #5ac5ff;
-  --rose-vhs: #ff8ee6;
-  --lavande-vhs: #a9a2f7;
+  /* Compatibilité avec les bordures de statistiques de accueil.js */
+  --orange-action: #e63946;
+  --cyan-succes: #00a896;
+  --jaune-arcade: #ffd60a;
 
-  /* Ombres et contours rétro */
-  --contour-epais: 2px solid #1b1d29;
-  --ombre-retro: 4px 4px 0px #1b1d29;
-  --ombre-retro-grande: 6px 6px 0px #1b1d29;
-  --ombre-retro-clic: 1px 1px 0px #1b1d29;
-  --rayon-carte: 14px;
-  --rayon-bouton: 10px;
+  /* Géométrie rétro nette (façon boîtier VHS & années 90) */
+  --contour-vhs: 2.5px solid #112255;
+  --ombre-dure: 4px 4px 0px #112255;
+  --ombre-dure-grande: 6px 6px 0px #112255;
+  --ombre-clic: 1px 1px 0px #112255;
+  --rayon-vhs: 6px;
 }
 
 * {
@@ -34,53 +40,60 @@
 }
 
 body {
-  font-family: 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  background-color: var(--fond-general);
-  background-image: radial-gradient(var(--bordure-douce) 1.4px, transparent 1.4px);
-  background-size: 20px 20px;
-  color: var(--encre-noire);
+  font-family: 'Verdana', 'Geneva', 'Tahoma', sans-serif;
+  background-color: var(--papier-creme);
+  background-image:
+    linear-gradient(to right, var(--papier-grille) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--papier-grille) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--bleu-nuit-vhs);
   line-height: 1.5;
   min-height: 100vh;
-  padding-bottom: 92px; /* Espace pour la barre de navigation mobile */
+  padding-bottom: 94px;
 }
 
 .masque {
   display: none !important;
 }
 
-/* Bande décorative façon jaquette VHS vierge des années 90 */
+/* Bandeau 5 couleurs façon jaquette vierge TDK / Fuji / Polaroid */
 .bande-vhs {
-  height: 7px;
+  height: 8px;
   width: 100%;
   background: linear-gradient(
     90deg,
-    var(--orange-action) 0%,
-    var(--orange-action) 25%,
-    var(--jaune-arcade) 25%,
-    var(--jaune-arcade) 50%,
-    var(--rose-vhs) 50%,
-    var(--rose-vhs) 75%,
-    var(--cyan-succes) 75%,
-    var(--cyan-succes) 100%
+    var(--rouge-rec) 0%,
+    var(--rouge-rec) 20%,
+    var(--orange-fuji) 20%,
+    var(--orange-fuji) 40%,
+    var(--jaune-blockbuster) 40%,
+    var(--jaune-blockbuster) 60%,
+    var(--menthe-90s) 60%,
+    var(--menthe-90s) 80%,
+    var(--bleu-videoclub) 80%,
+    var(--bleu-videoclub) 100%
   );
+  border-bottom: 2px solid var(--bleu-nuit-vhs);
 }
 
 /* ==========================================================================
-   EN-TÊTE DE L'APPLICATION
+   EN-TÊTE STYLE FAÇADE DE VIDÉO-CLUB
    ========================================================================== */
 
 .entete-app {
   position: sticky;
   top: 0;
   z-index: 50;
-  background-color: var(--blanc-carte);
-  border-bottom: var(--contour-epais);
+  background-color: var(--bleu-videoclub);
+  color: #ffffff;
+  border-bottom: var(--contour-vhs);
+  box-shadow: 0 3px 0px rgba(17, 34, 85, 0.25);
 }
 
 .entete-interieur {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 12px 16px;
+  padding: 11px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -90,32 +103,37 @@ body {
 .bloc-marque {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
 }
 
+/* Badge façon écran LCD de magnétoscope VCR */
 .logo-k7 {
-  background-color: var(--encre-noire);
-  color: var(--jaune-arcade);
+  background-color: var(--lcd-fond);
+  color: var(--lcd-vert);
   font-family: 'Courier New', Courier, monospace;
   font-weight: 900;
   font-size: 0.85rem;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
   padding: 6px 10px;
-  border-radius: 8px;
-  border: 2px solid var(--encre-noire);
-  box-shadow: 2px 2px 0px var(--orange-action);
+  border-radius: 4px;
+  border: 2px solid var(--jaune-blockbuster);
+  box-shadow: inset 0 0 6px rgba(57, 255, 20, 0.35);
+  text-shadow: 0 0 4px rgba(57, 255, 20, 0.6);
 }
 
 .titre-marque {
+  font-family: 'Arial Black', 'Impact', 'Verdana', sans-serif;
   font-size: 1.15rem;
-  font-weight: 900;
-  letter-spacing: -0.3px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--jaune-blockbuster);
+  text-shadow: 2px 2px 0px var(--bleu-nuit-vhs);
 }
 
 .sous-titre-marque {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-family: 'Courier New', Courier, monospace;
-  opacity: 0.75;
+  color: #e8f1ff;
   display: block;
 }
 
@@ -128,36 +146,40 @@ body {
 .pastille-etat {
   font-family: 'Courier New', Courier, monospace;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 900;
+  text-transform: uppercase;
   padding: 4px 9px;
-  border-radius: 999px;
-  border: 1.5px solid var(--encre-noire);
-  background-color: var(--fond-general);
+  border-radius: 4px;
+  border: 2px solid var(--bleu-nuit-vhs);
+  color: var(--bleu-nuit-vhs);
+  background-color: var(--papier-creme);
   white-space: nowrap;
 }
 
 .pastille-etat.en-ligne {
-  background-color: var(--cyan-succes);
+  background-color: var(--menthe-90s);
+  color: #ffffff;
 }
 
 .pastille-etat.hors-ligne {
-  background-color: var(--jaune-arcade);
+  background-color: var(--jaune-blockbuster);
+  color: var(--bleu-nuit-vhs);
 }
 
 /* ==========================================================================
-   CONTENEUR PRINCIPAL & SECTIONS
+   CONTENEUR PRINCIPAL & TITRES RÉTRO
    ========================================================================== */
 
 .conteneur-principal {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 20px 16px 32px;
+  padding: 22px 16px 34px;
 }
 
 .vue-section {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
 }
 
 .entete-section {
@@ -169,22 +191,28 @@ body {
 }
 
 .titre-section {
-  font-size: 1.35rem;
-  font-weight: 900;
+  font-family: 'Arial Black', 'Verdana', sans-serif;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--bleu-nuit-vhs);
 }
 
+/* Compteur façon afficheur digital VCR */
 .compteur-retro {
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.82rem;
-  font-weight: 700;
-  background-color: var(--encre-noire);
-  color: var(--cyan-succes);
-  padding: 4px 10px;
-  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 900;
+  background-color: var(--lcd-fond);
+  color: var(--lcd-ambre);
+  border: 2px solid var(--bleu-nuit-vhs);
+  padding: 5px 11px;
+  border-radius: 4px;
+  letter-spacing: 0.8px;
 }
 
 /* ==========================================================================
-   BARRE DE NAVIGATION BASSE (CONFORT MOBILE)
+   BARRE DE NAVIGATION BASSE (TOUCHES MAGNÉTOSCOPE)
    ========================================================================== */
 
 .barre-nav {
@@ -193,8 +221,8 @@ body {
   left: 0;
   right: 0;
   z-index: 60;
-  background-color: var(--blanc-carte);
-  border-top: var(--contour-epais);
+  background-color: var(--carte-jaquette);
+  border-top: 3px solid var(--bleu-nuit-vhs);
   padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
 }
 
@@ -203,25 +231,27 @@ body {
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: 9px;
 }
 
 .onglet-nav {
   appearance: none;
-  background-color: var(--fond-general);
-  color: var(--encre-noire);
-  border: 1.5px solid var(--bordure-douce);
-  border-radius: 10px;
-  padding: 8px 6px;
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
+  background-color: var(--papier-creme);
+  color: var(--bleu-nuit-vhs);
+  border: 2px solid var(--bleu-nuit-vhs);
+  border-radius: var(--rayon-vhs);
+  padding: 7px 6px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  transition: transform 0.1s ease, background-color 0.15s ease;
+  box-shadow: 2px 2px 0px var(--bleu-nuit-vhs);
+  transition: transform 0.08s ease;
 }
 
 .onglet-nav .icone-nav {
@@ -229,27 +259,27 @@ body {
 }
 
 .onglet-nav.actif {
-  background-color: var(--jaune-arcade);
-  border: var(--contour-epais);
-  box-shadow: 2px 2px 0px var(--encre-noire);
+  background-color: var(--jaune-blockbuster);
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px var(--bleu-nuit-vhs);
 }
 
 /* ==========================================================================
-   ACCUEIL : ENCART "LA K7 SURPRISE DU JOUR" & STATS AÉRÉES
+   ACCUEIL : ENCART "LA K7 SURPRISE DU JOUR" & COMPTEURS
    ========================================================================== */
 
 .carte-surprise {
-  background-color: var(--blanc-carte);
-  border: var(--contour-epais);
-  border-radius: var(--rayon-carte);
-  box-shadow: var(--ombre-retro-grande);
+  background-color: var(--carte-jaquette);
+  border: var(--contour-vhs);
+  border-radius: var(--rayon-vhs);
+  box-shadow: var(--ombre-dure-grande);
   overflow: hidden;
 }
 
 .bandeau-surprise {
-  background-color: var(--jaune-arcade);
-  border-bottom: var(--contour-epais);
-  padding: 10px 18px;
+  background-color: var(--jaune-blockbuster);
+  border-bottom: var(--contour-vhs);
+  padding: 11px 18px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -260,9 +290,10 @@ body {
 .etiquette-k7 {
   font-family: 'Courier New', Courier, monospace;
   font-weight: 900;
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   text-transform: uppercase;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.9px;
+  color: var(--bleu-nuit-vhs);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -276,26 +307,28 @@ body {
 }
 
 .surprise-titre {
-  font-size: 1.45rem;
-  font-weight: 900;
+  font-family: 'Arial Black', 'Verdana', sans-serif;
+  font-size: 1.35rem;
   line-height: 1.25;
+  color: var(--bleu-nuit-vhs);
 }
 
 .surprise-dossier {
-  font-size: 0.9rem;
-  opacity: 0.8;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.84rem;
+  color: #36477d;
 }
 
 .option-filtre-surprise {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.85rem;
+  gap: 9px;
+  font-size: 0.83rem;
   font-weight: 700;
-  background-color: var(--fond-general);
+  background-color: var(--papier-creme);
   padding: 8px 12px;
-  border-radius: 10px;
-  border: 1.5px solid var(--bordure-douce);
+  border-radius: var(--rayon-vhs);
+  border: 2px dashed var(--bleu-nuit-vhs);
   cursor: pointer;
   align-self: flex-start;
 }
@@ -303,17 +336,17 @@ body {
 .option-filtre-surprise input {
   width: 17px;
   height: 17px;
-  accent-color: var(--orange-action);
+  accent-color: var(--bleu-videoclub);
 }
 
 .surprise-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  padding-top: 4px;
+  padding-top: 6px;
 }
 
-/* Grille de compteurs rapides sur l'accueil */
+/* Grille de compteurs façon étiquettes de rayon */
 .grille-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
@@ -321,35 +354,36 @@ body {
 }
 
 .carte-stat {
-  background-color: var(--blanc-carte);
-  border: var(--contour-epais);
-  border-radius: var(--rayon-carte);
-  box-shadow: var(--ombre-retro);
-  padding: 16px;
+  background-color: var(--carte-jaquette);
+  border: var(--contour-vhs);
+  border-radius: var(--rayon-vhs);
+  box-shadow: var(--ombre-dure);
+  padding: 15px;
   display: flex;
   flex-direction: column;
   gap: 4px;
   cursor: pointer;
-  transition: transform 0.1s ease;
+  transition: transform 0.08s ease;
 }
 
 .carte-stat:active {
   transform: translate(2px, 2px);
-  box-shadow: var(--ombre-retro-clic);
+  box-shadow: var(--ombre-clic);
 }
 
 .stat-valeur {
   font-family: 'Courier New', Courier, monospace;
-  font-size: 1.7rem;
+  font-size: 1.8rem;
   font-weight: 900;
+  color: var(--bleu-nuit-vhs);
 }
 
 .stat-libelle {
-  font-size: 0.85rem;
-  font-weight: 800;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #2c3e75;
 }
 
-/* Rayons rapides par catégorie sur l'accueil */
 .grille-rayons {
   display: flex;
   flex-wrap: wrap;
@@ -357,14 +391,14 @@ body {
 }
 
 /* ==========================================================================
-   CATALOGUE : RECHERCHE, FILTRES & CARTES VHS
+   CATALOGUE : RECHERCHE, FILTRES & BOÎTIERS VHS
    ========================================================================== */
 
 .panneau-filtres {
-  background-color: var(--blanc-carte);
-  border: var(--contour-epais);
-  border-radius: var(--rayon-carte);
-  box-shadow: var(--ombre-retro);
+  background-color: var(--carte-jaquette);
+  border: var(--contour-vhs);
+  border-radius: var(--rayon-vhs);
+  box-shadow: var(--ombre-dure);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -380,19 +414,20 @@ body {
 .champ-saisie,
 .select-retro {
   font-family: inherit;
-  font-size: 0.95rem;
-  color: var(--encre-noire);
-  background-color: var(--fond-general);
-  border: var(--contour-epais);
-  border-radius: var(--rayon-bouton);
-  padding: 10px 14px;
+  font-size: 0.9rem;
+  color: var(--bleu-nuit-vhs);
+  background-color: #ffffff;
+  border: 2px solid var(--bleu-nuit-vhs);
+  border-radius: 4px;
+  padding: 10px 12px;
   outline: none;
+  box-shadow: inset 2px 2px 0px rgba(17, 34, 85, 0.12);
 }
 
 .champ-saisie:focus,
 .select-retro:focus {
-  background-color: var(--blanc-carte);
-  box-shadow: 0 0 0 3px var(--bordure-douce);
+  background-color: #fffbe6;
+  border-color: var(--bleu-videoclub);
 }
 
 .champ-recherche {
@@ -407,24 +442,24 @@ body {
 
 .puce-filtre {
   appearance: none;
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: var(--encre-noire);
-  background-color: var(--fond-general);
-  border: 1.5px solid var(--encre-noire);
-  border-radius: 999px;
-  padding: 6px 13px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: var(--bleu-nuit-vhs);
+  background-color: var(--papier-creme);
+  border: 2px solid var(--bleu-nuit-vhs);
+  border-radius: 4px;
+  padding: 6px 11px;
   cursor: pointer;
 }
 
 .puce-filtre.actif {
-  background-color: var(--orange-action);
-  color: var(--blanc-carte);
-  box-shadow: 2px 2px 0px var(--encre-noire);
+  background-color: var(--bleu-videoclub);
+  color: var(--jaune-blockbuster);
+  box-shadow: 2px 2px 0px var(--bleu-nuit-vhs);
 }
 
-/* Grille aérée des cassettes vidéo */
+/* Grille de jaquettes VHS */
 .grille-catalogue {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -432,27 +467,35 @@ body {
 }
 
 .carte-video {
-  background-color: var(--blanc-carte);
-  border: var(--contour-epais);
-  border-radius: var(--rayon-carte);
-  box-shadow: var(--ombre-retro);
+  background-color: var(--carte-jaquette);
+  border: var(--contour-vhs);
+  border-radius: var(--rayon-vhs);
+  box-shadow: var(--ombre-dure);
   display: flex;
   overflow: hidden;
 }
 
+/* Tranche colorée façon dos de cassette VHS sur étagère */
 .tranche-k7 {
-  width: 10px;
+  width: 14px;
   flex-shrink: 0;
-  background-color: var(--lavande-vhs);
-  border-right: var(--contour-epais);
+  background-color: var(--bleu-videoclub);
+  border-right: var(--contour-vhs);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.18),
+    rgba(255, 255, 255, 0.18) 4px,
+    transparent 4px,
+    transparent 8px
+  );
 }
 
 .tranche-k7.sur-tel {
-  background-color: var(--cyan-succes);
+  background-color: var(--menthe-90s);
 }
 
 .tranche-k7.disque-seul {
-  background-color: var(--jaune-arcade);
+  background-color: var(--jaune-blockbuster);
 }
 
 .corps-carte-video {
@@ -466,21 +509,22 @@ body {
 }
 
 .titre-video {
-  font-size: 1.05rem;
-  font-weight: 900;
+  font-family: 'Arial Black', 'Verdana', sans-serif;
+  font-size: 0.98rem;
   line-height: 1.3;
+  color: var(--bleu-nuit-vhs);
   word-break: break-word;
 }
 
 .chemin-video {
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.76rem;
-  opacity: 0.75;
-  margin-top: 4px;
+  font-size: 0.74rem;
+  color: #465685;
+  margin-top: 5px;
   word-break: break-all;
 }
 
-/* Badges d'emplacement et de catégorie */
+/* Autocollants d'emplacement et de rayon */
 .ligne-badges {
   display: flex;
   flex-wrap: wrap;
@@ -491,52 +535,59 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.74rem;
-  font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 7px;
-  border: 1.5px solid var(--encre-noire);
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.73rem;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1.5px solid var(--bleu-nuit-vhs);
 }
 
 .badge-tel {
-  background-color: var(--cyan-succes);
+  background-color: var(--menthe-90s);
+  color: #ffffff;
 }
 
 .badge-disque {
-  background-color: var(--bleu-info);
+  background-color: var(--bleu-videoclub);
+  color: #ffffff;
 }
 
 .badge-disque-seul {
-  background-color: var(--jaune-arcade);
+  background-color: var(--jaune-blockbuster);
+  color: var(--bleu-nuit-vhs);
 }
 
 .badge-cat-films {
-  background-color: var(--rose-vhs);
+  background-color: var(--magenta-90s);
+  color: #ffffff;
 }
 
 .badge-cat-series {
-  background-color: var(--lavande-vhs);
+  background-color: var(--violet-tdk);
+  color: #ffffff;
 }
 
 .badge-cat-tv {
-  background-color: var(--bordure-douce);
+  background-color: var(--orange-fuji);
+  color: #ffffff;
 }
 
 .badge-taille {
-  font-family: 'Courier New', Courier, monospace;
-  background-color: var(--fond-general);
+  background-color: var(--papier-creme);
+  color: var(--bleu-nuit-vhs);
 }
 
 .actions-carte {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding-top: 4px;
-  border-top: 1px dashed var(--bordure-douce);
+  padding-top: 10px;
+  border-top: 2px dashed var(--papier-grille);
 }
 
 /* ==========================================================================
-   SCANNER MANUEL & GESTION USB / TÉLÉPHONE
+   GUICHET SCAN & USB
    ========================================================================== */
 
 .grille-scanner {
@@ -546,10 +597,10 @@ body {
 }
 
 .bloc-scanner {
-  background-color: var(--blanc-carte);
-  border: var(--contour-epais);
-  border-radius: var(--rayon-carte);
-  box-shadow: var(--ombre-retro);
+  background-color: var(--carte-jaquette);
+  border: var(--contour-vhs);
+  border-radius: var(--rayon-vhs);
+  box-shadow: var(--ombre-dure);
   padding: 18px;
   display: flex;
   flex-direction: column;
@@ -558,44 +609,53 @@ body {
 
 .etat-dossier {
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.8rem;
-  background-color: var(--fond-general);
-  border: 1.5px solid var(--bordure-douce);
-  border-radius: 8px;
-  padding: 10px;
+  font-size: 0.78rem;
+  background-color: var(--lcd-fond);
+  color: var(--lcd-vert);
+  border: 2px solid var(--bleu-nuit-vhs);
+  border-radius: 4px;
+  padding: 10px 12px;
+  line-height: 1.6;
 }
 
 .barre-progression-fond {
   width: 100%;
-  height: 16px;
-  background-color: var(--fond-general);
-  border: var(--contour-epais);
-  border-radius: 999px;
+  height: 18px;
+  background-color: var(--lcd-fond);
+  border: 2px solid var(--bleu-nuit-vhs);
+  border-radius: 4px;
   overflow: hidden;
 }
 
 .barre-progression-remplissage {
   height: 100%;
   width: 0%;
-  background-color: var(--cyan-succes);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--lcd-vert) 0px,
+    var(--lcd-vert) 10px,
+    #1b8a09 10px,
+    #1b8a09 14px
+  );
   transition: width 0.2s ease;
 }
 
 /* ==========================================================================
-   BOUTONS TACTILES RÉTRO & ÉTAT DE CHARGEMENT
+   BOUTONS RÉTRO TACTILES & SPINNER
    ========================================================================== */
 
 .btn {
   appearance: none;
-  font-family: inherit;
-  font-size: 0.88rem;
-  font-weight: 800;
-  color: var(--encre-noire);
-  background-color: var(--blanc-carte);
-  border: var(--contour-epais);
-  border-radius: var(--rayon-bouton);
-  box-shadow: 3px 3px 0px var(--encre-noire);
-  padding: 9px 14px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.85rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--bleu-nuit-vhs);
+  background-color: var(--carte-jaquette);
+  border: 2px solid var(--bleu-nuit-vhs);
+  border-radius: 5px;
+  box-shadow: 3px 3px 0px var(--bleu-nuit-vhs);
+  padding: 9px 13px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -607,7 +667,7 @@ body {
 
 .btn:active:not(:disabled) {
   transform: translate(2px, 2px);
-  box-shadow: var(--ombre-retro-clic);
+  box-shadow: var(--ombre-clic);
 }
 
 .btn:disabled {
@@ -616,43 +676,47 @@ body {
 }
 
 .btn-primaire {
-  background-color: var(--orange-action);
-  color: var(--blanc-carte);
+  background-color: var(--rouge-rec);
+  color: #ffffff;
 }
 
 .btn-cyan {
-  background-color: var(--cyan-succes);
+  background-color: var(--menthe-90s);
+  color: #ffffff;
 }
 
 .btn-jaune {
-  background-color: var(--jaune-arcade);
+  background-color: var(--jaune-blockbuster);
+  color: var(--bleu-nuit-vhs);
 }
 
 .btn-secondaire {
-  background-color: var(--fond-general);
+  background-color: var(--papier-creme);
+  color: var(--bleu-nuit-vhs);
 }
 
 .btn-danger {
-  background-color: var(--rose-vhs);
+  background-color: var(--magenta-90s);
+  color: #ffffff;
 }
 
 .btn-petit {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   padding: 6px 10px;
-  box-shadow: 2px 2px 0px var(--encre-noire);
+  box-shadow: 2px 2px 0px var(--bleu-nuit-vhs);
 }
 
 .spinner {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   border: 2.5px solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
   display: inline-block;
-  animation: rotation-retro 0.7s linear infinite;
+  animation: rotation-vhs 0.7s linear infinite;
 }
 
-@keyframes rotation-retro {
+@keyframes rotation-vhs {
   to {
     transform: rotate(360deg);
   }
@@ -666,7 +730,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background-color: rgba(27, 29, 41, 0.65);
+  background-color: rgba(17, 34, 85, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -674,10 +738,10 @@ body {
 }
 
 .modale-boite {
-  background-color: var(--blanc-carte);
-  border: var(--contour-epais);
-  border-radius: var(--rayon-carte);
-  box-shadow: var(--ombre-retro-grande);
+  background-color: var(--carte-jaquette);
+  border: 3px solid var(--bleu-nuit-vhs);
+  border-radius: var(--rayon-vhs);
+  box-shadow: var(--ombre-dure-grande);
   width: 100%;
   max-width: 480px;
   max-height: 90vh;
@@ -695,18 +759,19 @@ body {
 }
 
 .champ-groupe label {
-  font-size: 0.84rem;
-  font-weight: 800;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--bleu-nuit-vhs);
 }
 
 .aide-champ {
   font-size: 0.76rem;
-  opacity: 0.78;
+  color: #3f4f80;
 }
 
 .zone-notifications {
   position: fixed;
-  top: 72px;
+  top: 74px;
   right: 16px;
   left: 16px;
   max-width: 440px;
@@ -720,35 +785,40 @@ body {
 
 .banniere-notif {
   pointer-events: auto;
-  background-color: var(--blanc-carte);
-  border: var(--contour-epais);
-  border-radius: 10px;
-  box-shadow: var(--ombre-retro);
+  background-color: var(--carte-jaquette);
+  border: 2px solid var(--bleu-nuit-vhs);
+  border-radius: 5px;
+  box-shadow: var(--ombre-dure);
   padding: 11px 14px;
-  font-size: 0.86rem;
-  font-weight: 800;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.84rem;
+  font-weight: 900;
 }
 
 .notif-succes {
-  background-color: var(--cyan-succes);
+  background-color: var(--menthe-90s);
+  color: #ffffff;
 }
 
 .notif-alerte {
-  background-color: var(--jaune-arcade);
+  background-color: var(--jaune-blockbuster);
+  color: var(--bleu-nuit-vhs);
 }
 
 .notif-info {
-  background-color: var(--bleu-info);
+  background-color: var(--bleu-videoclub);
+  color: #ffffff;
 }
 
 .notif-erreur {
-  background-color: var(--rose-vhs);
+  background-color: var(--rouge-rec);
+  color: #ffffff;
 }
 
 .etat-vide {
-  background-color: var(--blanc-carte);
-  border: 2px dashed var(--bordure-douce);
-  border-radius: var(--rayon-carte);
+  background-color: var(--carte-jaquette);
+  border: 2.5px dashed var(--bleu-nuit-vhs);
+  border-radius: var(--rayon-vhs);
   padding: 28px 18px;
   text-align: center;
   display: flex;
