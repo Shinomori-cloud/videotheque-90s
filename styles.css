@@ -1,35 +1,38 @@
 /* ==========================================================================
-   CHARTE GRAPHIQUE : AUTHENTIQUE VIDÉO-CLUB 90'S (VHS / MAGNÉTOSCOPE / POP)
+   CHARTE GRAPHIQUE : BACK TO THE 90'S — MUR DE BRIQUES & NÉONS
    ========================================================================== */
 
 :root {
-  /* Palette 100 % Vidéo-Club 90's */
-  --bleu-nuit-vhs: #112255;
-  --papier-creme: #f5f0e1;
-  --papier-grille: #e6dec8;
-  --carte-jaquette: #fffdf7;
-  --rouge-rec: #e63946;
-  --bleu-videoclub: #0050b3;
-  --jaune-blockbuster: #ffd60a;
-  --menthe-90s: #00a896;
-  --magenta-90s: #d90368;
-  --violet-tdk: #6c2bd9;
-  --orange-fuji: #f77f00;
-  --lcd-fond: #0b0f14;
-  --lcd-vert: #39ff14;
-  --lcd-ambre: #ffb703;
+  /* Fond sombre mur de briques nocturne */
+  --fond-nuit: #070918;
+  --brique-surface: #0d122b;
+  --brique-joint: #040610;
+  --carte-fond: rgba(12, 16, 40, 0.92);
+  --carte-fond-clair: rgba(20, 26, 62, 0.94);
 
-  /* Compatibilité avec les bordures de statistiques de accueil.js */
-  --orange-action: #e63946;
-  --cyan-succes: #00a896;
-  --jaune-arcade: #ffd60a;
+  /* Palette Néons 90's */
+  --neon-cyan: #00e5ff;
+  --neon-magenta: #ff22b8;
+  --neon-vert: #39ff14;
+  --neon-jaune: #ffd000;
+  --neon-rouge: #ff2a55;
+  --neon-violet: #9d4edd;
 
-  /* Géométrie rétro nette (façon boîtier VHS & années 90) */
-  --contour-vhs: 2.5px solid #112255;
-  --ombre-dure: 4px 4px 0px #112255;
-  --ombre-dure-grande: 6px 6px 0px #112255;
-  --ombre-clic: 1px 1px 0px #112255;
-  --rayon-vhs: 6px;
+  /* Textes haute lisibilité sur fond sombre */
+  --texte-principal: #f4f7ff;
+  --texte-secondaire: #a3b3e0;
+
+  /* Compatibilité avec les bordures dynamiques de accueil.js */
+  --orange-action: #ff22b8;
+  --cyan-succes: #39ff14;
+  --jaune-arcade: #ffd000;
+
+  /* Halos lumineux */
+  --glow-cyan: 0 0 8px rgba(0, 229, 255, 0.55), 0 0 18px rgba(0, 229, 255, 0.2);
+  --glow-magenta: 0 0 8px rgba(255, 34, 184, 0.6), 0 0 18px rgba(255, 34, 184, 0.22);
+  --glow-vert: 0 0 8px rgba(57, 255, 20, 0.55), 0 0 18px rgba(57, 255, 20, 0.2);
+  --glow-jaune: 0 0 8px rgba(255, 208, 0, 0.55), 0 0 18px rgba(255, 208, 0, 0.2);
+  --rayon-neon: 10px;
 }
 
 * {
@@ -39,61 +42,78 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Effet mur de briques nocturne + lueur néon diffuse */
 body {
-  font-family: 'Verdana', 'Geneva', 'Tahoma', sans-serif;
-  background-color: var(--papier-creme);
+  font-family: 'Trebuchet MS', 'Segoe UI', Verdana, sans-serif;
+  color: var(--texte-principal);
+  background-color: var(--fond-nuit);
   background-image:
-    linear-gradient(to right, var(--papier-grille) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--papier-grille) 1px, transparent 1px);
-  background-size: 24px 24px;
-  color: var(--bleu-nuit-vhs);
+    radial-gradient(circle at 18% 12%, rgba(255, 34, 184, 0.14), transparent 38%),
+    radial-gradient(circle at 82% 24%, rgba(0, 229, 255, 0.14), transparent 40%),
+    radial-gradient(circle at 50% 85%, rgba(57, 255, 20, 0.08), transparent 45%),
+    linear-gradient(335deg, var(--brique-surface) 23px, transparent 23px),
+    linear-gradient(155deg, var(--brique-surface) 23px, transparent 23px),
+    linear-gradient(335deg, var(--brique-surface) 23px, transparent 23px),
+    linear-gradient(155deg, var(--brique-surface) 23px, transparent 23px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    58px 58px,
+    58px 58px,
+    58px 58px,
+    58px 58px;
+  background-position:
+    0 0,
+    0 0,
+    0 0,
+    0px 2px,
+    4px 35px,
+    29px 31px,
+    34px 6px;
+  background-attachment: fixed;
   line-height: 1.5;
   min-height: 100vh;
-  padding-bottom: 94px;
+  padding-bottom: 96px;
 }
 
 .masque {
   display: none !important;
 }
 
-/* Bandeau 5 couleurs façon jaquette vierge TDK / Fuji / Polaroid */
+/* Tube néon multicolore en haut d'écran */
 .bande-vhs {
-  height: 8px;
+  height: 4px;
   width: 100%;
   background: linear-gradient(
     90deg,
-    var(--rouge-rec) 0%,
-    var(--rouge-rec) 20%,
-    var(--orange-fuji) 20%,
-    var(--orange-fuji) 40%,
-    var(--jaune-blockbuster) 40%,
-    var(--jaune-blockbuster) 60%,
-    var(--menthe-90s) 60%,
-    var(--menthe-90s) 80%,
-    var(--bleu-videoclub) 80%,
-    var(--bleu-videoclub) 100%
+    var(--neon-rouge) 0%,
+    var(--neon-jaune) 25%,
+    var(--neon-vert) 50%,
+    var(--neon-cyan) 75%,
+    var(--neon-magenta) 100%
   );
-  border-bottom: 2px solid var(--bleu-nuit-vhs);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.7), 0 0 22px rgba(255, 34, 184, 0.5);
 }
 
 /* ==========================================================================
-   EN-TÊTE STYLE FAÇADE DE VIDÉO-CLUB
+   EN-TÊTE ENSEIGNE NÉON
    ========================================================================== */
 
 .entete-app {
   position: sticky;
   top: 0;
   z-index: 50;
-  background-color: var(--bleu-videoclub);
-  color: #ffffff;
-  border-bottom: var(--contour-vhs);
-  box-shadow: 0 3px 0px rgba(17, 34, 85, 0.25);
+  background: rgba(7, 9, 24, 0.9);
+  backdrop-filter: blur(10px);
+  border-bottom: 2px solid var(--neon-cyan);
+  box-shadow: 0 2px 16px rgba(0, 229, 255, 0.25);
 }
 
 .entete-interieur {
-  max-width: 1080px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 11px 16px;
+  padding: 12px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -103,37 +123,41 @@ body {
 .bloc-marque {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
 }
 
-/* Badge façon écran LCD de magnétoscope VCR */
 .logo-k7 {
-  background-color: var(--lcd-fond);
-  color: var(--lcd-vert);
+  background: rgba(5, 8, 22, 0.95);
+  color: var(--neon-vert);
   font-family: 'Courier New', Courier, monospace;
   font-weight: 900;
-  font-size: 0.85rem;
-  letter-spacing: 1.5px;
+  font-size: 0.9rem;
+  letter-spacing: 2px;
   padding: 6px 10px;
-  border-radius: 4px;
-  border: 2px solid var(--jaune-blockbuster);
-  box-shadow: inset 0 0 6px rgba(57, 255, 20, 0.35);
-  text-shadow: 0 0 4px rgba(57, 255, 20, 0.6);
+  border-radius: 6px;
+  border: 2px solid var(--neon-vert);
+  box-shadow: var(--glow-vert), inset 0 0 8px rgba(57, 255, 20, 0.25);
+  text-shadow: 0 0 8px var(--neon-vert);
 }
 
 .titre-marque {
-  font-family: 'Arial Black', 'Impact', 'Verdana', sans-serif;
-  font-size: 1.15rem;
-  letter-spacing: 0.4px;
+  font-family: 'Arial Black', 'Impact', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: var(--jaune-blockbuster);
-  text-shadow: 2px 2px 0px var(--bleu-nuit-vhs);
+  color: #ffffff;
+  text-shadow:
+    0 0 6px var(--neon-magenta),
+    0 0 16px var(--neon-magenta),
+    0 0 28px rgba(255, 34, 184, 0.6);
 }
 
 .sous-titre-marque {
-  font-size: 0.72rem;
   font-family: 'Courier New', Courier, monospace;
-  color: #e8f1ff;
+  font-size: 0.72rem;
+  letter-spacing: 1px;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 6px rgba(0, 229, 255, 0.6);
   display: block;
 }
 
@@ -148,32 +172,35 @@ body {
   font-size: 0.72rem;
   font-weight: 900;
   text-transform: uppercase;
-  padding: 4px 9px;
-  border-radius: 4px;
-  border: 2px solid var(--bleu-nuit-vhs);
-  color: var(--bleu-nuit-vhs);
-  background-color: var(--papier-creme);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--neon-cyan);
+  color: var(--neon-cyan);
+  background: rgba(0, 229, 255, 0.1);
   white-space: nowrap;
 }
 
 .pastille-etat.en-ligne {
-  background-color: var(--menthe-90s);
-  color: #ffffff;
+  border-color: var(--neon-vert);
+  color: var(--neon-vert);
+  background: rgba(57, 255, 20, 0.12);
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.3);
 }
 
 .pastille-etat.hors-ligne {
-  background-color: var(--jaune-blockbuster);
-  color: var(--bleu-nuit-vhs);
+  border-color: var(--neon-jaune);
+  color: var(--neon-jaune);
+  background: rgba(255, 208, 0, 0.12);
 }
 
 /* ==========================================================================
-   CONTENEUR PRINCIPAL & TITRES RÉTRO
+   CONTENEUR PRINCIPAL & TITRES NÉON
    ========================================================================== */
 
 .conteneur-principal {
-  max-width: 1080px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 22px 16px 34px;
+  padding: 22px 16px 36px;
 }
 
 .vue-section {
@@ -191,28 +218,30 @@ body {
 }
 
 .titre-section {
-  font-family: 'Arial Black', 'Verdana', sans-serif;
+  font-family: 'Arial Black', 'Trebuchet MS', sans-serif;
   font-size: 1.25rem;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--bleu-nuit-vhs);
+  letter-spacing: 1.4px;
+  color: #ffffff;
+  text-shadow: 0 0 8px var(--neon-cyan), 0 0 18px rgba(0, 229, 255, 0.5);
 }
 
-/* Compteur façon afficheur digital VCR */
 .compteur-retro {
   font-family: 'Courier New', Courier, monospace;
   font-size: 0.85rem;
   font-weight: 900;
-  background-color: var(--lcd-fond);
-  color: var(--lcd-ambre);
-  border: 2px solid var(--bleu-nuit-vhs);
-  padding: 5px 11px;
-  border-radius: 4px;
-  letter-spacing: 0.8px;
+  background: rgba(4, 6, 16, 0.95);
+  color: var(--neon-jaune);
+  border: 1.5px solid var(--neon-jaune);
+  box-shadow: var(--glow-jaune);
+  text-shadow: 0 0 6px rgba(255, 208, 0, 0.7);
+  padding: 5px 12px;
+  border-radius: 6px;
+  letter-spacing: 1px;
 }
 
 /* ==========================================================================
-   BARRE DE NAVIGATION BASSE (TOUCHES MAGNÉTOSCOPE)
+   BARRE DE NAVIGATION BASSE (TUBES NÉON)
    ========================================================================== */
 
 .barre-nav {
@@ -221,37 +250,39 @@ body {
   left: 0;
   right: 0;
   z-index: 60;
-  background-color: var(--carte-jaquette);
-  border-top: 3px solid var(--bleu-nuit-vhs);
+  background: rgba(7, 9, 24, 0.94);
+  backdrop-filter: blur(12px);
+  border-top: 2px solid var(--neon-magenta);
+  box-shadow: 0 -2px 18px rgba(255, 34, 184, 0.3);
   padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
 }
 
 .barre-nav-interieur {
-  max-width: 560px;
+  max-width: 600px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
+  gap: 10px;
 }
 
 .onglet-nav {
   appearance: none;
-  background-color: var(--papier-creme);
-  color: var(--bleu-nuit-vhs);
-  border: 2px solid var(--bleu-nuit-vhs);
-  border-radius: var(--rayon-vhs);
+  background: rgba(16, 22, 52, 0.85);
+  color: var(--texte-secondaire);
+  border: 1.5px solid rgba(0, 229, 255, 0.35);
+  border-radius: 8px;
   padding: 7px 6px;
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 900;
   text-transform: uppercase;
+  letter-spacing: 0.6px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  box-shadow: 2px 2px 0px var(--bleu-nuit-vhs);
-  transition: transform 0.08s ease;
+  transition: all 0.15s ease;
 }
 
 .onglet-nav .icone-nav {
@@ -259,27 +290,29 @@ body {
 }
 
 .onglet-nav.actif {
-  background-color: var(--jaune-blockbuster);
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px var(--bleu-nuit-vhs);
+  background: rgba(255, 34, 184, 0.18);
+  color: #ffffff;
+  border-color: var(--neon-magenta);
+  box-shadow: var(--glow-magenta);
+  text-shadow: 0 0 8px var(--neon-magenta);
 }
 
 /* ==========================================================================
-   ACCUEIL : ENCART "LA K7 SURPRISE DU JOUR" & COMPTEURS
+   ACCUEIL : K7 SURPRISE & COMPTEURS NÉON
    ========================================================================== */
 
 .carte-surprise {
-  background-color: var(--carte-jaquette);
-  border: var(--contour-vhs);
-  border-radius: var(--rayon-vhs);
-  box-shadow: var(--ombre-dure-grande);
+  background: var(--carte-fond);
+  border: 2px solid var(--neon-magenta);
+  border-radius: var(--rayon-neon);
+  box-shadow: var(--glow-magenta);
   overflow: hidden;
 }
 
 .bandeau-surprise {
-  background-color: var(--jaune-blockbuster);
-  border-bottom: var(--contour-vhs);
-  padding: 11px 18px;
+  background: linear-gradient(90deg, rgba(255, 34, 184, 0.25), rgba(0, 229, 255, 0.2));
+  border-bottom: 1.5px solid var(--neon-magenta);
+  padding: 12px 18px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -290,45 +323,48 @@ body {
 .etiquette-k7 {
   font-family: 'Courier New', Courier, monospace;
   font-weight: 900;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   text-transform: uppercase;
-  letter-spacing: 0.9px;
-  color: var(--bleu-nuit-vhs);
+  letter-spacing: 1.2px;
+  color: var(--neon-jaune);
+  text-shadow: 0 0 8px rgba(255, 208, 0, 0.75);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .corps-surprise {
   padding: 22px 18px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 15px;
 }
 
 .surprise-titre {
-  font-family: 'Arial Black', 'Verdana', sans-serif;
-  font-size: 1.35rem;
+  font-family: 'Arial Black', 'Trebuchet MS', sans-serif;
+  font-size: 1.4rem;
   line-height: 1.25;
-  color: var(--bleu-nuit-vhs);
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.55);
 }
 
 .surprise-dossier {
   font-family: 'Courier New', Courier, monospace;
   font-size: 0.84rem;
-  color: #36477d;
+  color: var(--neon-cyan);
 }
 
 .option-filtre-surprise {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  font-size: 0.83rem;
+  font-size: 0.84rem;
   font-weight: 700;
-  background-color: var(--papier-creme);
-  padding: 8px 12px;
-  border-radius: var(--rayon-vhs);
-  border: 2px dashed var(--bleu-nuit-vhs);
+  color: var(--texte-principal);
+  background: rgba(0, 229, 255, 0.08);
+  padding: 8px 13px;
+  border-radius: 8px;
+  border: 1.5px dashed var(--neon-cyan);
   cursor: pointer;
   align-self: flex-start;
 }
@@ -336,7 +372,7 @@ body {
 .option-filtre-surprise input {
   width: 17px;
   height: 17px;
-  accent-color: var(--bleu-videoclub);
+  accent-color: var(--neon-magenta);
 }
 
 .surprise-actions {
@@ -346,42 +382,41 @@ body {
   padding-top: 6px;
 }
 
-/* Grille de compteurs façon étiquettes de rayon */
 .grille-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 14px;
 }
 
 .carte-stat {
-  background-color: var(--carte-jaquette);
-  border: var(--contour-vhs);
-  border-radius: var(--rayon-vhs);
-  box-shadow: var(--ombre-dure);
-  padding: 15px;
+  background: var(--carte-fond);
+  border: 1.5px solid var(--neon-cyan);
+  border-radius: var(--rayon-neon);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.18);
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 4px;
   cursor: pointer;
-  transition: transform 0.08s ease;
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
 }
 
 .carte-stat:active {
-  transform: translate(2px, 2px);
-  box-shadow: var(--ombre-clic);
+  transform: scale(0.98);
 }
 
 .stat-valeur {
   font-family: 'Courier New', Courier, monospace;
-  font-size: 1.8rem;
+  font-size: 1.9rem;
   font-weight: 900;
-  color: var(--bleu-nuit-vhs);
+  color: var(--neon-vert);
+  text-shadow: 0 0 10px rgba(57, 255, 20, 0.65);
 }
 
 .stat-libelle {
   font-size: 0.82rem;
   font-weight: 700;
-  color: #2c3e75;
+  color: var(--texte-secondaire);
 }
 
 .grille-rayons {
@@ -391,14 +426,14 @@ body {
 }
 
 /* ==========================================================================
-   CATALOGUE : RECHERCHE, FILTRES & BOÎTIERS VHS
+   CATALOGUE : RECHERCHE, FILTRES & JAQUETTES NÉON
    ========================================================================== */
 
 .panneau-filtres {
-  background-color: var(--carte-jaquette);
-  border: var(--contour-vhs);
-  border-radius: var(--rayon-vhs);
-  box-shadow: var(--ombre-dure);
+  background: var(--carte-fond);
+  border: 1.5px solid var(--neon-cyan);
+  border-radius: var(--rayon-neon);
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.16);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -415,19 +450,22 @@ body {
 .select-retro {
   font-family: inherit;
   font-size: 0.9rem;
-  color: var(--bleu-nuit-vhs);
-  background-color: #ffffff;
-  border: 2px solid var(--bleu-nuit-vhs);
-  border-radius: 4px;
+  color: #ffffff;
+  background-color: rgba(5, 8, 22, 0.95);
+  border: 1.5px solid rgba(0, 229, 255, 0.55);
+  border-radius: 7px;
   padding: 10px 12px;
   outline: none;
-  box-shadow: inset 2px 2px 0px rgba(17, 34, 85, 0.12);
+}
+
+.champ-saisie::placeholder {
+  color: #6f80b3;
 }
 
 .champ-saisie:focus,
 .select-retro:focus {
-  background-color: #fffbe6;
-  border-color: var(--bleu-videoclub);
+  border-color: var(--neon-magenta);
+  box-shadow: var(--glow-magenta);
 }
 
 .champ-recherche {
@@ -445,21 +483,24 @@ body {
   font-family: 'Courier New', Courier, monospace;
   font-size: 0.8rem;
   font-weight: 900;
-  color: var(--bleu-nuit-vhs);
-  background-color: var(--papier-creme);
-  border: 2px solid var(--bleu-nuit-vhs);
-  border-radius: 4px;
-  padding: 6px 11px;
+  color: var(--texte-principal);
+  background: rgba(15, 22, 54, 0.9);
+  border: 1.5px solid rgba(0, 229, 255, 0.45);
+  border-radius: 999px;
+  padding: 6px 12px;
   cursor: pointer;
+  transition: all 0.12s ease;
 }
 
 .puce-filtre.actif {
-  background-color: var(--bleu-videoclub);
-  color: var(--jaune-blockbuster);
-  box-shadow: 2px 2px 0px var(--bleu-nuit-vhs);
+  background: rgba(0, 229, 255, 0.2);
+  color: #ffffff;
+  border-color: var(--neon-cyan);
+  box-shadow: var(--glow-cyan);
+  text-shadow: 0 0 6px var(--neon-cyan);
 }
 
-/* Grille de jaquettes VHS */
+/* Grille de cartes vidéo */
 .grille-catalogue {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -467,35 +508,36 @@ body {
 }
 
 .carte-video {
-  background-color: var(--carte-jaquette);
-  border: var(--contour-vhs);
-  border-radius: var(--rayon-vhs);
-  box-shadow: var(--ombre-dure);
+  background: var(--carte-fond);
+  border: 1.5px solid rgba(0, 229, 255, 0.5);
+  border-radius: var(--rayon-neon);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55), 0 0 10px rgba(0, 229, 255, 0.12);
   display: flex;
   overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-/* Tranche colorée façon dos de cassette VHS sur étagère */
+.carte-video:hover {
+  border-color: var(--neon-magenta);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65), var(--glow-magenta);
+}
+
+/* Tranche néon façon dos de cassette VHS */
 .tranche-k7 {
-  width: 14px;
+  width: 10px;
   flex-shrink: 0;
-  background-color: var(--bleu-videoclub);
-  border-right: var(--contour-vhs);
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(255, 255, 255, 0.18),
-    rgba(255, 255, 255, 0.18) 4px,
-    transparent 4px,
-    transparent 8px
-  );
+  background: linear-gradient(180deg, var(--neon-cyan), var(--neon-magenta));
+  box-shadow: 2px 0 10px rgba(0, 229, 255, 0.45);
 }
 
 .tranche-k7.sur-tel {
-  background-color: var(--menthe-90s);
+  background: linear-gradient(180deg, var(--neon-vert), var(--neon-cyan));
+  box-shadow: 2px 0 10px rgba(57, 255, 20, 0.45);
 }
 
 .tranche-k7.disque-seul {
-  background-color: var(--jaune-blockbuster);
+  background: linear-gradient(180deg, var(--neon-jaune), var(--neon-rouge));
+  box-shadow: 2px 0 10px rgba(255, 208, 0, 0.45);
 }
 
 .corps-carte-video {
@@ -509,22 +551,21 @@ body {
 }
 
 .titre-video {
-  font-family: 'Arial Black', 'Verdana', sans-serif;
-  font-size: 0.98rem;
+  font-family: 'Arial Black', 'Trebuchet MS', sans-serif;
+  font-size: 1rem;
   line-height: 1.3;
-  color: var(--bleu-nuit-vhs);
+  color: #ffffff;
   word-break: break-word;
 }
 
 .chemin-video {
   font-family: 'Courier New', Courier, monospace;
   font-size: 0.74rem;
-  color: #465685;
+  color: var(--texte-secondaire);
   margin-top: 5px;
   word-break: break-all;
 }
 
-/* Autocollants d'emplacement et de rayon */
 .ligne-badges {
   display: flex;
   flex-wrap: wrap;
@@ -536,46 +577,42 @@ body {
   align-items: center;
   gap: 4px;
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.73rem;
+  font-size: 0.72rem;
   font-weight: 900;
   padding: 3px 8px;
-  border-radius: 4px;
-  border: 1.5px solid var(--bleu-nuit-vhs);
+  border-radius: 5px;
+  border: 1px solid currentColor;
+  background: rgba(5, 8, 22, 0.8);
 }
 
 .badge-tel {
-  background-color: var(--menthe-90s);
-  color: #ffffff;
+  color: var(--neon-vert);
+  box-shadow: 0 0 6px rgba(57, 255, 20, 0.25);
 }
 
 .badge-disque {
-  background-color: var(--bleu-videoclub);
-  color: #ffffff;
+  color: var(--neon-cyan);
 }
 
 .badge-disque-seul {
-  background-color: var(--jaune-blockbuster);
-  color: var(--bleu-nuit-vhs);
+  color: var(--neon-jaune);
 }
 
 .badge-cat-films {
-  background-color: var(--magenta-90s);
-  color: #ffffff;
+  color: var(--neon-magenta);
 }
 
 .badge-cat-series {
-  background-color: var(--violet-tdk);
-  color: #ffffff;
+  color: #c77dff;
 }
 
 .badge-cat-tv {
-  background-color: var(--orange-fuji);
-  color: #ffffff;
+  color: var(--neon-jaune);
 }
 
 .badge-taille {
-  background-color: var(--papier-creme);
-  color: var(--bleu-nuit-vhs);
+  color: var(--texte-secondaire);
+  border-color: rgba(163, 179, 224, 0.35);
 }
 
 .actions-carte {
@@ -583,7 +620,7 @@ body {
   flex-wrap: wrap;
   gap: 8px;
   padding-top: 10px;
-  border-top: 2px dashed var(--papier-grille);
+  border-top: 1px dashed rgba(0, 229, 255, 0.25);
 }
 
 /* ==========================================================================
@@ -597,10 +634,10 @@ body {
 }
 
 .bloc-scanner {
-  background-color: var(--carte-jaquette);
-  border: var(--contour-vhs);
-  border-radius: var(--rayon-vhs);
-  box-shadow: var(--ombre-dure);
+  background: var(--carte-fond);
+  border: 1.5px solid var(--neon-cyan);
+  border-radius: var(--rayon-neon);
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.16);
   padding: 18px;
   display: flex;
   flex-direction: column;
@@ -610,10 +647,11 @@ body {
 .etat-dossier {
   font-family: 'Courier New', Courier, monospace;
   font-size: 0.78rem;
-  background-color: var(--lcd-fond);
-  color: var(--lcd-vert);
-  border: 2px solid var(--bleu-nuit-vhs);
-  border-radius: 4px;
+  background: rgba(3, 5, 14, 0.96);
+  color: var(--neon-vert);
+  border: 1.5px solid rgba(57, 255, 20, 0.55);
+  box-shadow: inset 0 0 10px rgba(57, 255, 20, 0.15);
+  border-radius: 6px;
   padding: 10px 12px;
   line-height: 1.6;
 }
@@ -621,89 +659,93 @@ body {
 .barre-progression-fond {
   width: 100%;
   height: 18px;
-  background-color: var(--lcd-fond);
-  border: 2px solid var(--bleu-nuit-vhs);
-  border-radius: 4px;
+  background: rgba(3, 5, 14, 0.96);
+  border: 1.5px solid var(--neon-cyan);
+  border-radius: 999px;
   overflow: hidden;
 }
 
 .barre-progression-remplissage {
   height: 100%;
   width: 0%;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--lcd-vert) 0px,
-    var(--lcd-vert) 10px,
-    #1b8a09 10px,
-    #1b8a09 14px
-  );
+  background: linear-gradient(90deg, var(--neon-magenta), var(--neon-cyan), var(--neon-vert));
+  box-shadow: 0 0 12px var(--neon-cyan);
   transition: width 0.2s ease;
 }
 
 /* ==========================================================================
-   BOUTONS RÉTRO TACTILES & SPINNER
+   BOUTONS NÉON & SPINNER
    ========================================================================== */
 
 .btn {
   appearance: none;
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 900;
   text-transform: uppercase;
-  color: var(--bleu-nuit-vhs);
-  background-color: var(--carte-jaquette);
-  border: 2px solid var(--bleu-nuit-vhs);
-  border-radius: 5px;
-  box-shadow: 3px 3px 0px var(--bleu-nuit-vhs);
-  padding: 9px 13px;
+  letter-spacing: 0.6px;
+  color: #ffffff;
+  background: rgba(15, 22, 54, 0.92);
+  border: 1.5px solid var(--neon-cyan);
+  border-radius: 7px;
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.25);
+  padding: 9px 14px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   text-decoration: none;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  transition: all 0.12s ease;
 }
 
 .btn:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: var(--ombre-clic);
+  transform: scale(0.97);
 }
 
 .btn:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .btn-primaire {
-  background-color: var(--rouge-rec);
-  color: #ffffff;
+  background: rgba(255, 34, 184, 0.22);
+  border-color: var(--neon-magenta);
+  box-shadow: var(--glow-magenta);
+  text-shadow: 0 0 6px var(--neon-magenta);
 }
 
 .btn-cyan {
-  background-color: var(--menthe-90s);
-  color: #ffffff;
+  background: rgba(0, 229, 255, 0.18);
+  border-color: var(--neon-cyan);
+  box-shadow: var(--glow-cyan);
+  text-shadow: 0 0 6px var(--neon-cyan);
 }
 
 .btn-jaune {
-  background-color: var(--jaune-blockbuster);
-  color: var(--bleu-nuit-vhs);
+  background: rgba(255, 208, 0, 0.18);
+  border-color: var(--neon-jaune);
+  color: var(--neon-jaune);
+  box-shadow: var(--glow-jaune);
 }
 
 .btn-secondaire {
-  background-color: var(--papier-creme);
-  color: var(--bleu-nuit-vhs);
+  background: rgba(20, 28, 66, 0.85);
+  border-color: rgba(163, 179, 224, 0.5);
+  color: var(--texte-principal);
+  box-shadow: none;
 }
 
 .btn-danger {
-  background-color: var(--magenta-90s);
-  color: #ffffff;
+  background: rgba(255, 42, 85, 0.22);
+  border-color: var(--neon-rouge);
+  color: #ffd6de;
+  box-shadow: 0 0 10px rgba(255, 42, 85, 0.45);
 }
 
 .btn-petit {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   padding: 6px 10px;
-  box-shadow: 2px 2px 0px var(--bleu-nuit-vhs);
 }
 
 .spinner {
@@ -723,14 +765,15 @@ body {
 }
 
 /* ==========================================================================
-   MODALES & BANNIÈRES DE NOTIFICATION
+   MODALES & NOTIFICATIONS NÉON
    ========================================================================== */
 
 .modale-fond {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background-color: rgba(17, 34, 85, 0.72);
+  background: rgba(3, 5, 16, 0.82);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -738,10 +781,10 @@ body {
 }
 
 .modale-boite {
-  background-color: var(--carte-jaquette);
-  border: 3px solid var(--bleu-nuit-vhs);
-  border-radius: var(--rayon-vhs);
-  box-shadow: var(--ombre-dure-grande);
+  background: var(--carte-fond-clair);
+  border: 2px solid var(--neon-cyan);
+  border-radius: var(--rayon-neon);
+  box-shadow: var(--glow-cyan), 0 12px 32px rgba(0, 0, 0, 0.75);
   width: 100%;
   max-width: 480px;
   max-height: 90vh;
@@ -761,12 +804,12 @@ body {
 .champ-groupe label {
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--bleu-nuit-vhs);
+  color: var(--neon-cyan);
 }
 
 .aide-champ {
   font-size: 0.76rem;
-  color: #3f4f80;
+  color: var(--texte-secondaire);
 }
 
 .zone-notifications {
@@ -785,40 +828,45 @@ body {
 
 .banniere-notif {
   pointer-events: auto;
-  background-color: var(--carte-jaquette);
-  border: 2px solid var(--bleu-nuit-vhs);
-  border-radius: 5px;
-  box-shadow: var(--ombre-dure);
+  background: rgba(7, 10, 28, 0.96);
+  border: 1.5px solid var(--neon-cyan);
+  border-radius: 8px;
+  box-shadow: var(--glow-cyan);
   padding: 11px 14px;
   font-family: 'Courier New', Courier, monospace;
   font-size: 0.84rem;
   font-weight: 900;
+  color: #ffffff;
 }
 
 .notif-succes {
-  background-color: var(--menthe-90s);
-  color: #ffffff;
+  border-color: var(--neon-vert);
+  color: var(--neon-vert);
+  box-shadow: var(--glow-vert);
 }
 
 .notif-alerte {
-  background-color: var(--jaune-blockbuster);
-  color: var(--bleu-nuit-vhs);
+  border-color: var(--neon-jaune);
+  color: var(--neon-jaune);
+  box-shadow: var(--glow-jaune);
 }
 
 .notif-info {
-  background-color: var(--bleu-videoclub);
-  color: #ffffff;
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  box-shadow: var(--glow-cyan);
 }
 
 .notif-erreur {
-  background-color: var(--rouge-rec);
-  color: #ffffff;
+  border-color: var(--neon-rouge);
+  color: #ff99ad;
+  box-shadow: 0 0 12px rgba(255, 42, 85, 0.55);
 }
 
 .etat-vide {
-  background-color: var(--carte-jaquette);
-  border: 2.5px dashed var(--bleu-nuit-vhs);
-  border-radius: var(--rayon-vhs);
+  background: var(--carte-fond);
+  border: 2px dashed rgba(0, 229, 255, 0.45);
+  border-radius: var(--rayon-neon);
   padding: 28px 18px;
   text-align: center;
   display: flex;
