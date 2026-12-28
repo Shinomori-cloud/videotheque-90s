@@ -3,15 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <meta name="theme-color" content="#1b1d29" />
+  <meta name="theme-color" content="#070918" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Vidéo-Club 90's — Ma Vidéothèque</title>
-  <script>     window.__VHS_V = Math.floor(Date.now() / 60000);     document.write('<link rel="stylesheet" href="styles.css?v=' + window.__VHS_V + '" />');   </script>
+  <script>
+    window.__VHS_V = Math.floor(Date.now() / 60000);
+    document.write('<link rel="stylesheet" href="styles.css?v=' + window.__VHS_V + '" />');
+  </script>
 </head>
 <body>
 
-  <!-- EN-TÊTE STYLE JAQUETTE VHS -->
+  <!-- EN-TÊTE STYLE ENSEIGNE NÉON 90'S -->
   <header class="entete-app">
     <div class="bande-vhs"></div>
     <div class="entete-interieur">
@@ -91,13 +94,33 @@
     </section>
 
     <!-- ==================================================================
-         ÉCRAN 2 : CATALOGUE COMPLET & RECHERCHE INSTANTANÉE
+         ÉCRAN 2 : CATALOGUE COMPLET, RAYONS VHS & AFFICHES TMDB
          ================================================================== -->
     <section id="vue-catalogue" class="vue-section masque">
 
       <div class="entete-section">
         <h1 class="titre-section">Catalogue K7</h1>
-        <span id="compteur-catalogue" class="compteur-retro">0 vidéo</span>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+          <button type="button" id="btn-mode-affichage" class="btn btn-petit btn-cyan" title="Basculer entre Rayons VHS et Liste">
+            📼 Rayons VHS
+          </button>
+          <button type="button" id="btn-enrichir-tmdb" class="btn btn-petit btn-primaire" title="Récupérer les affiches, années et réalisateurs via TMDB">
+            🎬 Affiches TMDB
+          </button>
+          <span id="compteur-catalogue" class="compteur-retro">0 vidéo</span>
+        </div>
+      </div>
+
+      <!-- Barre de progression lors de la récupération des affiches TMDB -->
+      <div id="bloc-progression-tmdb" class="bloc-scanner masque">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+          <div id="titre-progression-tmdb" style="font-weight: 900;">Récupération des affiches TMDB…</div>
+          <button type="button" id="btn-stopper-tmdb" class="btn btn-petit btn-danger">Stop</button>
+        </div>
+        <div class="barre-progression-fond">
+          <div id="barre-progression-tmdb" class="barre-progression-remplissage"></div>
+        </div>
+        <div id="detail-progression-tmdb" class="aide-champ">Préparation…</div>
       </div>
 
       <div class="panneau-filtres">
@@ -106,12 +129,14 @@
             type="search"
             id="champ-recherche-catalogue"
             class="champ-saisie champ-recherche"
-            placeholder="Rechercher un film, une série, une émission TV…"
+            placeholder="Rechercher un film, une série, un réalisateur, une année…"
             autocomplete="off"
           />
           <select id="select-tri-catalogue" class="select-retro" aria-label="Trier le catalogue">
             <option value="TITRE_ASC">Titre (A → Z)</option>
             <option value="TITRE_DESC">Titre (Z → A)</option>
+            <option value="ANNEE_DESC">Année (récent → ancien)</option>
+            <option value="ANNEE_ASC">Année (ancien → récent)</option>
             <option value="TAILLE_DESC">Taille (+ lourd d'abord)</option>
             <option value="TAILLE_ASC">Taille (+ léger d'abord)</option>
             <option value="DOSSIER_ASC">Sous-dossier (A → Z)</option>
@@ -267,7 +292,7 @@
   </nav>
 
   <!-- ====================================================================
-       MODALE : CONNEXION GOOGLE SHEETS & RÉGLAGES VLC
+       MODALE : CONNEXION GOOGLE SHEETS, TMDB & RÉGLAGES VLC
        ==================================================================== -->
   <div id="modale-reglages" class="modale-fond masque" role="dialog" aria-modal="true">
     <div class="modale-boite">
@@ -292,6 +317,17 @@
           placeholder="Ex : K7-XXXXXX (voir onglet Configuration)"
         />
         <span class="aide-champ">Visible dans l'onglet « Configuration » de ton Google Sheets.</span>
+      </div>
+
+      <div class="champ-groupe">
+        <label for="champ-cle-tmdb">Clé API TMDB (v3 auth — pour les affiches et infos)</label>
+        <input
+          type="password"
+          id="champ-cle-tmdb"
+          class="champ-saisie"
+          placeholder="Colle ta clé API TMDB (32 caractères)"
+        />
+        <span class="aide-champ">Permet de récupérer automatiquement les pochettes, années et réalisateurs en français.</span>
       </div>
 
       <div class="champ-groupe">
@@ -321,6 +357,19 @@
   </div>
 
   <!-- ====================================================================
+       MODALE : FICHE DÉTAILLÉE K7 (JAQUETTE, ÉPISODES, ACTIONS, TMDB)
+       ==================================================================== -->
+  <div id="modale-detail-k7" class="modale-fond masque" role="dialog" aria-modal="true">
+    <div class="modale-boite" style="max-width: 560px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+        <div id="detail-k7-badge" class="etiquette-k7">📼 FICHE K7</div>
+        <button type="button" id="btn-fermer-detail-k7" class="btn btn-petit btn-secondaire">✕</button>
+      </div>
+      <div id="detail-k7-contenu"></div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
        MODALE : CONFIRMATION D'ACTION (SUPPRESSION / ALERTE DISQUE)
        ==================================================================== -->
   <div id="modale-confirmation" class="modale-fond masque" role="dialog" aria-modal="true">
@@ -336,7 +385,7 @@
 
   <!-- CHARGEMENT AUTOMATIQUE SANS CACHE DES BRIQUES DE L'APPLICATION -->
   <script>
-    ['api.js', 'accueil.js', 'catalogue.js', 'fichiers.js'].forEach(function (f) {
+    ['api.js', 'tmdb.js', 'accueil.js', 'catalogue.js', 'fichiers.js'].forEach(function (f) {
       document.write('<script src="' + f + '?v=' + window.__VHS_V + '"><\/script>');
     });
   </script>
