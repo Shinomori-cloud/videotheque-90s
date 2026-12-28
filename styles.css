@@ -874,3 +874,269 @@ body {
   align-items: center;
   gap: 12px;
 }
+
+/* ==========================================================================
+   RAYONS DU VIDÉO-CLUB : ÉTAGÈRES NÉON & BOÎTIERS CASSETTES VHS
+   ========================================================================== */
+
+.conteneur-rayons-vhs {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+
+.rayon-etagere {
+  background: rgba(9, 13, 34, 0.78);
+  border: 1.5px solid rgba(0, 229, 255, 0.28);
+  border-radius: 12px;
+  padding: 18px 16px 14px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6);
+}
+
+.entete-rayon-etagere {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid rgba(255, 34, 184, 0.4);
+}
+
+.titre-rayon-neon {
+  font-family: 'Arial Black', 'Impact', sans-serif;
+  font-size: 1.15rem;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: #ffffff;
+  text-shadow:
+    0 0 7px var(--neon-magenta),
+    0 0 16px rgba(255, 34, 184, 0.55);
+}
+
+.rangee-cassettes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  gap: 16px 14px;
+  align-items: stretch;
+}
+
+@media (min-width: 720px) {
+  .rangee-cassettes {
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 20px 18px;
+  }
+}
+
+/* Planche lumineuse sous chaque rangée de K7 */
+.planche-etagere {
+  height: 7px;
+  margin-top: 16px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 229, 255, 0.85),
+    rgba(255, 34, 184, 0.9),
+    rgba(0, 229, 255, 0.85)
+  );
+  box-shadow:
+    0 0 10px rgba(0, 229, 255, 0.55),
+    0 4px 14px rgba(255, 34, 184, 0.4);
+}
+
+/* Boîtier plastique noir façon jaquette VHS */
+.boitier-vhs {
+  display: flex;
+  flex-direction: column;
+  background: rgba(7, 10, 26, 0.95);
+  border: 1.5px solid rgba(0, 229, 255, 0.35);
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.75);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.boitier-vhs:hover {
+  transform: translateY(-4px);
+  border-color: var(--neon-magenta);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.85), var(--glow-magenta);
+}
+
+.vhs-cadre-affiche {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  background: #050713;
+  display: flex;
+  overflow: hidden;
+  border-bottom: 2px solid rgba(0, 229, 255, 0.3);
+}
+
+/* Tranche latérale striée de la cassette */
+.vhs-tranche-gauche {
+  width: 9px;
+  flex-shrink: 0;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.14) 0px,
+      rgba(255, 255, 255, 0.14) 2px,
+      transparent 2px,
+      transparent 6px
+    ),
+    linear-gradient(180deg, #1b2242, #090c1d);
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.vhs-tranche-gauche.sur-tel {
+  box-shadow: inset 3px 0 0 var(--neon-vert);
+}
+
+.vhs-tranche-gauche.disque-seul {
+  box-shadow: inset 3px 0 0 var(--neon-jaune);
+}
+
+.vhs-image-affiche {
+  width: calc(100% - 9px);
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Jaquette VHS rétro générée quand il n'y a pas encore d'affiche TMDB */
+.vhs-pochette-secours {
+  width: calc(100% - 9px);
+  height: 100%;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 34, 184, 0.24) 0%,
+      rgba(12, 16, 40, 0.96) 48%,
+      rgba(0, 229, 255, 0.22) 100%
+    );
+  text-align: center;
+}
+
+.vhs-secours-logo {
+  align-self: center;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: var(--neon-jaune);
+  border: 1px solid var(--neon-jaune);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.vhs-secours-titre {
+  font-family: 'Arial Black', 'Trebuchet MS', sans-serif;
+  font-size: 0.86rem;
+  line-height: 1.25;
+  color: #ffffff;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.vhs-secours-annee {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.75rem;
+  font-weight: 900;
+  color: var(--neon-cyan);
+}
+
+/* Pastilles sur la pochette (support & compteur d'épisodes) */
+.vhs-pastille-support {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(5, 8, 22, 0.88);
+  border: 1px solid rgba(0, 229, 255, 0.55);
+  border-radius: 6px;
+  padding: 2px 5px;
+  font-size: 0.76rem;
+  line-height: 1.1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.vhs-badge-episodes {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  background: rgba(255, 34, 184, 0.9);
+  color: #ffffff;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+/* Légende sous la cassette : Titre normalisé + Année • Réalisateur */
+.vhs-legende {
+  padding: 10px 10px 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  flex: 1;
+}
+
+.vhs-titre-normalise {
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.vhs-meta-ligne {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--neon-cyan);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.vhs-btn-rapide {
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* Liste déroulante des épisodes / fichiers dans la modale Fiche K7 */
+.liste-episodes-modale {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 48vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.ligne-episode-k7 {
+  background: rgba(6, 9, 24, 0.9);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  border-radius: 7px;
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
