@@ -15,9 +15,13 @@
     inputAndroidTel: null,
 
     /**
-     * Indique si le navigateur prend en charge l'accès natif aux dossiers (PC / certains Chrome)
+     * Indique si le navigateur prend en charge l'accès natif aux dossiers (désactivé sur mobile Android/iOS où Chrome/MagicOS le bloque)
      */
     supporteAccesDossierNatif: function () {
+      const estMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+      if (estMobile) {
+        return false;
+      }
       return typeof window.showDirectoryPicker === 'function';
     },
 
