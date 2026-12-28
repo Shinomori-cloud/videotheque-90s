@@ -33,7 +33,6 @@
         const inpDisque = document.createElement('input');
         inpDisque.type = 'file';
         inpDisque.multiple = true;
-        inpDisque.accept = ACCEPT_VIDEO_ANDROID;
         inpDisque.className = 'masque';
         document.body.appendChild(inpDisque);
 
@@ -50,7 +49,6 @@
         const inpTel = document.createElement('input');
         inpTel.type = 'file';
         inpTel.multiple = true;
-        inpTel.accept = ACCEPT_VIDEO_ANDROID;
         inpTel.className = 'masque';
         document.body.appendChild(inpTel);
 
