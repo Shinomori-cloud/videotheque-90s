@@ -1,21 +1,27 @@
 /**
- * MODULE VUE CATALOGUE : ÉTAGÈRES VHS DÉFILABLES, RAYONS LOGIQUES, #TAGS & FUSION DES SÉRIES
+ * MODULE VUE CATALOGUE : ÉTAGÈRES VHS DÉFILABLES, ARCHITECTURE STRICTE (NIVEAU 1 & 2) & #TAGS TMDB
  */
 (function () {
   const ORDRE_RAYONS = [
     'Films',
     'Séries',
-    'Animés & OAV',
-    'Dessins Animés',
-    'Émissions & TV'
+    'Télévision',
+    'Dessins animés',
+    'Mangas',
+    'Disney',
+    'Animés US',
+    'VHS'
   ];
 
   const ICONES_RAYONS = {
     'Films': '🎬',
     'Séries': '📺',
-    'Animés & OAV': '⛩️',
-    'Dessins Animés': '🎨',
-    'Émissions & TV': '📡'
+    'Télévision': '📡',
+    'Dessins animés': '🎨',
+    'Mangas': '⛩️',
+    'Disney': '🏰',
+    'Animés US': '🦸',
+    'VHS': '📼'
   };
 
   const VueCatalogue = {
@@ -71,7 +77,7 @@
         });
       }
 
-      // Clics sur les puces de Rayons logiques et de #Tags
+      // Clics sur les puces de Rayons et de #Tags
       const conteneurCategories = document.getElementById('puces-categories');
       if (conteneurCategories) {
         conteneurCategories.addEventListener('click', function (e) {
@@ -220,57 +226,69 @@
     },
 
     /**
-     * Associe la couleur d'étiquette 90's selon le rayon logique
+     * Associe la couleur d'étiquette selon le rayon
      */
     obtenirClasseBadgeCategorie: function (categorie) {
       const nom = String(categorie || '').toLowerCase();
-      if (nom.indexOf('film') !== -1) return 'badge-cat-films';
-      if (nom.indexOf('série') !== -1 || nom.indexOf('serie') !== -1 || nom.indexOf('anim') !== -1 || nom.indexOf('oav') !== -1) {
+      if (nom.indexOf('film') !== -1 || nom.indexOf('disney') !== -1) return 'badge-cat-films';
+      if (nom.indexOf('série') !== -1 || nom.indexOf('serie') !== -1 || nom.indexOf('manga') !== -1 || nom.indexOf('anim') !== -1 || nom.indexOf('dessin') !== -1) {
         return 'badge-cat-series';
       }
       return 'badge-cat-tv';
     },
 
-    normaliserCleLocale: function (texte) {
-      if (window.MoteurTmdb && typeof MoteurTmdb.normaliserCle === 'function') {
-        return MoteurTmdb.normaliserCle(texte);
+    /**
+     * Trie les noms de rayons exactement selon l'ordre choisi par l'utilisateur
+     */
+    trierNomsRayons: function (nomsRayons) {
+      const ordreMinuscule = ORDRE_RAYONS.map(function (r) { return r.toLowerCase(); });
+      return nomsRayons.sort(function (a, b) {
+        const ia = ordreMinuscule.indexOf(String(a || '').trim().toLowerCase());
+        const ib = ordreMinuscule.indexOf(String(b || '').trim().toLowerCase());
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return String(a || '').localeCompare(String(b || ''), 'fr');
+      });
+    },
+
+    obtenirIconeRayon: function (nomRayon) {
+      const cle = String(nomRayon || '').trim().toLowerCase();
+      const cles = Object.keys(ICONES_RAYONS);
+      for (let i = 0; i < cles.length; i++) {
+        if (cles[i].toLowerCase() === cle) {
+          return ICONES_RAYONS[cles[i]];
+        }
       }
-      return String(texte || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      return '📼';
     },
 
     /**
-     * Retourne les infos normalisées, le rayon logique et les #Tags d'un fichier vidéo
+     * Retourne les infos normalisées, le rayon exact (Niveau 1) et les #Tags TMDB
      */
     obtenirInfosAffichage: function (video) {
       const aMoteur = Boolean(window.MoteurTmdb && typeof MoteurTmdb.analyserMedia === 'function');
       const analyse = aMoteur ? MoteurTmdb.analyserMedia(video) : null;
       const decodage = (aMoteur && typeof MoteurTmdb.decoderTypeEtTags === 'function')
         ? MoteurTmdb.decoderTypeEtTags(video)
-        : { rayon: video.categorie || 'Films', tags: [], typeCourt: video.typeMedia || 'Film' };
+        : { rayon: video.categorie || 'Films', tags: [] };
 
+      const rayonExact = String(video.categorie || decodage.rayon || 'Films').trim();
       const titre = video.titreNormalise || (analyse && analyse.titreRequete) || video.titreAffiche || video.nomFichier || 'Sans titre';
       const annee = video.annee || (analyse && analyse.annee) || '';
       const realisateur = video.realisateur || (analyse && analyse.realisateur) || '';
       const afficheUrl = video.afficheUrl || '';
-
-      const estSerie = Boolean(
-        (analyse && analyse.estSerie) ||
-        decodage.rayon === 'Séries' ||
-        decodage.tags.indexOf('#Série') !== -1 ||
-        decodage.tags.indexOf('#Série Animée') !== -1
-      );
+      const estDossier = Boolean(String(video.sousDossier || '').trim());
 
       return {
         titre: titre,
         annee: annee,
         realisateur: realisateur,
         afficheUrl: afficheUrl,
-        rayon: decodage.rayon || 'Films',
+        rayon: rayonExact,
         tags: decodage.tags || [],
-        typeMedia: decodage.typeCourt || 'Film',
-        estSerie: estSerie,
-        estSignatureFilmFort: Boolean(analyse && !analyse.estSerie && analyse.annee && analyse.realisateur),
-        cleRegroupementAnalyse: (analyse && analyse.cleRegroupement) || ''
+        estDossier: estDossier,
+        cleRegroupement: (analyse && analyse.cleRegroupement) || (estDossier ? ('DOSSIER__' + rayonExact + '__' + String(video.sousDossier).split('/')[0].trim()) : ('FICHIER__' + video.idVideo))
       };
     },
 
@@ -287,7 +305,7 @@
     },
 
     /**
-     * Génère les filtres par Rayons logiques ET par #Tags (franchises, genres, décennies)
+     * Génère les filtres par Rayons (dans ton ordre exact) ET par #Tags TMDB
      */
     rendrePucesCategories: function () {
       const conteneur = document.getElementById('puces-categories');
@@ -308,40 +326,23 @@
         }
       }
 
-      // Compatibilité si l'utilisateur arrive depuis l'Accueil en cliquant sur un dossier de franchise (ex: "Star Wars")
-      const catDemandee = App.etat.filtresCatalogue.categorie || 'TOUTES';
-      if (catDemandee !== 'TOUTES' && !compteurRayons[catDemandee]) {
-        const tagEquivalent = '#' + catDemandee.replace(/^#+/, '').trim();
-        const tagTrouve = Object.keys(compteurTags).find(function (k) {
-          return k.toLowerCase() === tagEquivalent.toLowerCase();
-        });
-        if (tagTrouve) {
-          App.etat.filtresCatalogue.tag = tagTrouve;
-        }
+      if (App.etat.filtresCatalogue.categorie !== 'TOUTES' && !compteurRayons[App.etat.filtresCatalogue.categorie]) {
         App.etat.filtresCatalogue.categorie = 'TOUTES';
       }
-
       if (App.etat.filtresCatalogue.tag !== 'TOUS' && !compteurTags[App.etat.filtresCatalogue.tag]) {
         App.etat.filtresCatalogue.tag = 'TOUS';
       }
 
-      const nomsRayons = Object.keys(compteurRayons).sort(function (a, b) {
-        const ia = ORDRE_RAYONS.indexOf(a);
-        const ib = ORDRE_RAYONS.indexOf(b);
-        if (ia !== -1 && ib !== -1) return ia - ib;
-        if (ia !== -1) return -1;
-        if (ib !== -1) return 1;
-        return a.localeCompare(b, 'fr');
-      });
-
+      const nomsRayons = VueCatalogue.trierNomsRayons(Object.keys(compteurRayons));
       const catActive = App.etat.filtresCatalogue.categorie;
+
       let htmlRayons =
         '<button type="button" class="puce-filtre ' + (catActive === 'TOUTES' ? 'actif' : '') + '" data-categorie="TOUTES">' +
           'Tous les rayons (' + tousGroupes.length + ')' +
         '</button>';
 
       nomsRayons.forEach(function (rayon) {
-        const icone = ICONES_RAYONS[rayon] || '📼';
+        const icone = VueCatalogue.obtenirIconeRayon(rayon);
         const classeActive = catActive === rayon ? 'actif' : '';
         htmlRayons +=
           '<button type="button" class="puce-filtre ' + classeActive + '" data-categorie="' + App.echapperHtml(rayon) + '">' +
@@ -349,15 +350,11 @@
           '</button>';
       });
 
-      // Tri des #Tags par fréquence (franchises et tags les plus utiles en premier)
       const tagsTries = Object.keys(compteurTags)
-        .filter(function (t) {
-          return ['#Film', '#Série'].indexOf(t) === -1;
-        })
         .sort(function (a, b) {
           return compteurTags[b] - compteurTags[a] || a.localeCompare(b, 'fr');
         })
-        .slice(0, 18);
+        .slice(0, 22);
 
       let htmlTags = '';
       if (tagsTries.length > 0) {
@@ -385,126 +382,50 @@
     },
 
     /**
-     * Soude tous les épisodes d'une même série/animé dans un unique boîtier VHS
-     * même si une partie seulement des fichiers a déjà reçu son affiche TMDB
+     * Regroupement STRICT selon ton arborescence :
+     * - Niveau 1 (categorie) = Rayon
+     * - Niveau 2 (1er sous-dossier) = 1 seul boîtier K7 (toutes saisons niveau 3 incluses)
+     * - Fichier direct au niveau 2 = 1 boîtier K7 autonome
      */
     construireGroupesK7: function (videosFiltrees) {
-      const elements = videosFiltrees.map(function (v) {
-        return {
-          video: v,
-          infos: VueCatalogue.obtenirInfosAffichage(v)
-        };
-      });
-
-      // Union-Find pour relier les épisodes par dossier, par ID TMDB et par titre normalisé
-      const parent = elements.map(function (_, idx) { return idx; });
-      function trouverRacine(i) {
-        while (parent[i] !== i) {
-          parent[i] = parent[parent[i]];
-          i = parent[i];
-        }
-        return i;
-      }
-      function unir(i, j) {
-        const ri = trouverRacine(i);
-        const rj = trouverRacine(j);
-        if (ri !== rj) parent[rj] = ri;
-      }
-
-      const ancreParCle = {};
-      const ancreSerieParTitre = {};
-
-      // Passe 1 : regroupe toutes les vidéos identifiées comme séries / animés à épisodes
-      for (let i = 0; i < elements.length; i++) {
-        const el = elements[i];
-        const v = el.video;
-        const inf = el.infos;
-
-        if (!inf.estSerie) continue;
-
-        const cles = [];
-        if (inf.cleRegroupementAnalyse && inf.cleRegroupementAnalyse.indexOf('SERIE__') === 0) {
-          cles.push('ANA:' + inf.cleRegroupementAnalyse);
-        }
-        if (v.tmdbId) {
-          cles.push('TMDB_SERIE:' + v.tmdbId);
-        }
-        const titreNorm = VueCatalogue.normaliserCleLocale(inf.titre);
-        if (titreNorm && titreNorm.length >= 2) {
-          cles.push('TITRE_SERIE:' + titreNorm);
-          if (ancreSerieParTitre[titreNorm] === undefined) {
-            ancreSerieParTitre[titreNorm] = i;
-          }
-        }
-
-        for (let c = 0; c < cles.length; c++) {
-          const cle = cles[c];
-          if (ancreParCle[cle] !== undefined) {
-            unir(ancreParCle[cle], i);
-          } else {
-            ancreParCle[cle] = i;
-          }
-        }
-      }
-
-      // Passe 2 : rattache un épisode isolé (non détecté en passe 1) si une série du même titre exact existe déjà
-      for (let i = 0; i < elements.length; i++) {
-        const el = elements[i];
-        if (el.infos.estSerie || el.infos.estSignatureFilmFort) continue;
-
-        const titreNorm = VueCatalogue.normaliserCleLocale(el.infos.titre);
-        if (titreNorm && ancreSerieParTitre[titreNorm] !== undefined) {
-          unir(ancreSerieParTitre[titreNorm], i);
-        }
-      }
-
-      // Construction des boîtiers K7 consolidés
-      const mapRacines = {};
       const mapGroupes = {};
       const listeGroupes = [];
 
-      for (let i = 0; i < elements.length; i++) {
-        const racine = trouverRacine(i);
-        const v = elements[i].video;
-        const inf = elements[i].infos;
+      for (let i = 0; i < videosFiltrees.length; i++) {
+        const v = videosFiltrees[i];
+        const inf = VueCatalogue.obtenirInfosAffichage(v);
+        const cleG = inf.cleRegroupement;
 
-        if (!mapRacines[racine]) {
-          const cleStable = 'K7__' + (v.idVideo || racine);
+        if (!mapGroupes[cleG]) {
           const groupe = {
-            cleGroupe: cleStable,
+            cleGroupe: cleG,
             rayon: inf.rayon,
             categorie: inf.rayon,
-            estSerie: inf.estSerie,
+            estDossier: inf.estDossier,
             titre: inf.titre,
             annee: inf.annee,
             realisateur: inf.realisateur,
             afficheUrl: inf.afficheUrl,
-            typeMedia: inf.typeMedia,
             tags: (inf.tags || []).slice(),
             surTelephone: Boolean(v.surTelephone),
             surDisque: Boolean(v.surDisque),
             tailleTotale: Number(v.tailleOctets) || 0,
             videos: [v]
           };
-          mapRacines[racine] = groupe;
-          mapGroupes[cleStable] = groupe;
+          mapGroupes[cleG] = groupe;
           listeGroupes.push(groupe);
         } else {
-          const g = mapRacines[racine];
+          const g = mapGroupes[cleG];
           g.videos.push(v);
-          g.estSerie = true;
           g.tailleTotale += Number(v.tailleOctets) || 0;
           if (v.surTelephone) g.surTelephone = true;
           if (v.surDisque) g.surDisque = true;
 
-          // On privilégie les métadonnées enrichies par TMDB lorsqu'une partie du groupe les possède
           if (!g.afficheUrl && inf.afficheUrl) g.afficheUrl = inf.afficheUrl;
           if (!g.annee && inf.annee) g.annee = inf.annee;
           if (!g.realisateur && inf.realisateur) g.realisateur = inf.realisateur;
-          if (v.titreNormalise && v.afficheUrl) {
-            g.titre = v.titreNormalise;
-            g.rayon = inf.rayon;
-          }
+          if (v.titreNormalise && v.afficheUrl) g.titre = v.titreNormalise;
+
           for (let t = 0; t < inf.tags.length; t++) {
             if (g.tags.indexOf(inf.tags[t]) === -1) {
               g.tags.push(inf.tags[t]);
@@ -565,7 +486,7 @@
     },
 
     /**
-     * Filtre les boîtiers K7 (support, rayon logique, #Tag, recherche) et dessine les étagères
+     * Filtre les boîtiers K7 et dessine les étagères défilables
      */
     rendreListeUniquement: function () {
       const conteneur = document.getElementById('liste-catalogue');
@@ -578,7 +499,6 @@
       const modeRayons = (filtres.modeAffichage || 'RAYONS') === 'RAYONS';
       const tagActif = filtres.tag || 'TOUS';
 
-      // 1. Filtrage initial sur le support et le texte
       const videosEligibles = catalogue.filter(function (video) {
         if (filtres.support === 'TEL' && !video.surTelephone) return false;
         if (filtres.support === 'DISQUE_SEUL' && (video.surTelephone || !video.surDisque)) return false;
@@ -602,7 +522,6 @@
         return true;
       });
 
-      // 2. Regroupement en boîtiers K7 cohérents, puis filtrage par Rayon logique et #Tag
       const regroupement = VueCatalogue.construireGroupesK7(videosEligibles);
       const groupesFiltres = regroupement.liste.filter(function (g) {
         if (filtres.categorie !== 'TOUTES' && g.rayon !== filtres.categorie) {
@@ -631,7 +550,6 @@
         elCompteur.textContent = groupesFiltres.length + ' K7 (' + nbFichiersAffiches + (nbFichiersAffiches > 1 ? ' fichiers)' : ' fichier)');
       }
 
-      // 3. Affichage si aucun résultat
       if (groupesFiltres.length === 0) {
         conteneur.className = 'grille-catalogue';
         if (catalogue.length === 0) {
@@ -674,7 +592,7 @@
     },
 
     /**
-     * Construit les étagères horizontales défilables avec de vraies boîtes de cassettes VHS
+     * Construit les étagères horizontales défilables dans ton ordre exact de rayons
      */
     construireHtmlRayons: function (listeGroupes, modeTri) {
       const parRayon = {};
@@ -686,20 +604,12 @@
         parRayon[g.rayon].push(g);
       }
 
-      const nomsRayons = Object.keys(parRayon).sort(function (a, b) {
-        const ia = ORDRE_RAYONS.indexOf(a);
-        const ib = ORDRE_RAYONS.indexOf(b);
-        if (ia !== -1 && ib !== -1) return ia - ib;
-        if (ia !== -1) return -1;
-        if (ib !== -1) return 1;
-        return a.localeCompare(b, 'fr');
-      });
-
+      const nomsRayons = VueCatalogue.trierNomsRayons(Object.keys(parRayon));
       const sectionsHtml = [];
 
       for (let r = 0; r < nomsRayons.length; r++) {
         const nomRayon = nomsRayons[r];
-        const iconeRayon = ICONES_RAYONS[nomRayon] || '📼';
+        const iconeRayon = VueCatalogue.obtenirIconeRayon(nomRayon);
         const cassettes = parRayon[nomRayon];
         VueCatalogue.trierElements(cassettes, modeTri, true);
 
@@ -717,11 +627,10 @@
             ? metaParties.join(' • ')
             : App.echapperHtml(k7.rayon);
 
-          const badgeSerie = (k7.estSerie || nbVideos > 1)
+          const badgeSerie = (k7.estDossier || nbVideos > 1)
             ? '<span class="vhs-badge-episodes">' + nbVideos + (nbVideos > 1 ? ' ép.' : ' fichier') + '</span>'
             : '';
 
-          // Visuel de boîte K7 : jaquette illustrée avec reflet plastique OU vraie cassette VHS à bobines
           let visuelBoitier = '';
           if (k7.afficheUrl) {
             visuelBoitier =
@@ -743,21 +652,17 @@
               '</div>';
           }
 
-          // Affichage de 2 #Tags utiles sous l'année/réalisateur
-          const tagsUtiles = k7.tags.filter(function (t) {
-            return t !== '#Film' && t !== '#Série';
-          }).slice(0, 2);
           let htmlMiniTags = '';
-          if (tagsUtiles.length > 0) {
+          if (k7.tags.length > 0) {
             htmlMiniTags = '<div class="vhs-ligne-tags">' +
-              tagsUtiles.map(function (t) {
+              k7.tags.slice(0, 2).map(function (t) {
                 return '<span class="vhs-mini-tag" data-filtrer-tag="' + App.echapperHtml(t) + '">' + App.echapperHtml(t) + '</span>';
               }).join('') +
             '</div>';
           }
 
           let actionRapide = '';
-          if (nbVideos === 1 && !k7.estSerie) {
+          if (nbVideos === 1 && !k7.estDossier) {
             actionRapide =
               '<button type="button" class="btn btn-primaire btn-petit vhs-btn-rapide" data-action-k7="LIRE" data-id-video="' + App.echapperHtml(k7.videos[0].idVideo) + '">' +
                 '▶ Lire' +
@@ -817,7 +722,7 @@
     },
 
     /**
-     * Génère la vue Liste détaillée (avec rayon logique, tags et chemins physiques)
+     * Génère la vue Liste détaillée
      */
     construireHtmlListe: function (resultats) {
       const nomLecteur = (App.etat.config.Lecteur_Prefere || 'VLC') === 'XPLAYER' ? 'XPlayer' : 'VLC';
@@ -908,7 +813,7 @@
     },
 
     /**
-     * Ouvre la modale Fiche K7 (jaquette, édition du rayon / #Tags, correction TMDB et liste des épisodes)
+     * Ouvre la modale Fiche K7 (jaquette, édition des #Tags, correction TMDB et liste des fichiers/épisodes)
      */
     ouvrirModaleFicheK7: function (cleGroupe) {
       const groupe = VueCatalogue.groupesCourants[cleGroupe];
@@ -919,7 +824,7 @@
 
       VueCatalogue.groupeModaleActif = cleGroupe;
       if (badge) {
-        badge.textContent = '📼 ' + (groupe.rayon || 'FICHE K7').toUpperCase();
+        badge.textContent = VueCatalogue.obtenirIconeRayon(groupe.rayon) + ' ' + (groupe.rayon || 'FICHE K7').toUpperCase();
       }
 
       const nomLecteur = (App.etat.config.Lecteur_Prefere || 'VLC') === 'XPLAYER' ? 'XPlayer' : 'VLC';
@@ -931,14 +836,9 @@
         ? '<img src="' + App.echapperHtml(groupe.afficheUrl) + '" alt="' + App.echapperHtml(groupe.titre) + '" style="width: 112px; border-radius: 6px; border: 1.5px solid var(--neon-cyan); flex-shrink: 0; object-fit: cover;" />'
         : '';
 
-      const optionsRayonHtml = ORDRE_RAYONS.map(function (r) {
-        const sel = r === groupe.rayon ? ' selected' : '';
-        return '<option value="' + App.echapperHtml(r) + '"' + sel + '>' + App.echapperHtml(r) + '</option>';
-      }).join('');
-
       const valeurTags = (groupe.tags || []).join(', ');
 
-      // Tri chronologique des épisodes / fichiers à l'intérieur du boîtier
+      // Tri chronologique des saisons / épisodes à l'intérieur du boîtier
       const fichiersTries = groupe.videos.slice().sort(function (a, b) {
         const compDossier = (a.sousDossier || '').localeCompare(b.sousDossier || '', 'fr', { numeric: true });
         if (compDossier !== 0) return compDossier;
@@ -998,11 +898,8 @@
               '<button type="button" class="btn btn-primaire btn-petit" data-action-k7="RECHERCHER_TMDB_MANUEL" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">🎬 Pochette TMDB</button>' +
             '</div>' +
             '<div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">' +
-              '<select id="select-rayon-manuel" class="select-retro" style="padding: 6px 8px; font-size: 0.78rem;">' +
-                optionsRayonHtml +
-              '</select>' +
-              '<input type="text" id="champ-tags-manuels" class="champ-saisie" style="padding: 6px 10px; font-size: 0.78rem; flex: 1 1 140px;" value="' + App.echapperHtml(valeurTags) + '" placeholder="#Star Wars, #OAV, #90s…" />' +
-              '<button type="button" class="btn btn-cyan btn-petit" data-action-k7="SAUVER_CLASSEMENT_MANUEL" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">💾 Classer</button>' +
+              '<input type="text" id="champ-tags-manuels" class="champ-saisie" style="padding: 6px 10px; font-size: 0.78rem; flex: 1 1 160px;" value="' + App.echapperHtml(valeurTags) + '" placeholder="#Star Wars, #90s, #SF…" />' +
+              '<button type="button" class="btn btn-cyan btn-petit" data-action-k7="SAUVER_CLASSEMENT_MANUEL" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">💾 Sauver #Tags</button>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -1034,17 +931,15 @@
     },
 
     /**
-     * Enregistre manuellement le Rayon logique et les #Tags choisis pour toute une K7 / série
+     * Enregistre manuellement les #Tags et le titre normalisé d'un boîtier K7
      */
     sauvegarderClassementManuelGroupe: async function (cleGroupe, bouton) {
       const groupe = VueCatalogue.groupesCourants[cleGroupe];
       if (!groupe || !window.MoteurTmdb) return;
 
-      const selectRayon = document.getElementById('select-rayon-manuel');
       const champTags = document.getElementById('champ-tags-manuels');
       const champTitre = document.getElementById('champ-correction-tmdb');
 
-      const rayonChoisi = selectRayon ? selectRayon.value : groupe.rayon;
       const titreChoisi = (champTitre && champTitre.value.trim()) || groupe.titre;
       const tagsSaisis = ((champTags && champTags.value) || '')
         .split(',')
@@ -1055,7 +950,7 @@
         })
         .filter(Boolean);
 
-      const typeEncode = MoteurTmdb.encoderTypeEtTags(rayonChoisi, tagsSaisis);
+      const typeEncode = MoteurTmdb.encoderTypeEtTags(groupe.rayon, tagsSaisis);
 
       App.definirChargementBouton(bouton, true, 'MAJ…');
       try {
@@ -1068,7 +963,7 @@
           };
         });
         await App.appelerApi('MAJ_TMDB_LOT', { misesAJour: misesAJour });
-        App.notifier('Rayon et #Tags enregistrés pour « ' + titreChoisi + ' » !', 'succes');
+        App.notifier('#Tags enregistrés pour « ' + titreChoisi + ' » !', 'succes');
       } catch (err) {
         App.notifier('Erreur de sauvegarde : ' + err.message, 'erreur');
       } finally {
@@ -1077,7 +972,7 @@
     },
 
     /**
-     * Permet de corriger manuellement la pochette et les infos TMDB d'une K7 (ou de toute une série)
+     * Permet de corriger manuellement la pochette et les infos TMDB d'un boîtier K7
      */
     rechercherTmdbManuelPourGroupe: async function (cleGroupe, bouton) {
       const groupe = VueCatalogue.groupesCourants[cleGroupe];
@@ -1121,7 +1016,7 @@
         });
 
         await App.appelerApi('MAJ_TMDB_LOT', { misesAJour: misesAJour });
-        App.notifier('Pochette et infos mises à jour pour « ' + reference.titreNormalise + ' » !', 'succes');
+        App.notifier('Pochette et #Tags mis à jour pour « ' + reference.titreNormalise + ' » !', 'succes');
       } catch (err) {
         App.notifier('Erreur TMDB : ' + err.message, 'erreur');
       } finally {
@@ -1142,9 +1037,6 @@
       return null;
     },
 
-    /**
-     * Copie un texte dans le presse-papiers sans bloquer en cas de refus navigateur
-     */
     copierDansPressePapiers: async function (texte) {
       try {
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -1157,9 +1049,6 @@
       return false;
     },
 
-    /**
-     * Encode proprement un chemin Android segment par segment pour VLC
-     */
     encoderCheminAndroid: function (cheminComplet) {
       return String(cheminComplet || '')
         .split('/')
@@ -1169,9 +1058,6 @@
         .join('/');
     },
 
-    /**
-     * Prépare et lance l'ouverture de la vidéo dans VLC (ou XPlayer)
-     */
     lancerVideo: async function (idVideo) {
       const video = VueCatalogue.trouverVideoParId(idVideo);
       if (!video) {
