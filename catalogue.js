@@ -1,5 +1,5 @@
 /**
- * MODULE VUE CATALOGUE : BOÎTIERS VHS 3D, ÉDITEUR MANUEL DE POCHETTES & ARCHITECTURE STRICTE
+ * MODULE VUE CATALOGUE : BOÎTIERS VHS 3D RÉALISTES, SOUS-DOSSIERS (SAISONS) & POCHETTE LOCALE DISQUE
  */
 (function () {
   const ORDRE_RAYONS = [
@@ -139,7 +139,7 @@
         });
       }
 
-      // Délégation des clics et touche Entrée dans la modale Fiche K7 détaillée
+      // Délégation des clics, dossiers de saisons et import d'image locale dans la modale Fiche K7
       const modaleDetail = document.getElementById('modale-detail-k7');
       const btnFermerDetail = document.getElementById('btn-fermer-detail-k7');
       if (btnFermerDetail) {
@@ -154,6 +154,22 @@
             return;
           }
 
+          // Ouverture / fermeture d'un sous-dossier (Saison, Partie...)
+          const enteteSaison = e.target.closest('[data-basculer-saison]');
+          if (enteteSaison) {
+            const idCible = enteteSaison.dataset.basculerSaison;
+            const zoneContenu = modaleDetail.querySelector('[data-contenu-saison="' + idCible + '"]');
+            if (zoneContenu) {
+              const estMasque = zoneContenu.classList.toggle('masque');
+              enteteSaison.classList.toggle('ouvert', !estMasque);
+              const chevron = enteteSaison.querySelector('.icone-chevron-saison');
+              if (chevron) {
+                chevron.textContent = estMasque ? '▸' : '▾';
+              }
+            }
+            return;
+          }
+
           const carteCandidat = e.target.closest('[data-choisir-candidat]');
           if (carteCandidat && VueCatalogue.groupeModaleActif) {
             const idx = Number(carteCandidat.dataset.choisirCandidat);
@@ -164,6 +180,16 @@
           const boutonAction = e.target.closest('[data-action-k7]');
           if (boutonAction) {
             VueCatalogue.executerActionBouton(boutonAction);
+          }
+        });
+
+        modaleDetail.addEventListener('change', function (e) {
+          if (e.target && e.target.id === 'input-fichier-pochette') {
+            const fichier = e.target.files && e.target.files[0];
+            if (fichier && VueCatalogue.groupeModaleActif) {
+              VueCatalogue.importerPochetteLocaleDisque(VueCatalogue.groupeModaleActif, fichier);
+            }
+            e.target.value = '';
           }
         });
 
@@ -196,6 +222,14 @@
         const panneau = document.getElementById('panneau-editeur-pochette');
         if (panneau) {
           panneau.classList.toggle('masque');
+        }
+        return;
+      }
+
+      if (action === 'CHOISIR_FICHIER_POCHETTE') {
+        const inputFichier = document.getElementById('input-fichier-pochette');
+        if (inputFichier) {
+          inputFichier.click();
         }
         return;
       }
@@ -327,7 +361,7 @@
         tags: decodage.tags || [],
         estDossier: estDossier,
         estVerrouille: estVerrouille,
-        cleRegroupement: (analyse && analyse.cleRegroupement) || (estDossier ? ('DOSSIER__' + rayonExact + '__' + String(video.sousDossier).split('/')[0].trim()) : ('FICHIER__' + video.idVideo))
+        cleRegroupement: (analyse && analyse.cleRegroupement) || (estDossier ? ('DOSSIER__' + rayonExact + '__' + String(video.sousDossier).split(/[\\/]+/)[0].trim()) : ('FICHIER__' + video.idVideo))
       };
     },
 
@@ -423,7 +457,7 @@
     /**
      * Regroupement STRICT selon ton arborescence :
      * - Niveau 1 (categorie) = Rayon
-     * - Niveau 2 (1er sous-dossier) = 1 seul boîtier K7 (toutes saisons niveau 3 incluses)
+     * - Niveau 2 (1er sous-dossier) = 1 seul boîtier K7 (avec ses sous-dossiers niveau 3+ à l'intérieur)
      * - Fichier direct au niveau 2 = 1 boîtier K7 autonome
      */
     construireGroupesK7: function (videosFiltrees) {
@@ -633,7 +667,7 @@
     },
 
     /**
-     * Construit les étagères horizontales défilables avec boîtiers VHS plastique noir 3D en relief
+     * Construit les étagères horizontales défilables avec boîtiers VHS plastique noir 3D réalistes
      */
     construireHtmlRayons: function (listeGroupes, modeTri) {
       const parRayon = {};
@@ -657,7 +691,6 @@
         const itemsHtml = [];
         for (let c = 0; c < cassettes.length; c++) {
           const k7 = cassettes[c];
-          const classeSupport = k7.surTelephone ? 'sur-tel' : 'disque-seul';
           const pastilleSupport = k7.surTelephone ? '📱' : '💾';
           const nbVideos = k7.videos.length;
 
@@ -669,7 +702,7 @@
             : App.echapperHtml(k7.rayon);
 
           const badgeSerie = (k7.estDossier || nbVideos > 1)
-            ? '<span class="vhs-badge-episodes">' + nbVideos + (nbVideos > 1 ? ' ép.' : ' fichier') + '</span>'
+            ? '<span class="vhs-badge-episodes">' + nbVideos + (nbVideos > 1 ? ' vidéos' : ' vidéo') + '</span>'
             : '';
 
           let contenuJaquette = '';
@@ -710,18 +743,22 @@
           }
 
           itemsHtml.push(
-            '<article class="boitier-vhs ' + classeSupport + '" data-ouvrir-groupe="' + App.echapperHtml(k7.cleGroupe) + '">' +
-              '<div class="vhs-boite-3d">' +
-                '<div class="vhs-tranche-haut"></div>' +
-                '<div class="vhs-tranche-droite"></div>' +
-                '<div class="vhs-face-avant ' + classeSupport + '">' +
-                  '<div class="vhs-pochette-interieure">' +
-                    contenuJaquette +
+            '<article class="boitier-vhs" data-ouvrir-groupe="' + App.echapperHtml(k7.cleGroupe) + '">' +
+              '<div class="vhs-scene-3d">' +
+                '<div class="vhs-boite-3d">' +
+                  '<div class="vhs-tranche-haut"></div>' +
+                  '<div class="vhs-tranche-droite"></div>' +
+                  '<div class="vhs-face-avant">' +
+                    '<div class="vhs-charniere-gauche"></div>' +
+                    '<div class="vhs-pochette-interieure">' +
+                      contenuJaquette +
+                    '</div>' +
+                    '<div class="vhs-film-plastique"></div>' +
+                    '<span class="vhs-pastille-support" title="' + (k7.surTelephone ? 'Sur le téléphone' : 'Sur le disque dur') + '">' + pastilleSupport + '</span>' +
+                    badgeSerie +
                   '</div>' +
-                  '<div class="vhs-film-plastique"></div>' +
-                  '<span class="vhs-pastille-support" title="' + (k7.surTelephone ? 'Sur le téléphone' : 'Sur le disque dur') + '">' + pastilleSupport + '</span>' +
-                  badgeSerie +
                 '</div>' +
+                '<div class="vhs-ombre-portee"></div>' +
               '</div>' +
               '<div class="vhs-legende">' +
                 '<div>' +
@@ -768,7 +805,8 @@
       for (let i = 0; i < resultats.length; i++) {
         const v = resultats[i];
         const infos = VueCatalogue.obtenirInfosAffichage(v);
-        const classeTranche = v.surTelephone ? 'sur-tel' : 'disque-seul';
+        const groupeParent = VueCatalogue.groupesCourants[infos.cleRegroupement];
+        const afficheEffective = infos.afficheUrl || (groupeParent && groupeParent.afficheUrl) || '';
         const classeCat = VueCatalogue.obtenirClasseBadgeCategorie(infos.rayon);
 
         let badgesEmplacement = '';
@@ -815,13 +853,12 @@
             '</button>';
         }
 
-        const miniature = infos.afficheUrl
-          ? '<img src="' + App.echapperHtml(infos.afficheUrl) + '" alt="" style="width: 68px; object-fit: cover; flex-shrink: 0; border-right: 1px solid rgba(0,229,255,0.3);" loading="lazy" />'
+        const miniature = afficheEffective
+          ? '<img src="' + App.echapperHtml(afficheEffective) + '" alt="" style="width: 68px; object-fit: cover; flex-shrink: 0; border-right: 1px solid rgba(0,229,255,0.3);" loading="lazy" />'
           : '';
 
         morceauxHtml.push(
           '<article class="carte-video">' +
-            '<div class="tranche-k7 ' + classeTranche + '"></div>' +
             miniature +
             '<div class="corps-carte-video">' +
               '<div>' +
@@ -850,7 +887,144 @@
     },
 
     /**
-     * Ouvre la modale Fiche K7 avec l'éditeur manuel de pochette (grille TMDB, URL image, retrait)
+     * Génère le HTML d'une ligne de fichier vidéo à l'intérieur de la modale K7
+     */
+    construireLigneEpisodeHtml: function (f, nomLecteur) {
+      const badgeTel = f.surTelephone
+        ? '<span class="badge badge-tel">📱 Tel</span>'
+        : '<span class="badge badge-disque-seul">💾 Disque</span>';
+
+      let btnTransfert = '';
+      if (f.surDisque && !f.surTelephone) {
+        btnTransfert =
+          '<button type="button" class="btn btn-cyan btn-petit" data-action-k7="COPIER_TEL" data-id-video="' + App.echapperHtml(f.idVideo) + '">📥 Tel</button>';
+      } else if (f.surTelephone) {
+        btnTransfert =
+          '<button type="button" class="btn btn-danger btn-petit" data-action-k7="SUPPRIMER_TEL" data-id-video="' + App.echapperHtml(f.idVideo) + '">🗑️</button>';
+      }
+
+      return (
+        '<div class="ligne-episode-k7">' +
+          '<div style="min-width: 0; flex: 1;">' +
+            '<div style="font-weight: 700; font-size: 0.85rem; word-break: break-word;">' +
+              App.echapperHtml(f.nomFichier) +
+            '</div>' +
+            '<div style="display: flex; gap: 6px; align-items: center; margin-top: 4px;">' +
+              badgeTel +
+              (f.tailleLisible ? '<span class="badge badge-taille">' + App.echapperHtml(f.tailleLisible) + '</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div style="display: flex; gap: 6px; flex-shrink: 0;">' +
+            '<button type="button" class="btn btn-primaire btn-petit" data-action-k7="LIRE" data-id-video="' + App.echapperHtml(f.idVideo) + '">▶ ' + nomLecteur + '</button>' +
+            btnTransfert +
+          '</div>' +
+        '</div>'
+      );
+    },
+
+    /**
+     * Organise le contenu de la modale K7 en respectant les sous-dossiers Niveau 3+ (Saisons, Parties...)
+     */
+    construireArborescenceModaleHtml: function (groupe, nomLecteur) {
+      const parSousDossier = {};
+      const fichiersDirects = [];
+
+      for (let i = 0; i < groupe.videos.length; i++) {
+        const f = groupe.videos[i];
+        const segments = String(f.sousDossier || '')
+          .split(/[\\/]+/)
+          .map(function (s) { return s.trim(); })
+          .filter(Boolean);
+
+        // segments[0] est le dossier de Niveau 2 (le boîtier K7 lui-même)
+        // segments.slice(1) représente les sous-dossiers de Niveau 3+ (ex: "Saison 1", "Saison 2"...)
+        const sousChemin = segments.length > 1 ? segments.slice(1).join(' / ') : '';
+
+        if (sousChemin) {
+          if (!parSousDossier[sousChemin]) {
+            parSousDossier[sousChemin] = [];
+          }
+          parSousDossier[sousChemin].push(f);
+        } else {
+          fichiersDirects.push(f);
+        }
+      }
+
+      const nomsSousDossiers = Object.keys(parSousDossier).sort(function (a, b) {
+        return a.localeCompare(b, 'fr', { numeric: true });
+      });
+
+      fichiersDirects.sort(function (a, b) {
+        return (a.nomFichier || '').localeCompare(b.nomFichier || '', 'fr', { numeric: true });
+      });
+
+      // Cas 1 : Aucun sous-dossier de niveau 3 -> affichage direct des fichiers du boîtier
+      if (nomsSousDossiers.length === 0) {
+        return fichiersDirects.map(function (f) {
+          return VueCatalogue.construireLigneEpisodeHtml(f, nomLecteur);
+        }).join('');
+      }
+
+      // Cas 2 : Sous-dossiers présents (Saisons, Parties...) -> dossiers dépliables fidèles au disque
+      const blocsHtml = [];
+      const ouvrirParDefaut = (nomsSousDossiers.length === 1 && fichiersDirects.length === 0);
+
+      for (let s = 0; s < nomsSousDossiers.length; s++) {
+        const nomSaison = nomsSousDossiers[s];
+        const listeEps = parSousDossier[nomSaison].slice().sort(function (a, b) {
+          return (a.nomFichier || '').localeCompare(b.nomFichier || '', 'fr', { numeric: true });
+        });
+
+        const idSaison = 'saison_' + s;
+        const classeOuvert = ouvrirParDefaut ? 'ouvert' : '';
+        const classeContenu = ouvrirParDefaut ? '' : 'masque';
+        const iconeChevron = ouvrirParDefaut ? '▾' : '▸';
+
+        const lignesHtml = listeEps.map(function (ep) {
+          return VueCatalogue.construireLigneEpisodeHtml(ep, nomLecteur);
+        }).join('');
+
+        blocsHtml.push(
+          '<div class="bloc-saison-k7">' +
+            '<button type="button" class="entete-saison-k7 ' + classeOuvert + '" data-basculer-saison="' + idSaison + '">' +
+              '<span class="saison-nom">📁 ' + App.echapperHtml(nomSaison) + '</span>' +
+              '<span class="saison-compteur">' + listeEps.length + (listeEps.length > 1 ? ' vidéos ' : ' vidéo ') +
+                '<span class="icone-chevron-saison">' + iconeChevron + '</span>' +
+              '</span>' +
+            '</button>' +
+            '<div class="corps-saison-k7 ' + classeContenu + '" data-contenu-saison="' + idSaison + '">' +
+              lignesHtml +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // Si des fichiers sont posés à la racine du dossier Niveau 2 à côté des sous-dossiers de saisons
+      if (fichiersDirects.length > 0) {
+        const lignesDirectes = fichiersDirects.map(function (f) {
+          return VueCatalogue.construireLigneEpisodeHtml(f, nomLecteur);
+        }).join('');
+
+        blocsHtml.push(
+          '<div class="bloc-saison-k7">' +
+            '<button type="button" class="entete-saison-k7" data-basculer-saison="saison_racine">' +
+              '<span class="saison-nom">📄 Fichiers à la racine du dossier</span>' +
+              '<span class="saison-compteur">' + fichiersDirects.length + (fichiersDirects.length > 1 ? ' vidéos ' : ' vidéo ') +
+                '<span class="icone-chevron-saison">▸</span>' +
+              '</span>' +
+            '</button>' +
+            '<div class="corps-saison-k7 masque" data-contenu-saison="saison_racine">' +
+              lignesDirectes +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      return blocsHtml.join('');
+    },
+
+    /**
+     * Ouvre la modale Fiche K7 avec sous-dossiers dépliables et import de pochette depuis le disque
      */
     ouvrirModaleFicheK7: function (cleGroupe) {
       const groupe = VueCatalogue.groupesCourants[cleGroupe];
@@ -878,49 +1052,10 @@
 
       const valeurTags = (groupe.tags || []).join(', ');
       const editeurOuvertParDefaut = !groupe.afficheUrl ? '' : 'masque';
+      const estDataUrlLocale = String(groupe.afficheUrl || '').indexOf('data:image/') === 0;
+      const valeurChampUrl = estDataUrlLocale ? '' : (groupe.afficheUrl || '');
 
-      // Tri chronologique des saisons / épisodes à l'intérieur du boîtier
-      const fichiersTries = groupe.videos.slice().sort(function (a, b) {
-        const compDossier = (a.sousDossier || '').localeCompare(b.sousDossier || '', 'fr', { numeric: true });
-        if (compDossier !== 0) return compDossier;
-        return (a.nomFichier || '').localeCompare(b.nomFichier || '', 'fr', { numeric: true });
-      });
-
-      const lignesFichiers = [];
-      for (let i = 0; i < fichiersTries.length; i++) {
-        const f = fichiersTries[i];
-        const etiquetteDossier = f.sousDossier ? ('📂 ' + App.echapperHtml(f.sousDossier) + ' — ') : '';
-        const badgeTel = f.surTelephone
-          ? '<span class="badge badge-tel">📱 Tel</span>'
-          : '<span class="badge badge-disque-seul">💾 Disque</span>';
-
-        let btnTransfert = '';
-        if (f.surDisque && !f.surTelephone) {
-          btnTransfert =
-            '<button type="button" class="btn btn-cyan btn-petit" data-action-k7="COPIER_TEL" data-id-video="' + App.echapperHtml(f.idVideo) + '">📥 Tel</button>';
-        } else if (f.surTelephone) {
-          btnTransfert =
-            '<button type="button" class="btn btn-danger btn-petit" data-action-k7="SUPPRIMER_TEL" data-id-video="' + App.echapperHtml(f.idVideo) + '">🗑️</button>';
-        }
-
-        lignesFichiers.push(
-          '<div class="ligne-episode-k7">' +
-            '<div style="min-width: 0; flex: 1;">' +
-              '<div style="font-weight: 700; font-size: 0.85rem; word-break: break-word;">' +
-                etiquetteDossier + App.echapperHtml(f.nomFichier) +
-              '</div>' +
-              '<div style="display: flex; gap: 6px; align-items: center; margin-top: 4px;">' +
-                badgeTel +
-                (f.tailleLisible ? '<span class="badge badge-taille">' + App.echapperHtml(f.tailleLisible) + '</span>' : '') +
-              '</div>' +
-            '</div>' +
-            '<div style="display: flex; gap: 6px; flex-shrink: 0;">' +
-              '<button type="button" class="btn btn-primaire btn-petit" data-action-k7="LIRE" data-id-video="' + App.echapperHtml(f.idVideo) + '">▶ ' + nomLecteur + '</button>' +
-              btnTransfert +
-            '</div>' +
-          '</div>'
-        );
-      }
+      const arborescenceHtml = VueCatalogue.construireArborescenceModaleHtml(groupe, nomLecteur);
 
       contenu.innerHTML =
         '<div style="display: flex; gap: 14px; align-items: flex-start; margin-bottom: 12px;">' +
@@ -945,22 +1080,31 @@
           '</div>' +
         '</div>' +
 
-        /* PANNEAU ÉDITEUR MANUEL DE POCHETTE & MÉTADONNÉES */
+        /* PANNEAU ÉDITEUR MANUEL DE POCHETTE (DISQUE LOCAL, TMDB VISUEL, URL WEB) */
         '<div id="panneau-editeur-pochette" class="panneau-editeur-pochette ' + editeurOuvertParDefaut + '">' +
-          '<div class="aide-champ" style="color: var(--neon-cyan); font-weight: 700;">1. Chercher et choisir visuellement sur TMDB :</div>' +
+          '<div class="aide-champ" style="color: var(--neon-cyan); font-weight: 700;">1. Importer une image présente sur ton disque (PC / Téléphone) :</div>' +
+          '<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">' +
+            '<button type="button" id="btn-importer-pochette-disque" class="btn btn-cyan btn-petit" data-action-k7="CHOISIR_FICHIER_POCHETTE">' +
+              '📂 Choisir une image sur mon disque…' +
+            '</button>' +
+            '<input type="file" id="input-fichier-pochette" accept="image/*" class="masque" />' +
+            (estDataUrlLocale ? '<span class="aide-champ" style="color: var(--neon-vert);">✔ Image locale enregistrée</span>' : '') +
+          '</div>' +
+
+          '<div class="aide-champ" style="color: var(--neon-cyan); font-weight: 700; margin-top: 4px;">2. Ou chercher visuellement sur TMDB :</div>' +
           '<div style="display: flex; gap: 6px; flex-wrap: wrap;">' +
             '<input type="text" id="champ-correction-tmdb" class="champ-saisie" style="padding: 7px 10px; font-size: 0.82rem; flex: 1 1 170px;" value="' + App.echapperHtml(groupe.titre) + '" placeholder="Titre à chercher sur TMDB…" />' +
             '<button type="button" class="btn btn-primaire btn-petit" data-action-k7="RECHERCHER_TMDB_MANUEL" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">🔍 Chercher</button>' +
           '</div>' +
           '<div id="resultats-candidats-tmdb" class="grille-candidats-tmdb masque"></div>' +
 
-          '<div class="aide-champ" style="color: var(--neon-cyan); font-weight: 700; margin-top: 4px;">2. Ou coller directement l’URL d’une image (web) :</div>' +
+          '<div class="aide-champ" style="color: var(--neon-cyan); font-weight: 700; margin-top: 4px;">3. Ou coller l’URL d’une image sur le web :</div>' +
           '<div style="display: flex; gap: 6px; flex-wrap: wrap;">' +
-            '<input type="url" id="champ-url-affiche-manuelle" class="champ-saisie" style="padding: 7px 10px; font-size: 0.8rem; flex: 1 1 180px;" value="' + App.echapperHtml(groupe.afficheUrl) + '" placeholder="https://.../jaquette.jpg" />' +
-            '<button type="button" class="btn btn-cyan btn-petit" data-action-k7="APPLIQUER_URL_AFFICHE" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">🖼️ Appliquer URL</button>' +
+            '<input type="url" id="champ-url-affiche-manuelle" class="champ-saisie" style="padding: 7px 10px; font-size: 0.8rem; flex: 1 1 180px;" value="' + App.echapperHtml(valeurChampUrl) + '" placeholder="https://.../jaquette.jpg" />' +
+            '<button type="button" class="btn btn-secondaire btn-petit" data-action-k7="APPLIQUER_URL_AFFICHE" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">🖼️ Appliquer URL</button>' +
           '</div>' +
 
-          '<div class="aide-champ" style="color: var(--neon-cyan); font-weight: 700; margin-top: 4px;">3. Ajuster le titre, l’année, le réalisateur ou les #Tags :</div>' +
+          '<div class="aide-champ" style="color: var(--neon-cyan); font-weight: 700; margin-top: 4px;">4. Ajuster le titre, l’année, le réalisateur ou les #Tags :</div>' +
           '<div style="display: flex; gap: 6px; flex-wrap: wrap;">' +
             '<input type="text" id="champ-titre-manuel" class="champ-saisie" style="padding: 6px 9px; font-size: 0.8rem; flex: 2 1 150px;" value="' + App.echapperHtml(groupe.titre) + '" placeholder="Titre affiché" />' +
             '<input type="text" id="champ-annee-manuelle" class="champ-saisie" style="padding: 6px 9px; font-size: 0.8rem; width: 78px;" value="' + App.echapperHtml(groupe.annee) + '" placeholder="Année" />' +
@@ -973,7 +1117,7 @@
         '</div>' +
 
         '<div class="liste-episodes-modale">' +
-          lignesFichiers.join('') +
+          arborescenceHtml +
         '</div>';
 
       modale.classList.remove('masque');
@@ -998,6 +1142,92 @@
       }
       VueCatalogue.groupeModaleActif = null;
       VueCatalogue.candidatsManuelsCourants = [];
+    },
+
+    /**
+     * Compresse proprement une image locale du disque pour qu'elle soit synchronisable via Google Sheets
+     */
+    compresserImageLocale: function (fichier) {
+      return new Promise(function (resoudre, rejeter) {
+        if (!fichier || String(fichier.type || '').indexOf('image/') !== 0) {
+          rejeter(new Error('Sélectionne un fichier image (.jpg, .png, .webp…).'));
+          return;
+        }
+
+        const lecteur = new FileReader();
+        lecteur.onerror = function () {
+          rejeter(new Error('Impossible de lire ce fichier image sur le disque.'));
+        };
+        lecteur.onload = function (ev) {
+          const img = new Image();
+          img.onerror = function () {
+            rejeter(new Error('Format d’image non pris en charge par le navigateur.'));
+          };
+          img.onload = function () {
+            const maxL = 240;
+            const maxH = 360;
+            let largeur = img.naturalWidth || img.width || maxL;
+            let hauteur = img.naturalHeight || img.height || maxH;
+
+            const ratio = Math.min(maxL / largeur, maxH / hauteur, 1);
+            largeur = Math.max(1, Math.round(largeur * ratio));
+            hauteur = Math.max(1, Math.round(hauteur * ratio));
+
+            const canvas = document.createElement('canvas');
+            canvas.width = largeur;
+            canvas.height = hauteur;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#090b12';
+            ctx.fillRect(0, 0, largeur, hauteur);
+            ctx.drawImage(img, 0, 0, largeur, hauteur);
+
+            let dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            if (dataUrl.length > 42000) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.62);
+            }
+            if (dataUrl.length > 46000) {
+              rejeter(new Error('Image encore trop lourde après compression. Choisis une image plus simple.'));
+              return;
+            }
+            resoudre(dataUrl);
+          };
+          img.src = ev.target.result;
+        };
+        lecteur.readAsDataURL(fichier);
+      });
+    },
+
+    /**
+     * Importe une pochette depuis le disque de l'utilisateur et l'enregistre dans Google Sheets
+     */
+    importerPochetteLocaleDisque: async function (cleGroupe, fichier) {
+      const groupe = VueCatalogue.groupesCourants[cleGroupe];
+      if (!groupe) return;
+
+      const btnDisque = document.getElementById('btn-importer-pochette-disque');
+      App.definirChargementBouton(btnDisque, true, 'Import…');
+
+      try {
+        const imageOptimisee = await VueCatalogue.compresserImageLocale(fichier);
+
+        // Pour préserver la mémoire, on stocke l'image encodée sur la 1ère fiche du boîtier
+        // et on verrouille tous les fichiers du boîtier en MANUEL_DISQUE
+        const misesAJour = groupe.videos.map(function (v, idx) {
+          return {
+            idVideo: v.idVideo,
+            cleFichier: v.cleFichier,
+            afficheUrl: idx === 0 ? imageOptimisee : '',
+            tmdbId: 'MANUEL_DISQUE'
+          };
+        });
+
+        await App.appelerApi('MAJ_TMDB_LOT', { misesAJour: misesAJour });
+        App.notifier('Pochette importée depuis ton disque et synchronisée !', 'succes');
+      } catch (err) {
+        App.notifier(err.message || 'Erreur lors de l’import de l’image.', 'erreur');
+      } finally {
+        App.definirChargementBouton(btnDisque, false);
+      }
     },
 
     /**
@@ -1033,7 +1263,7 @@
         if (candidats.length === 0) {
           zoneResultats.innerHTML =
             '<div class="aide-champ" style="grid-column: 1 / -1; padding: 8px; text-align: center;">' +
-              'Aucun résultat sur TMDB pour « ' + App.echapperHtml(titreSaisi) + ' ». Tu peux coller directement une URL d’image ci-dessous.' +
+              'Aucun résultat sur TMDB pour « ' + App.echapperHtml(titreSaisi) + ' ». Utilise le bouton « Choisir une image sur mon disque » ci-dessus.' +
             '</div>';
           zoneResultats.classList.remove('masque');
           return;
