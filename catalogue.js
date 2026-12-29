@@ -13,6 +13,17 @@
     'VHS'
   ];
 
+  const ICONES_RAYONS = {
+    'Films': '🎬',
+    'Séries': '📺',
+    'Télévision': '📡',
+    'Dessins animés': '🎨',
+    'Mangas': '⛩️',
+    'Disney': '🏰',
+    'Animés US': '🦸',
+    'VHS': '📼'
+  };
+
   const VueCatalogue = {
     groupesCourants: {},
     groupeModaleActif: null,
