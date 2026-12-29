@@ -1,11 +1,12 @@
 /**
- * MOTEUR TMDB INTELLIGENT : REGROUPEMENT DE SÉRIES, RAYONS LOGIQUES & TAGS AUTOMATIQUES
+ * MOTEUR TMDB STRICT : RESPECTE TON ARCHITECTURE (NIVEAU 1 = RAYON, NIVEAU 2 = BOÎTIER K7)
+ * ET RÉCUPÈRE AUTOMATIQUEMENT LES #TAGS (DÉCENNIE, GENRES, SAGAS/COLLECTIONS, ORIGINE, CULTE)
  */
 (function () {
   const BASE_URL = 'https://api.themoviedb.org/3';
   const IMAGE_BASE = 'https://image.tmdb.org/t/p/w342';
 
-  // Abréviations et variantes fréquentes pour aider TMDB à trouver la bonne œuvre
+  // Abréviations fréquentes si le nom du dossier ou fichier utilise un diminutif
   const ALIAS_CONNUS = {
     'dbz': 'Dragon Ball Z',
     'db': 'Dragon Ball',
@@ -31,30 +32,6 @@
     'tbbt': 'The Big Bang Theory'
   };
 
-  // Dossiers génériques qui représentent un type de rangement (et non le titre d'une série)
-  const DOSSIERS_GENERIQUES = [
-    'films', 'film', 'longs metrages', 'longs métrages', 'cinema', 'cinéma',
-    'series', 'séries', 'serie', 'série', 'series tv', 'séries tv',
-    'animes', 'animés', 'anime', 'animé', 'mangas', 'manga', 'japanime', 'japanimation',
-    'oav', 'ova', 'oavs',
-    'dessins animes', 'dessins animés', 'dessin anime', 'dessin animé', 'animation', 'cartoons', 'jeunesse',
-    'journees tv', 'journées tv', 'emissions', 'émissions', 'tv', 'television', 'télévision',
-    'documentaires', 'docs', 'spectacles', 'concerts', 'clips',
-    'collection', 'collection 90s', 'non classe', 'non classé', 'sur telephone', 'sur téléphone',
-    'videotheque', 'vidéothèque', 'movies', 'videos', 'vidéos', 'racine'
-  ];
-
-  // Dossiers d'univers / franchises pouvant mélanger des films et des séries (deviennent des #Tags)
-  const DOSSIERS_FRANCHISES = [
-    'star wars', 'marvel', 'mcu', 'dc', 'dc comics', 'batman', 'spider-man', 'spiderman', 'x-men',
-    'star trek', 'stargate', 'jurassic park', 'jurassic world', 'harry potter',
-    'seigneur des anneaux', 'le seigneur des anneaux', 'lord of the rings', 'tolkien',
-    'matrix', 'alien', 'predator', 'terminator', 'indiana jones', 'james bond', '007',
-    'mission impossible', 'fast and furious', 'retour vers le futur', 'back to the future',
-    'disney', 'pixar', 'ghibli', 'studio ghibli', 'dreamworks', 'asterix', 'astérix', 'dragon ball'
-  ];
-
-  // Correspondance des identifiants de genres TMDB vers des #Tags courts en français
   const GENRES_TMDB = {
     28: '#Action',
     12: '#Aventure',
@@ -79,12 +56,19 @@
     10762: '#Jeunesse'
   };
 
+  const PAYS_TAGS = {
+    'FR': '#France',
+    'JP': '#Japon',
+    'US': '#USA',
+    'GB': '#UK'
+  };
+
+  const RAYONS_SERIES_PAR_DEFAUT = ['séries', 'series', 'mangas', 'dessins animés', 'dessins animes', 'animés us', 'animes us', 'télévision', 'television'];
+
   const MoteurTmdb = {
     annulationDemandee: false,
     enCours: false,
     cacheRecherche: {},
-    contexteCatalogue: null,
-    tailleCatalogueIndexe: -1,
 
     initialiser: function () {
       const btnEnrichir = document.getElementById('btn-enrichir-tmdb');
@@ -103,9 +87,6 @@
       }
     },
 
-    /**
-     * Normalise une chaîne en clé comparable (minuscules, sans accents ni ponctuation superflue)
-     */
     normaliserCle: function (texte) {
       return String(texte || '')
         .normalize('NFD')
@@ -116,102 +97,48 @@
         .trim();
     },
 
-    estDossierGenerique: function (nom) {
-      const cle = MoteurTmdb.normaliserCle(nom);
-      if (!cle) return true;
-      for (let i = 0; i < DOSSIERS_GENERIQUES.length; i++) {
-        if (MoteurTmdb.normaliserCle(DOSSIERS_GENERIQUES[i]) === cle) {
-          return true;
-        }
-      }
-      return false;
-    },
-
-    estDossierFranchise: function (nom) {
-      const cle = MoteurTmdb.normaliserCle(nom);
-      if (!cle) return false;
-      for (let i = 0; i < DOSSIERS_FRANCHISES.length; i++) {
-        if (MoteurTmdb.normaliserCle(DOSSIERS_FRANCHISES[i]) === cle) {
-          return true;
-        }
-      }
-      return false;
-    },
-
     /**
-     * Détecte si un sous-dossier est une subdivision (Saison 1, 1ère Partie, VF, The Quest - 8_10…)
+     * Extrait année et réalisateur d'un nom au format "année - titre (réalisateur)" ou proche
      */
-    estSousDossierSubdivision: function (nom) {
-      const texte = String(nom || '').trim();
-      if (!texte) return true;
-      if (/^(?:saison|season|s|livre|book|arc|saga|volume|vol|tome|chapitre)\s*\d+/i.test(texte)) return true;
-      if (/^(?:\d+\s*(?:e|er|ere|ère|eme|ème)?\s*(?:partie|part|saison)|partie\s*\d+|part\s*\d+)$/i.test(texte)) return true;
-      if (/^(?:intégrale|integrale|oav|ova|spéciaux|speciaux|bonus|vf|vostfr|vost|multi|hd|dvd\s*\d+|cd\s*\d+)$/i.test(texte)) return true;
-      if (/[-_]\s*\d{1,2}[_/-]\d{1,2}\s*$/.test(texte)) return true;
-      return false;
-    },
-
-    /**
-     * Vérifie si un fichier suit la convention film de l'utilisateur : "année - titre (réalisateur)"
-     */
-    detecterSignatureFilm: function (nomSansExt) {
-      const propre = String(nomSansExt || '').replace(/\[[^\]]*\]/g, ' ').trim();
-      let reste = propre;
+    extraireInfosNom: function (nomBrut) {
+      let reste = String(nomBrut || '').replace(/\[[^\]]*\]/g, ' ').trim();
       let annee = '';
       let realisateur = '';
-      let aParentheseReal = false;
 
-      // Analyse d'une parenthèse finale éventuelle
       const matchPar = reste.match(/\(([^()]{2,70})\)\s*$/);
       if (matchPar) {
         const contenuPar = matchPar[1].trim();
         const matchAnneeDansPar = contenuPar.match(/\b((?:19|20)\d{2})\b/);
-        const estInfoTechnique = /\b(vf|vff|vost|vostfr|multi|doublage|vieux|hd|1080p|720p|4k|bluray|dvd|rip|x264|x265|hevc|partie|part|episode|épisode|saison|integrale|intégrale|uncut|extended|version|longue|remaster|oav|ova)\b/i.test(contenuPar);
-
+        const estTechnique = /\b(vf|vff|vost|vostfr|multi|doublage|hd|1080p|720p|4k|bluray|dvd|rip|x264|x265|hevc|partie|part|episode|épisode|saison|integrale|intégrale|oav|ova)\b/i.test(contenuPar);
         if (matchAnneeDansPar) {
           annee = matchAnneeDansPar[1];
-        } else if (!estInfoTechnique && !/\d/.test(contenuPar)) {
+        } else if (!estTechnique && !/\d/.test(contenuPar)) {
           realisateur = contenuPar;
-          aParentheseReal = true;
         }
         reste = reste.slice(0, matchPar.index).trim();
       }
 
-      // Analyse d'une année en tête : "1977 - Titre"
       const matchAnneeDebut = reste.match(/^\s*((?:19|20)\d{2})\s*[-–—._]\s*(.+)$/);
       if (matchAnneeDebut) {
         annee = matchAnneeDebut[1];
         reste = matchAnneeDebut[2].trim();
-        return {
-          estSignatureFilm: true,
-          annee: annee,
-          realisateur: realisateur,
-          titreExtrait: reste,
-          fort: aParentheseReal
-        };
-      }
-
-      // Année en fin de titre : "Titre 1994"
-      const matchAnneeFin = reste.match(/\s+((?:19|20)\d{2})\s*$/);
-      if (matchAnneeFin) {
-        annee = annee || matchAnneeFin[1];
-        reste = reste.slice(0, matchAnneeFin.index).trim();
+      } else {
+        const matchAnneeFin = reste.match(/\s+((?:19|20)\d{2})\s*$/);
+        if (matchAnneeFin) {
+          annee = annee || matchAnneeFin[1];
+          reste = reste.slice(0, matchAnneeFin.index).trim();
+        }
       }
 
       return {
-        estSignatureFilm: Boolean(annee && aParentheseReal),
+        titreExtrait: MoteurTmdb.nettoyerTexteTitre(reste),
         annee: annee,
-        realisateur: realisateur,
-        titreExtrait: reste,
-        fort: Boolean(annee && aParentheseReal)
+        realisateur: realisateur
       };
     },
 
-    /**
-     * Nettoie un titre brut des tags techniques, résolutions et ponctuations parasites
-     */
     nettoyerTexteTitre: function (texte) {
-      let t = String(texte || '')
+      const t = String(texte || '')
         .replace(/\[[^\]]*\]/g, ' ')
         .replace(/[._]+/g, ' ')
         .replace(/\b(1080p|720p|2160p|4k|uhd|bluray|brrip|bdrip|dvdrip|tvrip|webrip|web-dl|webdl|hdrip|hdtv|x264|x265|h264|h265|hevc|xvid|divx|aac|ac3|dts|mp3|multi|truefrench|french|vff|vfq|vf2|vf|vostfr|vost|subfrench|remux|proper|repack|custom|uncut|remastered)\b/gi, ' ')
@@ -221,265 +148,53 @@
         .trim();
 
       const cleAlias = t.toLowerCase();
-      if (ALIAS_CONNUS[cleAlias]) {
-        return ALIAS_CONNUS[cleAlias];
-      }
-      const cleSansPonct = MoteurTmdb.normaliserCle(t);
-      if (ALIAS_CONNUS[cleSansPonct]) {
-        return ALIAS_CONNUS[cleSansPonct];
-      }
+      if (ALIAS_CONNUS[cleAlias]) return ALIAS_CONNUS[cleAlias];
+      const cleNorm = MoteurTmdb.normaliserCle(t);
+      if (ALIAS_CONNUS[cleNorm]) return ALIAS_CONNUS[cleNorm];
       return t;
     },
 
     /**
-     * Extrait un préfixe de série si le nom de fichier contient un marqueur d'épisode
-     * (S01E02, 1x02, Episode 08, Ep 08, "DBZ - 022 Titre", "[AL] Série - 21 - Titre", "01 - Titre")
-     */
-    extraireMarqueurEpisode: function (texteSansTags) {
-      const t = String(texteSansTags || '').trim();
-
-      // 1. Numéro seul au début : "01 - Titre" ou "S01E02 - Titre" (le nom de la série vient alors du dossier)
-      if (/^(?:s\d{1,2}\s*e\d{1,3}|\d{1,2}x\d{1,3}|(?:ep(?:isode)?|ép(?:isode)?)\.?\s*\d{1,3}|\d{1,3})\s*[-–—._:]\s*.+$/i.test(t)) {
-        const prefixeAvant = t.split(/[-–—._:]/)[0].trim();
-        if (!/^(?:19|20)\d{2}$/.test(prefixeAvant)) {
-          return { estEpisode: true, titreSerie: '' };
-        }
-      }
-
-      // 2. Classique : "Nom Serie S01E02...", "Nom Serie 1x02...", "Nom Serie - Episode 08..."
-      const matchClassique = t.match(/^(.+?)(?:[\s._-]+|[\s._-]*[-–—][\s._-]*)(?:s\d{1,2}[\s._-]*e\d{1,3}|\d{1,2}x\d{1,3}|(?:ep(?:isode)?|ép(?:isode)?)\.?\s*\d{1,3})\b/i);
-      if (matchClassique && matchClassique[1]) {
-        const candidat = MoteurTmdb.nettoyerTexteTitre(matchClassique[1]);
-        if (candidat.length >= 2) {
-          return { estEpisode: true, titreSerie: candidat };
-        }
-      }
-
-      // 3. Format animé / série numéroté : "DBZ - 022 Des Graines..." ou "Les animaux... - 21 - Tel père..."
-      const matchTiretNum = t.match(/^(.+?)\s+[-–—]\s+(\d{1,3})(?:\s*[-–—.:]\s*|\s+)(.+)$/);
-      if (matchTiretNum && matchTiretNum[1]) {
-        const avant = matchTiretNum[1].trim();
-        const num = matchTiretNum[2];
-        if (!/^(?:19|20)\d{2}$/.test(avant) && !/^(?:19|20)\d{2}$/.test(num)) {
-          const candidat = MoteurTmdb.nettoyerTexteTitre(avant);
-          if (candidat.length >= 2) {
-            return { estEpisode: true, titreSerie: candidat };
-          }
-        }
-      }
-
-      // 4. Format fin de chaîne avec zéro initial : "Cat's Eyes 05" ou "Serie - 05"
-      const matchFinNum = t.match(/^(.+?)(?:\s+[-–—]\s+|\s+)(0\d{1,2}|\d{3})$/);
-      if (matchFinNum && matchFinNum[1]) {
-        const num = matchFinNum[2];
-        if (num !== '300' && !/^(?:19|20)\d{2}$/.test(matchFinNum[1].trim())) {
-          const candidat = MoteurTmdb.nettoyerTexteTitre(matchFinNum[1]);
-          if (candidat.length >= 2) {
-            return { estEpisode: true, titreSerie: candidat };
-          }
-        }
-      }
-
-      return { estEpisode: false, titreSerie: '' };
-    },
-
-    /**
-     * Analyse globale du catalogue pour repérer automatiquement les dossiers de séries vs dossiers mixtes
-     */
-    obtenirContexteCatalogue: function () {
-      const catalogue = (window.App && App.etat && App.etat.catalogue) || [];
-      if (MoteurTmdb.contexteCatalogue && MoteurTmdb.tailleCatalogueIndexe === catalogue.length) {
-        return MoteurTmdb.contexteCatalogue;
-      }
-
-      const statsDossiers = {};
-      const statsPrefixes = {};
-
-      for (let i = 0; i < catalogue.length; i++) {
-        const v = catalogue[i];
-        const nomBrut = String(v.nomFichier || '').replace(/\.[a-zA-Z0-9]{2,4}$/, '');
-        const sigFilm = MoteurTmdb.detecterSignatureFilm(nomBrut);
-
-        const segments = [v.categorie].concat(String(v.sousDossier || '').split('/'))
-          .map(function (s) { return String(s || '').trim(); })
-          .filter(Boolean);
-
-        // Repère le premier dossier non générique et non subdivision
-        for (let s = 0; s < segments.length; s++) {
-          const seg = segments[s];
-          if (MoteurTmdb.estDossierGenerique(seg) || MoteurTmdb.estSousDossierSubdivision(seg)) {
-            continue;
-          }
-          const cleSeg = MoteurTmdb.normaliserCle(seg);
-          if (!statsDossiers[cleSeg]) {
-            statsDossiers[cleSeg] = { nomOriginal: seg, total: 0, nbSignaturesFilms: 0, sousDossiersDistincts: {} };
-          }
-          statsDossiers[cleSeg].total++;
-          if (sigFilm.estSignatureFilm) {
-            statsDossiers[cleSeg].nbSignaturesFilms++;
-          }
-          if (s + 1 < segments.length && !MoteurTmdb.estSousDossierSubdivision(segments[s + 1])) {
-            statsDossiers[cleSeg].sousDossiersDistincts[MoteurTmdb.normaliserCle(segments[s + 1])] = true;
-          }
-          break;
-        }
-
-        // Compte aussi les préfixes avant " - " pour détecter les séries sans numéro standard
-        const sansTags = nomBrut.replace(/\[[^\]]*\]/g, ' ').trim();
-        if (!sigFilm.estSignatureFilm && sansTags.indexOf(' - ') !== -1) {
-          const pref = MoteurTmdb.normaliserCle(sansTags.split(' - ')[0]);
-          if (pref && pref.length >= 3 && !/^(?:19|20)\d{2}$/.test(pref)) {
-            statsPrefixes[pref] = (statsPrefixes[pref] || 0) + 1;
-          }
-        }
-      }
-
-      MoteurTmdb.contexteCatalogue = {
-        statsDossiers: statsDossiers,
-        statsPrefixes: statsPrefixes
-      };
-      MoteurTmdb.tailleCatalogueIndexe = catalogue.length;
-      return MoteurTmdb.contexteCatalogue;
-    },
-
-    /**
-     * Analyse intelligente d'une vidéo : détermine le vrai titre, le type, le rayon logique par défaut et les #Tags
+     * Analyse STRICTEMENT basée sur ton arborescence :
+     * - Niveau 1 (categorie) = Rayon exact
+     * - Niveau 2 (1er segment de sousDossier) = Dossier d'œuvre (1 seul boîtier K7)
+     * - Aucun sousDossier = Fichier autonome au niveau 2 (1 boîtier K7)
      */
     analyserMedia: function (video) {
-      const ctx = MoteurTmdb.obtenirContexteCatalogue();
-      const catBrute = String(video.categorie || '').trim();
-      const catMin = MoteurTmdb.normaliserCle(catBrute);
+      const rayonExact = String(video.categorie || 'Films').trim();
+      const rayonCle = rayonExact.toLowerCase();
       const sousDossier = String(video.sousDossier || '').trim();
-      const nomBrut = String(video.nomFichier || '').replace(/\.[a-zA-Z0-9]{2,4}$/, '');
-      const cheminComplet = catBrute + ' / ' + sousDossier + ' / ' + nomBrut;
+      const segments = sousDossier.split('/').map(function (s) { return s.trim(); }).filter(Boolean);
+      const nomFichierSansExt = String(video.nomFichier || '').replace(/\.[a-zA-Z0-9]{2,4}$/, '');
 
-      // Indices issus de l'emplacement sur le disque
-      const indiceJourneeTv = /journees? tv|emissions? tv/i.test(MoteurTmdb.normaliserCle(catBrute));
-      const indiceOav = /\b(oav|ova)\b/i.test(cheminComplet);
-      const indiceAnimeJap = /\b(animes?|mangas?|japanim|oav|ova)\b/i.test(MoteurTmdb.normaliserCle(catBrute + ' ' + sousDossier)) &&
-        !/dessins? animes?/i.test(MoteurTmdb.normaliserCle(catBrute + ' ' + sousDossier));
-      const indiceDessinAnime = /dessins? animes?|cartoons?|jeunesse/i.test(MoteurTmdb.normaliserCle(catBrute + ' ' + sousDossier));
-      const indiceAnimation = indiceAnimeJap || indiceDessinAnime || indiceOav;
-      const indiceDossierSerie = /\b(series?|saison|season)\b/i.test(MoteurTmdb.normaliserCle(catBrute + ' ' + sousDossier));
+      const estDossierNiveau2 = segments.length > 0;
+      const nomNiveau2 = estDossierNiveau2 ? segments[0] : nomFichierSansExt;
+      const infosNom = MoteurTmdb.extraireInfosNom(nomNiveau2);
 
-      // Parcours des dossiers du chemin pour séparer Franchise (#Tag) vs Dossier de Série
-      const segments = [catBrute].concat(sousDossier.split('/'))
-        .map(function (s) { return String(s || '').trim(); })
-        .filter(Boolean);
+      const estRayonSerie = RAYONS_SERIES_PAR_DEFAUT.indexOf(rayonCle) !== -1;
+      const estDossierSerie = estDossierNiveau2;
 
-      const tagsDossiers = [];
-      let dossierSerieCandidat = '';
+      const cleRegroupement = estDossierSerie
+        ? ('DOSSIER__' + MoteurTmdb.normaliserCle(rayonExact) + '__' + MoteurTmdb.normaliserCle(nomNiveau2))
+        : ('FICHIER__' + (video.idVideo || MoteurTmdb.normaliserCle(rayonExact + '_' + nomFichierSansExt)));
 
-      for (let i = 0; i < segments.length; i++) {
-        const seg = segments[i];
-        if (MoteurTmdb.estDossierGenerique(seg) || MoteurTmdb.estSousDossierSubdivision(seg)) {
-          continue;
-        }
-
-        const cleSeg = MoteurTmdb.normaliserCle(seg);
-        const infoDossier = ctx.statsDossiers[cleSeg];
-        const nbSousOeuvres = infoDossier ? Object.keys(infoDossier.sousDossiersDistincts).length : 0;
-        const contientFilms = infoDossier && infoDossier.nbSignaturesFilms >= 1;
-
-        // Un dossier est une Franchise (#Tag, comme "Star Wars") s'il est connu comme franchise
-        // ou s'il mélange des films datés et d'autres sous-dossiers d'œuvres
-        if (MoteurTmdb.estDossierFranchise(seg) || (contientFilms && (nbSousOeuvres >= 1 || infoDossier.total > 1))) {
-          tagsDossiers.push('#' + seg.trim());
-          continue;
-        }
-
-        if (!dossierSerieCandidat) {
-          dossierSerieCandidat = seg;
-        }
-      }
-
-      // Analyse du nom de fichier
-      const sigFilm = MoteurTmdb.detecterSignatureFilm(nomBrut);
-      const texteBase = sigFilm.titreExtrait || nomBrut.replace(/\[[^\]]*\]/g, ' ').trim();
-      const marqueurEp = MoteurTmdb.extraireMarqueurEpisode(texteBase);
-
-      // Détection série par répétition de préfixe ("Serie - Titre ep") même sans numéro
-      let prefixeRepete = '';
-      if (!sigFilm.estSignatureFilm && !marqueurEp.estEpisode && texteBase.indexOf(' - ') !== -1) {
-        const morceauGauche = texteBase.split(' - ')[0].trim();
-        const cleGauche = MoteurTmdb.normaliserCle(morceauGauche);
-        if (cleGauche && (ctx.statsPrefixes[cleGauche] || 0) >= 3) {
-          prefixeRepete = MoteurTmdb.nettoyerTexteTitre(morceauGauche);
-        }
-      }
-
-      // Est-ce une série (ou série d'animation) ?
-      let estSerie = false;
-      let titreRequete = '';
-
-      if (marqueurEp.estEpisode && !sigFilm.fort) {
-        estSerie = true;
-        titreRequete = marqueurEp.titreSerie || MoteurTmdb.nettoyerTexteTitre(dossierSerieCandidat) || MoteurTmdb.nettoyerTexteTitre(texteBase);
-      } else if (prefixeRepete && !sigFilm.fort) {
-        estSerie = true;
-        titreRequete = prefixeRepete;
-      } else if (dossierSerieCandidat && !sigFilm.estSignatureFilm) {
-        const cleCand = MoteurTmdb.normaliserCle(dossierSerieCandidat);
-        const totalDansDossier = (ctx.statsDossiers[cleCand] && ctx.statsDossiers[cleCand].total) || 1;
-        if (totalDansDossier >= 2 || indiceDossierSerie || indiceAnimation) {
-          estSerie = true;
-          titreRequete = MoteurTmdb.nettoyerTexteTitre(dossierSerieCandidat);
-        }
-      }
-
-      if (!titreRequete) {
-        titreRequete = MoteurTmdb.nettoyerTexteTitre(texteBase) || MoteurTmdb.nettoyerTexteTitre(dossierSerieCandidat) || video.titreAffiche || nomBrut;
-      }
-
-      // Si le nom du fichier contient "Star Wars" sans être dans le dossier Star Wars, on ajoute quand même le tag
-      if (/star\s*wars/i.test(titreRequete + ' ' + cheminComplet) && tagsDossiers.indexOf('#Star Wars') === -1) {
-        tagsDossiers.push('#Star Wars');
-      }
-      if (indiceOav && tagsDossiers.indexOf('#OAV') === -1) {
-        tagsDossiers.push('#OAV');
-      }
-
-      // Rayon logique par défaut (avant confirmation TMDB)
-      let rayonDefaut = 'Films';
-      if (indiceJourneeTv) {
-        rayonDefaut = 'Émissions & TV';
-      } else if (indiceAnimeJap || indiceOav) {
-        rayonDefaut = 'Animés & OAV';
-      } else if (indiceDessinAnime) {
-        rayonDefaut = 'Dessins Animés';
-      } else if (estSerie || catMin.indexOf('serie') !== -1) {
-        rayonDefaut = 'Séries';
-      }
-
-      const typeCourt = estSerie
-        ? (indiceAnimation ? 'Série Animée' : 'Série')
-        : (indiceOav ? 'OAV' : (indiceAnimation ? 'Film Animé' : 'Film'));
-
-      const cleRegroupement = estSerie
-        ? ('SERIE__' + MoteurTmdb.normaliserCle(titreRequete))
-        : ('FILM__' + (video.idVideo || MoteurTmdb.normaliserCle(titreRequete + '_' + sigFilm.annee)));
+      // Ordre de recherche TMDB : un dossier dans un rayon série cherche TV en premier,
+      // un fichier seul dans Films/Disney/VHS cherche Movie en premier
+      const prefererTv = estDossierSerie && estRayonSerie;
+      const ordreRecherche = prefererTv ? ['tv', 'movie'] : ['movie', 'tv'];
 
       return {
-        titreRequete: titreRequete,
-        annee: estSerie ? '' : sigFilm.annee,
-        realisateur: estSerie ? '' : sigFilm.realisateur,
-        estSerie: estSerie,
-        indiceAnimation: indiceAnimation,
-        indiceAnimeJap: indiceAnimeJap,
-        indiceDessinAnime: indiceDessinAnime,
-        indiceOav: indiceOav,
-        indiceJourneeTv: indiceJourneeTv,
-        rayonLogique: rayonDefaut,
-        tagsBase: tagsDossiers,
-        typeMedia: typeCourt,
+        titreRequete: infosNom.titreExtrait || nomNiveau2 || video.titreAffiche || nomFichierSansExt,
+        annee: infosNom.annee,
+        realisateur: infosNom.realisateur,
+        estSerie: estDossierSerie,
+        rayonLogique: rayonExact,
+        nomDossierNiveau2: estDossierNiveau2 ? nomNiveau2 : '',
         cleRegroupement: cleRegroupement,
-        ordreRecherche: estSerie ? ['tv', 'movie'] : ['movie', 'tv']
+        ordreRecherche: ordreRecherche
       };
     },
 
-    /**
-     * Encode le rayon logique et les #Tags dans le champ typeMedia stocké dans Google Sheets
-     */
     encoderTypeEtTags: function (rayon, listeTags) {
       const uniques = [];
       (listeTags || []).forEach(function (t) {
@@ -491,36 +206,27 @@
       return String(rayon || 'Films').trim() + ' :: ' + uniques.join(', ');
     },
 
-    /**
-     * Décode le rayon logique et les #Tags d'une vidéo (depuis Google Sheets ou via l'analyse locale)
-     */
     decoderTypeEtTags: function (video) {
+      const rayonExact = String((video && video.categorie) || 'Films').trim();
       const brut = String((video && video.typeMedia) || '').trim();
       if (brut.indexOf('::') !== -1) {
         const parties = brut.split('::');
-        const rayon = parties[0].trim() || 'Films';
         const tags = (parties[1] || '')
           .split(',')
           .map(function (t) { return t.trim(); })
           .filter(Boolean);
         return {
-          rayon: rayon,
-          tags: tags,
-          typeCourt: tags[0] ? tags[0].replace(/^#/, '') : rayon
+          rayon: rayonExact,
+          tags: tags
         };
       }
-
-      const analyse = MoteurTmdb.analyserMedia(video);
-      const tagFormat = '#' + analyse.typeMedia.replace(/\s+/g, ' ');
-      const tags = [tagFormat].concat(analyse.tagsBase || []);
-      if (video.annee || analyse.annee) {
-        const dec = MoteurTmdb.calculerTagDecennie(video.annee || analyse.annee);
-        if (dec) tags.push(dec);
-      }
+      const tags = [];
+      const annee = String((video && video.annee) || '').trim();
+      const dec = MoteurTmdb.calculerTagDecennie(annee);
+      if (dec) tags.push(dec);
       return {
-        rayon: analyse.rayonLogique,
-        tags: tags,
-        typeCourt: analyse.typeMedia
+        rayon: rayonExact,
+        tags: tags
       };
     },
 
@@ -534,59 +240,69 @@
     },
 
     /**
-     * Détermine le Rayon logique définitif et les #Tags à partir de la réponse officielle TMDB
+     * Nettoie le nom officiel de collection TMDB en #Tag court (ex: "Star Wars - Saga" -> "#Star Wars")
      */
-    construireClassementFinal: function (analyse, hit, mediaTypeRetenu, anneeFinale) {
-      const genres = Array.isArray(hit && hit.genre_ids) ? hit.genre_ids : [];
-      const estAnimTmdb = genres.indexOf(16) !== -1;
-      const langueOrig = String((hit && hit.original_language) || '').toLowerCase();
-      const paysOrig = Array.isArray(hit && hit.origin_country) ? hit.origin_country : [];
-      const estJaponais = langueOrig === 'ja' || paysOrig.indexOf('JP') !== -1;
+    formaterTagSaga: function (nomCollection) {
+      if (!nomCollection) return '';
+      let nom = String(nomCollection)
+        .replace(/\s*[-–—:]\s*(saga|collection|trilogie|intégrale|integrale|la saga|films)\s*$/i, '')
+        .replace(/\s+(saga|collection|trilogie)$/i, '')
+        .trim();
+      if (!nom) nom = String(nomCollection).trim();
+      return '#' + nom;
+    },
 
-      let rayon = analyse.rayonLogique;
-      let tagFormat = analyse.estSerie ? '#Série' : '#Film';
-
-      if (analyse.indiceJourneeTv) {
-        rayon = 'Émissions & TV';
-        tagFormat = '#TV';
-      } else if (estAnimTmdb || analyse.indiceAnimation) {
-        if (estJaponais || analyse.indiceAnimeJap || analyse.indiceOav) {
-          rayon = 'Animés & OAV';
-          tagFormat = analyse.indiceOav ? '#OAV' : '#Animé';
-        } else {
-          rayon = 'Dessins Animés';
-          tagFormat = '#Dessin Animé';
-        }
-      } else if (mediaTypeRetenu === 'tv' || analyse.estSerie) {
-        rayon = 'Séries';
-        tagFormat = '#Série';
-      } else {
-        rayon = 'Films';
-        tagFormat = '#Film';
+    /**
+     * Construit les #Tags automatiques depuis la réponse TMDB + détails (saga/collection, genres, décennie, origine, note)
+     */
+    construireTagsDepuisTmdb: function (hit, details, anneeFinale) {
+      const tags = [];
+      function ajouter(t) {
+        if (t && tags.indexOf(t) === -1) tags.push(t);
       }
 
-      const tags = [tagFormat];
-      (analyse.tagsBase || []).forEach(function (t) {
-        if (tags.indexOf(t) === -1) tags.push(t);
-      });
-
-      // Ajout de 2 genres majeurs hors Animation (déjà exprimée par le format)
-      let nbGenresAjoutes = 0;
-      for (let i = 0; i < genres.length && nbGenresAjoutes < 2; i++) {
-        if (genres[i] === 16) continue;
-        const nomTagGenre = GENRES_TMDB[genres[i]];
-        if (nomTagGenre && tags.indexOf(nomTagGenre) === -1) {
-          tags.push(nomTagGenre);
-          nbGenresAjoutes++;
-        }
+      // 1. Saga / Collection officielle TMDB (pour les films)
+      if (details && details.belongs_to_collection && details.belongs_to_collection.name) {
+        ajouter(MoteurTmdb.formaterTagSaga(details.belongs_to_collection.name));
       }
 
+      // 2. Décennie
       const tagDec = MoteurTmdb.calculerTagDecennie(anneeFinale);
-      if (tagDec && tags.indexOf(tagDec) === -1) {
-        tags.push(tagDec);
+      if (tagDec) ajouter(tagDec);
+
+      // 3. Genres (jusqu'à 3)
+      const genres = (details && Array.isArray(details.genres) && details.genres.length > 0)
+        ? details.genres.map(function (g) { return g.id; })
+        : (Array.isArray(hit && hit.genre_ids) ? hit.genre_ids : []);
+      for (let i = 0; i < genres.length && i < 3; i++) {
+        const tagGenre = GENRES_TMDB[genres[i]];
+        if (tagGenre) ajouter(tagGenre);
       }
 
-      return MoteurTmdb.encoderTypeEtTags(rayon, tags);
+      // 4. Pays d'origine principal
+      const pays = (details && Array.isArray(details.origin_country) && details.origin_country.length > 0)
+        ? details.origin_country
+        : (Array.isArray(hit && hit.origin_country) ? hit.origin_country : []);
+      if (pays.length > 0 && PAYS_TAGS[pays[0]]) {
+        ajouter(PAYS_TAGS[pays[0]]);
+      } else if (details && Array.isArray(details.production_countries) && details.production_countries.length > 0) {
+        const codeIso = details.production_countries[0].iso_3166_1;
+        if (PAYS_TAGS[codeIso]) ajouter(PAYS_TAGS[codeIso]);
+      }
+
+      // 5. Tags pertinents selon la note et l'ancienneté
+      const note = Number((details && details.vote_average) || (hit && hit.vote_average) || 0);
+      const votes = Number((details && details.vote_count) || (hit && hit.vote_count) || 0);
+      const anInt = parseInt(anneeFinale, 10) || 0;
+
+      if (note >= 7.8 && votes >= 250) {
+        ajouter('#Incontournable');
+      }
+      if (anInt > 0 && anInt < 1995 && note >= 7.0) {
+        ajouter('#Culte');
+      }
+
+      return tags;
     },
 
     attendre: function (ms) {
@@ -595,9 +311,6 @@
       });
     },
 
-    /**
-     * Appel HTTP TMDB résilient avec réessai automatique en cas de limite de débit (429)
-     */
     requeteTmdb: async function (cleApi, chemin, params, tentative) {
       const essai = tentative || 1;
       const url = new URL(BASE_URL + chemin);
@@ -622,45 +335,21 @@
       return await res.json();
     },
 
-    /**
-     * Génère plusieurs variantes de recherche si le titre du fichier n'est pas exactement l'orthographe TMDB
-     */
     genererVariantesRequete: function (requeteInitiale) {
       const variantes = [];
       function ajouter(val) {
         const p = String(val || '').replace(/\s+/g, ' ').trim();
-        if (p.length >= 2 && variantes.indexOf(p) === -1) {
-          variantes.push(p);
-        }
+        if (p.length >= 2 && variantes.indexOf(p) === -1) variantes.push(p);
       }
-
       const base = MoteurTmdb.nettoyerTexteTitre(requeteInitiale);
       ajouter(base);
-
-      // Variante singulier pour les titres en "'s ...s" (ex: Cat's Eyes -> Cat's Eye)
-      if (/['’]s\s+\w+s$/i.test(base)) {
-        ajouter(base.replace(/s$/i, ''));
-      }
-
-      // Variante sans sous-titre après " - " ou " : "
-      if (base.indexOf(' : ') !== -1) {
-        ajouter(base.split(' : ')[0]);
-      }
-      if (base.indexOf(' - ') !== -1) {
-        ajouter(base.split(' - ')[0]);
-      }
-
-      // Variante avec apostrophes remplacées par espace
-      if (/['’]/.test(base)) {
-        ajouter(base.replace(/['’]+/g, ' '));
-      }
-
+      if (/['’]s\s+\w+s$/i.test(base)) ajouter(base.replace(/s$/i, ''));
+      if (base.indexOf(' : ') !== -1) ajouter(base.split(' : ')[0]);
+      if (base.indexOf(' - ') !== -1) ajouter(base.split(' - ')[0]);
+      if (/['’]/.test(base)) ajouter(base.replace(/['’]+/g, ' '));
       return variantes;
     },
 
-    /**
-     * Choisit le résultat TMDB le plus pertinent (évite de confondre un animé 80s avec une série live récente)
-     */
     choisirMeilleurResultat: function (listeResultats, analyse, requeteCible, mediaTypeDefaut) {
       if (!Array.isArray(listeResultats) || listeResultats.length === 0) return null;
 
@@ -671,34 +360,22 @@
       let meilleur = null;
       let meilleurScore = -9999;
 
-      const limite = Math.min(10, listeResultats.length);
-      for (let i = 0; i < limite; i++) {
+      for (let i = 0; i < Math.min(10, listeResultats.length); i++) {
         const r = listeResultats[i];
         const mType = r.media_type || mediaTypeDefaut;
         if (mType !== 'movie' && mType !== 'tv') continue;
 
         let score = (10 - i) * 2;
-        const genres = Array.isArray(r.genre_ids) ? r.genre_ids : [];
-        const aGenreAnim = genres.indexOf(16) !== -1;
-
-        if (analyse.indiceAnimation) {
-          score += aGenreAnim ? 55 : -25;
-        }
-        if (analyse.estSerie && mType === 'tv') score += 20;
-        if (!analyse.estSerie && mType === 'movie') score += 15;
-
-        const titresCandidats = [r.title, r.name, r.original_title, r.original_name]
+        const titres = [r.title, r.name, r.original_title, r.original_name]
           .map(MoteurTmdb.normaliserCle)
           .filter(Boolean);
 
         let bonusTitre = 0;
-        for (let t = 0; t < titresCandidats.length; t++) {
-          const tc = titresCandidats[t];
-          if (tc === cleCible) {
-            bonusTitre = Math.max(bonusTitre, 40);
-          } else if (tc.indexOf(cleCible) !== -1 || cleCible.indexOf(tc) !== -1) {
-            bonusTitre = Math.max(bonusTitre, 22);
-          } else if (motsCibles.length > 0) {
+        for (let t = 0; t < titres.length; t++) {
+          const tc = titres[t];
+          if (tc === cleCible) bonusTitre = Math.max(bonusTitre, 45);
+          else if (tc.indexOf(cleCible) !== -1 || cleCible.indexOf(tc) !== -1) bonusTitre = Math.max(bonusTitre, 24);
+          else if (motsCibles.length > 0) {
             let communs = 0;
             for (let m = 0; m < motsCibles.length; m++) {
               if (tc.indexOf(motsCibles[m]) !== -1) communs++;
@@ -725,47 +402,45 @@
           meilleur = { hit: r, mediaType: mType };
         }
       }
-
       return meilleur;
     },
 
-    recupererRealisateur: async function (cleApi, mediaType, tmdbId) {
+    recupererDetailsEtRealisateur: async function (cleApi, mediaType, tmdbId) {
+      let details = null;
+      let realisateur = '';
       try {
         if (mediaType === 'movie') {
-          const credits = await MoteurTmdb.requeteTmdb(cleApi, '/movie/' + tmdbId + '/credits');
-          if (Array.isArray(credits.crew)) {
-            const dir = credits.crew.find(function (p) { return p.job === 'Director'; });
-            if (dir && dir.name) return dir.name;
+          details = await MoteurTmdb.requeteTmdb(cleApi, '/movie/' + tmdbId, { append_to_response: 'credits' });
+          if (details && details.credits && Array.isArray(details.credits.crew)) {
+            const dir = details.credits.crew.find(function (p) { return p.job === 'Director'; });
+            if (dir && dir.name) realisateur = dir.name;
           }
         } else if (mediaType === 'tv') {
-          const details = await MoteurTmdb.requeteTmdb(cleApi, '/tv/' + tmdbId);
-          if (Array.isArray(details.created_by) && details.created_by.length > 0) {
-            return details.created_by.map(function (c) { return c.name; }).slice(0, 2).join(', ');
+          details = await MoteurTmdb.requeteTmdb(cleApi, '/tv/' + tmdbId);
+          if (details && Array.isArray(details.created_by) && details.created_by.length > 0) {
+            realisateur = details.created_by.map(function (c) { return c.name; }).slice(0, 2).join(', ');
           }
         }
       } catch (e) {
         // Repli silencieux
       }
-      return '';
+      return { details: details, realisateur: realisateur };
     },
 
-    /**
-     * Recherche un média sur TMDB avec variantes orthographiques et scoring intelligent
-     */
     rechercherMedia: async function (cleApi, video, forcerTitre) {
       const analyse = MoteurTmdb.analyserMedia(video);
       const requeteDepart = (forcerTitre || analyse.titreRequete || '').trim();
       if (!requeteDepart) return null;
 
       const cleCache = (forcerTitre ? 'MANUEL|' : '') +
+        analyse.rayonLogique + '|' +
         analyse.ordreRecherche.join(',') + '|' +
         MoteurTmdb.normaliserCle(requeteDepart) + '|' +
-        analyse.annee + '|' +
-        (analyse.indiceAnimation ? 'ANIM' : 'STD');
+        analyse.annee;
 
       if (MoteurTmdb.cacheRecherche[cleCache] !== undefined) {
-        const modeleCache = MoteurTmdb.cacheRecherche[cleCache];
-        return Object.assign({}, modeleCache, {
+        const modele = MoteurTmdb.cacheRecherche[cleCache];
+        return Object.assign({}, modele, {
           idVideo: video.idVideo,
           cleFichier: video.cleFichier
         });
@@ -774,10 +449,9 @@
       const variantes = MoteurTmdb.genererVariantesRequete(requeteDepart);
       let candidatRetenu = null;
 
-      // 1. Recherche ciblée selon l'ordre probable (TV ou Film) sur chaque variante
       for (let v = 0; v < variantes.length && !candidatRetenu; v++) {
         const q = variantes[v];
-        const tousResultatsVariante = [];
+        const tousResultats = [];
 
         for (let i = 0; i < analyse.ordreRecherche.length; i++) {
           const mType = analyse.ordreRecherche[i];
@@ -794,24 +468,22 @@
 
           if (Array.isArray(data.results)) {
             data.results.forEach(function (item) {
-              tousResultatsVariante.push(Object.assign({}, item, { media_type: mType }));
+              tousResultats.push(Object.assign({}, item, { media_type: mType }));
             });
           }
 
-          // Si le premier type donne déjà un résultat solide (avec Animation si attendue), inutile d'appeler le second
-          const testRapide = MoteurTmdb.choisirMeilleurResultat(tousResultatsVariante, analyse, q, mType);
-          if (testRapide && (!analyse.indiceAnimation || (testRapide.hit.genre_ids || []).indexOf(16) !== -1)) {
-            candidatRetenu = testRapide;
+          const test = MoteurTmdb.choisirMeilleurResultat(tousResultats, analyse, q, mType);
+          if (test && test.hit && test.hit.poster_path) {
+            candidatRetenu = test;
             break;
           }
         }
 
-        if (!candidatRetenu && tousResultatsVariante.length > 0) {
-          candidatRetenu = MoteurTmdb.choisirMeilleurResultat(tousResultatsVariante, analyse, q, analyse.ordreRecherche[0]);
+        if (!candidatRetenu && tousResultats.length > 0) {
+          candidatRetenu = MoteurTmdb.choisirMeilleurResultat(tousResultats, analyse, q, analyse.ordreRecherche[0]);
         }
       }
 
-      // 2. Repli /search/multi si aucune variante directe n'a abouti
       if (!candidatRetenu) {
         const dataMulti = await MoteurTmdb.requeteTmdb(cleApi, '/search/multi', { query: variantes[0] });
         if (dataMulti && Array.isArray(dataMulti.results)) {
@@ -828,12 +500,9 @@
         const anneeOfficielle = dateSortie ? dateSortie.slice(0, 4) : analyse.annee;
         const afficheUrl = hit.poster_path ? (IMAGE_BASE + hit.poster_path) : '';
 
-        let realisateur = analyse.realisateur;
-        if (!realisateur) {
-          realisateur = await MoteurTmdb.recupererRealisateur(cleApi, mType, hit.id);
-        }
-
-        const typeEtTags = MoteurTmdb.construireClassementFinal(analyse, hit, mType, anneeOfficielle);
+        const infosCompletes = await MoteurTmdb.recupererDetailsEtRealisateur(cleApi, mType, hit.id);
+        const realisateur = analyse.realisateur || infosCompletes.realisateur;
+        const tags = MoteurTmdb.construireTagsDepuisTmdb(hit, infosCompletes.details, anneeOfficielle);
 
         resultat = {
           idVideo: video.idVideo,
@@ -842,14 +511,13 @@
           annee: anneeOfficielle,
           realisateur: realisateur,
           afficheUrl: afficheUrl,
-          typeMedia: typeEtTags,
+          typeMedia: MoteurTmdb.encoderTypeEtTags(analyse.rayonLogique, tags),
           tmdbId: String(hit.id)
         };
       } else {
-        const typeSecours = MoteurTmdb.encoderTypeEtTags(
-          analyse.rayonLogique,
-          ['#' + analyse.typeMedia].concat(analyse.tagsBase || [])
-        );
+        const tagsSecours = [];
+        const decSecours = MoteurTmdb.calculerTagDecennie(analyse.annee);
+        if (decSecours) tagsSecours.push(decSecours);
         resultat = {
           idVideo: video.idVideo,
           cleFichier: video.cleFichier,
@@ -857,7 +525,7 @@
           annee: analyse.annee,
           realisateur: analyse.realisateur,
           afficheUrl: '',
-          typeMedia: typeSecours,
+          typeMedia: MoteurTmdb.encoderTypeEtTags(analyse.rayonLogique, tagsSecours),
           tmdbId: ''
         };
       }
@@ -882,9 +550,6 @@
       if (elDetail && detail !== undefined) elDetail.textContent = detail;
     },
 
-    /**
-     * Enrichit le catalogue par GROUPES D'ŒUVRES (1 seule requête TMDB pour les 64 épisodes d'une série !)
-     */
     enrichirCatalogue: async function () {
       if (MoteurTmdb.enCours) {
         App.notifier('Récupération TMDB déjà en cours.', 'info');
@@ -898,33 +563,14 @@
         return;
       }
 
-      // On réinitialise l'index contextuel pour analyser la collection fraîche
-      MoteurTmdb.contexteCatalogue = null;
       MoteurTmdb.cacheRecherche = {};
-
       const catalogueComplet = App.etat.catalogue || [];
       if (catalogueComplet.length === 0) {
         App.notifier('Ton catalogue est vide. Lance d’abord un scan.', 'alerte');
         return;
       }
 
-      // On cible toute fiche sans affiche OU qui n'a pas encore reçu le nouveau classement intelligent ("::")
-      let cibles = catalogueComplet.filter(function (v) {
-        return !v.afficheUrl || String(v.typeMedia || '').indexOf('::') === -1;
-      });
-
-      if (cibles.length === 0) {
-        const relancerTout = await App.demanderConfirmation({
-          titre: '🎬 RECALCULER LE CLASSEMENT TMDB ?',
-          texte: 'Toutes tes K7 ont déjà leurs tags et pochettes. Veux-tu relancer une analyse complète de toute la collection ?',
-          libelleConfirmer: 'Oui, tout ré-analyser',
-          classeBouton: 'btn-primaire'
-        });
-        if (!relancerTout) return;
-        cibles = catalogueComplet.slice();
-      }
-
-      // Regroupement préalable : tous les épisodes d'une même série partagent la même recherche TMDB
+      // Regroupement strict par niveau 2 (1 requête TMDB par dossier de série/saison)
       const mapGroupes = {};
       const listeGroupes = [];
 
@@ -944,20 +590,25 @@
           listeGroupes.push(mapGroupes[cleG]);
         }
         mapGroupes[cleG].videos.push(v);
-        if (!v.afficheUrl || String(v.typeMedia || '').indexOf('::') === -1 || cibles.length === catalogueComplet.length) {
+        if (!v.afficheUrl || String(v.typeMedia || '').indexOf('::') === -1) {
           mapGroupes[cleG].doitTraiter = true;
         }
       }
 
-      const groupesATraiter = listeGroupes.filter(function (g) { return g.doitTraiter; });
+      let groupesATraiter = listeGroupes.filter(function (g) { return g.doitTraiter; });
       if (groupesATraiter.length === 0) {
-        App.notifier('Catalogue déjà à jour !', 'succes');
-        return;
+        const toutRefaire = await App.demanderConfirmation({
+          titre: '🎬 METTRE À JOUR TOUTES LES AFFICHES & TAGS ?',
+          texte: 'Toutes tes K7 ont déjà des infos TMDB. Veux-tu relancer le scan TMDB pour rafraîchir les #Tags (sagas, décennies, genres…) ?',
+          libelleConfirmer: 'Oui, tout rafraîchir',
+          classeBouton: 'btn-primaire'
+        });
+        if (!toutRefaire) return;
+        groupesATraiter = listeGroupes.slice();
       }
 
       MoteurTmdb.enCours = true;
       MoteurTmdb.annulationDemandee = false;
-
       let fileMisesAJour = [];
       let totalFichiersMaj = 0;
 
@@ -969,7 +620,7 @@
           const pct = Math.round((g / groupesATraiter.length) * 100);
           MoteurTmdb.afficherProgression(
             true,
-            'Classement TMDB — Œuvre ' + (g + 1) + ' / ' + groupesATraiter.length,
+            'TMDB — Boîtier ' + (g + 1) + ' / ' + groupesATraiter.length,
             pct,
             groupe.titreApercu + (groupe.videos.length > 1 ? ' (' + groupe.videos.length + ' fichiers)' : '')
           );
@@ -992,12 +643,11 @@
               }
             }
           } catch (e) {
-            // On poursuit sur l'œuvre suivante en cas d'aléa réseau isolé
+            // Poursuite sur le boîtier suivant en cas d'erreur ponctuelle
           }
 
           await MoteurTmdb.attendre(90);
 
-          // Sauvegarde groupée dans Google Sheets dès qu'on atteint 120 fichiers prêts (ou en fin de parcours)
           const estDernier = (g === groupesATraiter.length - 1) || MoteurTmdb.annulationDemandee;
           if (fileMisesAJour.length >= 120 || (estDernier && fileMisesAJour.length > 0)) {
             MoteurTmdb.afficherProgression(
@@ -1017,7 +667,7 @@
           totalFichiersMaj += fileMisesAJour.length;
         }
 
-        App.notifier('Classement terminé : ' + totalFichiersMaj + ' fichier(s) rangés et illustrés !', 'succes');
+        App.notifier('Terminé : ' + totalFichiersMaj + ' fichier(s) enrichis avec affiches et #Tags !', 'succes');
       } catch (err) {
         App.notifier('Erreur TMDB : ' + err.message, 'erreur');
       } finally {
