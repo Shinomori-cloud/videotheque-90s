@@ -1,5 +1,5 @@
 /**
- * MODULE VUE CATALOGUE : ÉTAGÈRES VHS DÉFILABLES, ARCHITECTURE STRICTE (NIVEAU 1 & 2) & #TAGS TMDB
+ * MODULE VUE CATALOGUE : BOÎTIERS VHS 3D, ÉDITEUR MANUEL DE POCHETTES & ARCHITECTURE STRICTE
  */
 (function () {
   const ORDRE_RAYONS = [
@@ -27,6 +27,7 @@
   const VueCatalogue = {
     groupesCourants: {},
     groupeModaleActif: null,
+    candidatsManuelsCourants: [],
 
     /**
      * Branche les filtres, la recherche, les #Tags, le défilement des étagères et la modale K7
@@ -138,7 +139,7 @@
         });
       }
 
-      // Délégation des clics dans la modale Fiche K7 détaillée
+      // Délégation des clics et touche Entrée dans la modale Fiche K7 détaillée
       const modaleDetail = document.getElementById('modale-detail-k7');
       const btnFermerDetail = document.getElementById('btn-fermer-detail-k7');
       if (btnFermerDetail) {
@@ -152,9 +153,27 @@
             VueCatalogue.fermerModaleFicheK7();
             return;
           }
+
+          const carteCandidat = e.target.closest('[data-choisir-candidat]');
+          if (carteCandidat && VueCatalogue.groupeModaleActif) {
+            const idx = Number(carteCandidat.dataset.choisirCandidat);
+            VueCatalogue.appliquerCandidatTmdbChoisi(VueCatalogue.groupeModaleActif, idx, carteCandidat);
+            return;
+          }
+
           const boutonAction = e.target.closest('[data-action-k7]');
           if (boutonAction) {
             VueCatalogue.executerActionBouton(boutonAction);
+          }
+        });
+
+        modaleDetail.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && e.target && e.target.id === 'champ-correction-tmdb') {
+            e.preventDefault();
+            const btnChercher = modaleDetail.querySelector('[data-action-k7="RECHERCHER_TMDB_MANUEL"]');
+            if (btnChercher && VueCatalogue.groupeModaleActif) {
+              VueCatalogue.rechercherTmdbManuelPourGroupe(VueCatalogue.groupeModaleActif, btnChercher);
+            }
           }
         });
       }
@@ -173,8 +192,26 @@
         return;
       }
 
+      if (action === 'BASCULER_EDITEUR_POCHETTE') {
+        const panneau = document.getElementById('panneau-editeur-pochette');
+        if (panneau) {
+          panneau.classList.toggle('masque');
+        }
+        return;
+      }
+
       if (action === 'RECHERCHER_TMDB_MANUEL' && cleGroupe) {
         VueCatalogue.rechercherTmdbManuelPourGroupe(cleGroupe, boutonAction);
+        return;
+      }
+
+      if (action === 'APPLIQUER_URL_AFFICHE' && cleGroupe) {
+        VueCatalogue.appliquerUrlAfficheManuelle(cleGroupe, boutonAction);
+        return;
+      }
+
+      if (action === 'RETIRER_AFFICHE' && cleGroupe) {
+        VueCatalogue.retirerAfficheGroupe(cleGroupe, boutonAction);
         return;
       }
 
@@ -279,6 +316,7 @@
       const realisateur = video.realisateur || (analyse && analyse.realisateur) || '';
       const afficheUrl = video.afficheUrl || '';
       const estDossier = Boolean(String(video.sousDossier || '').trim());
+      const estVerrouille = Boolean(aMoteur && typeof MoteurTmdb.estVerrouilleManuel === 'function' && MoteurTmdb.estVerrouilleManuel(video));
 
       return {
         titre: titre,
@@ -288,6 +326,7 @@
         rayon: rayonExact,
         tags: decodage.tags || [],
         estDossier: estDossier,
+        estVerrouille: estVerrouille,
         cleRegroupement: (analyse && analyse.cleRegroupement) || (estDossier ? ('DOSSIER__' + rayonExact + '__' + String(video.sousDossier).split('/')[0].trim()) : ('FICHIER__' + video.idVideo))
       };
     },
@@ -402,6 +441,7 @@
             rayon: inf.rayon,
             categorie: inf.rayon,
             estDossier: inf.estDossier,
+            estVerrouille: inf.estVerrouille,
             titre: inf.titre,
             annee: inf.annee,
             realisateur: inf.realisateur,
@@ -420,11 +460,12 @@
           g.tailleTotale += Number(v.tailleOctets) || 0;
           if (v.surTelephone) g.surTelephone = true;
           if (v.surDisque) g.surDisque = true;
+          if (inf.estVerrouille) g.estVerrouille = true;
 
           if (!g.afficheUrl && inf.afficheUrl) g.afficheUrl = inf.afficheUrl;
           if (!g.annee && inf.annee) g.annee = inf.annee;
           if (!g.realisateur && inf.realisateur) g.realisateur = inf.realisateur;
-          if (v.titreNormalise && v.afficheUrl) g.titre = v.titreNormalise;
+          if (v.titreNormalise && (v.afficheUrl || inf.estVerrouille)) g.titre = v.titreNormalise;
 
           for (let t = 0; t < inf.tags.length; t++) {
             if (g.tags.indexOf(inf.tags[t]) === -1) {
@@ -592,7 +633,7 @@
     },
 
     /**
-     * Construit les étagères horizontales défilables dans ton ordre exact de rayons
+     * Construit les étagères horizontales défilables avec boîtiers VHS plastique noir 3D en relief
      */
     construireHtmlRayons: function (listeGroupes, modeTri) {
       const parRayon = {};
@@ -631,23 +672,17 @@
             ? '<span class="vhs-badge-episodes">' + nbVideos + (nbVideos > 1 ? ' ép.' : ' fichier') + '</span>'
             : '';
 
-          let visuelBoitier = '';
+          let contenuJaquette = '';
           if (k7.afficheUrl) {
-            visuelBoitier =
-              '<img class="vhs-image-affiche" src="' + App.echapperHtml(k7.afficheUrl) + '" alt="' + App.echapperHtml(k7.titre) + '" loading="lazy" />' +
-              '<div class="vhs-reflet-plastique"></div>';
+            contenuJaquette =
+              '<img class="vhs-image-affiche" src="' + App.echapperHtml(k7.afficheUrl) + '" alt="' + App.echapperHtml(k7.titre) + '" loading="lazy" />';
           } else {
-            visuelBoitier =
-              '<div class="vhs-cassette-nue">' +
-                '<div class="vhs-etiquette-papier">' +
-                  '<div class="vhs-etiquette-bandes"></div>' +
-                  '<div class="vhs-etiquette-titre">' + App.echapperHtml(k7.titre) + '</div>' +
-                  (k7.annee ? '<div class="vhs-etiquette-annee">' + App.echapperHtml(k7.annee) + '</div>' : '') +
-                '</div>' +
-                '<div class="vhs-fenetre-bobines">' +
-                  '<span class="vhs-bobine"></span>' +
-                  '<span class="vhs-bande-magnetique"></span>' +
-                  '<span class="vhs-bobine"></span>' +
+            contenuJaquette =
+              '<div class="vhs-boitier-noir-nu">' +
+                '<div class="vhs-etiquette-sobre">' +
+                  '<div class="vhs-etiquette-sobre-liseret"></div>' +
+                  '<div class="vhs-etiquette-sobre-titre">' + App.echapperHtml(k7.titre) + '</div>' +
+                  (k7.annee ? '<div class="vhs-etiquette-sobre-annee">' + App.echapperHtml(k7.annee) + '</div>' : '') +
                 '</div>' +
               '</div>';
           }
@@ -676,14 +711,16 @@
 
           itemsHtml.push(
             '<article class="boitier-vhs ' + classeSupport + '" data-ouvrir-groupe="' + App.echapperHtml(k7.cleGroupe) + '">' +
-              '<div class="vhs-coque-boitier">' +
-                '<div class="vhs-tranche-gauche ' + classeSupport + '"></div>' +
-                '<div class="vhs-cadre-affiche">' +
-                  '<div class="vhs-rebord-plastique-haut"></div>' +
-                  visuelBoitier +
+              '<div class="vhs-boite-3d">' +
+                '<div class="vhs-tranche-haut"></div>' +
+                '<div class="vhs-tranche-droite"></div>' +
+                '<div class="vhs-face-avant ' + classeSupport + '">' +
+                  '<div class="vhs-pochette-interieure">' +
+                    contenuJaquette +
+                  '</div>' +
+                  '<div class="vhs-film-plastique"></div>' +
                   '<span class="vhs-pastille-support" title="' + (k7.surTelephone ? 'Sur le téléphone' : 'Sur le disque dur') + '">' + pastilleSupport + '</span>' +
                   badgeSerie +
-                  '<div class="vhs-rebord-plastique-bas"></div>' +
                 '</div>' +
               '</div>' +
               '<div class="vhs-legende">' +
@@ -813,7 +850,7 @@
     },
 
     /**
-     * Ouvre la modale Fiche K7 (jaquette, édition des #Tags, correction TMDB et liste des fichiers/épisodes)
+     * Ouvre la modale Fiche K7 avec l'éditeur manuel de pochette (grille TMDB, URL image, retrait)
      */
     ouvrirModaleFicheK7: function (cleGroupe) {
       const groupe = VueCatalogue.groupesCourants[cleGroupe];
@@ -823,8 +860,11 @@
       if (!groupe || !modale || !contenu) return;
 
       VueCatalogue.groupeModaleActif = cleGroupe;
+      VueCatalogue.candidatsManuelsCourants = [];
+
       if (badge) {
-        badge.textContent = VueCatalogue.obtenirIconeRayon(groupe.rayon) + ' ' + (groupe.rayon || 'FICHE K7').toUpperCase();
+        badge.textContent = VueCatalogue.obtenirIconeRayon(groupe.rayon) + ' ' + (groupe.rayon || 'FICHE K7').toUpperCase() +
+          (groupe.estVerrouille ? ' • 🔒 MANUEL' : '');
       }
 
       const nomLecteur = (App.etat.config.Lecteur_Prefere || 'VLC') === 'XPLAYER' ? 'XPlayer' : 'VLC';
@@ -833,10 +873,11 @@
       if (groupe.realisateur) metaParties.push(App.echapperHtml(groupe.realisateur));
 
       const blocAffiche = groupe.afficheUrl
-        ? '<img src="' + App.echapperHtml(groupe.afficheUrl) + '" alt="' + App.echapperHtml(groupe.titre) + '" style="width: 112px; border-radius: 6px; border: 1.5px solid var(--neon-cyan); flex-shrink: 0; object-fit: cover;" />'
-        : '';
+        ? '<img src="' + App.echapperHtml(groupe.afficheUrl) + '" alt="' + App.echapperHtml(groupe.titre) + '" class="modale-apercu-pochette" />'
+        : '<div class="modale-apercu-vide">Aucune<br/>pochette</div>';
 
       const valeurTags = (groupe.tags || []).join(', ');
+      const editeurOuvertParDefaut = !groupe.afficheUrl ? '' : 'masque';
 
       // Tri chronologique des saisons / épisodes à l'intérieur du boîtier
       const fichiersTries = groupe.videos.slice().sort(function (a, b) {
@@ -882,27 +923,55 @@
       }
 
       contenu.innerHTML =
-        '<div style="display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px;">' +
+        '<div style="display: flex; gap: 14px; align-items: flex-start; margin-bottom: 12px;">' +
           blocAffiche +
           '<div style="min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 8px;">' +
             '<div>' +
-              '<h3 style="font-family: \'Arial Black\', sans-serif; font-size: 1.15rem; color: #fff; line-height: 1.25;">' +
+              '<h3 style="font-family: \'Arial Black\', sans-serif; font-size: 1.12rem; color: #fff; line-height: 1.25;">' +
                 App.echapperHtml(groupe.titre) +
               '</h3>' +
-              '<div style="color: var(--neon-cyan); font-size: 0.84rem; font-weight: 700; margin-top: 3px;">' +
+              '<div style="color: var(--neon-cyan); font-size: 0.83rem; font-weight: 700; margin-top: 3px;">' +
                 (metaParties.join(' • ') || App.echapperHtml(groupe.rayon)) +
               '</div>' +
             '</div>' +
             '<div style="display: flex; gap: 6px; flex-wrap: wrap;">' +
-              '<input type="text" id="champ-correction-tmdb" class="champ-saisie" style="padding: 6px 10px; font-size: 0.8rem; flex: 1 1 150px;" value="' + App.echapperHtml(groupe.titre) + '" placeholder="Titre exact pour TMDB…" />' +
-              '<button type="button" class="btn btn-primaire btn-petit" data-action-k7="RECHERCHER_TMDB_MANUEL" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">🎬 Pochette TMDB</button>' +
-            '</div>' +
-            '<div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">' +
-              '<input type="text" id="champ-tags-manuels" class="champ-saisie" style="padding: 6px 10px; font-size: 0.78rem; flex: 1 1 160px;" value="' + App.echapperHtml(valeurTags) + '" placeholder="#Star Wars, #90s, #SF…" />' +
-              '<button type="button" class="btn btn-cyan btn-petit" data-action-k7="SAUVER_CLASSEMENT_MANUEL" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">💾 Sauver #Tags</button>' +
+              '<button type="button" class="btn btn-primaire btn-petit" data-action-k7="BASCULER_EDITEUR_POCHETTE">' +
+                '🖼️ Modifier pochette / infos' +
+              '</button>' +
+              (groupe.afficheUrl
+                ? '<button type="button" class="btn btn-danger btn-petit" data-action-k7="RETIRER_AFFICHE" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">🚫 Sans pochette</button>'
+                : '') +
             '</div>' +
           '</div>' +
         '</div>' +
+
+        /* PANNEAU ÉDITEUR MANUEL DE POCHETTE & MÉTADONNÉES */
+        '<div id="panneau-editeur-pochette" class="panneau-editeur-pochette ' + editeurOuvertParDefaut + '">' +
+          '<div class="aide-champ" style="color: var(--neon-cyan); font-weight: 700;">1. Chercher et choisir visuellement sur TMDB :</div>' +
+          '<div style="display: flex; gap: 6px; flex-wrap: wrap;">' +
+            '<input type="text" id="champ-correction-tmdb" class="champ-saisie" style="padding: 7px 10px; font-size: 0.82rem; flex: 1 1 170px;" value="' + App.echapperHtml(groupe.titre) + '" placeholder="Titre à chercher sur TMDB…" />' +
+            '<button type="button" class="btn btn-primaire btn-petit" data-action-k7="RECHERCHER_TMDB_MANUEL" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">🔍 Chercher</button>' +
+          '</div>' +
+          '<div id="resultats-candidats-tmdb" class="grille-candidats-tmdb masque"></div>' +
+
+          '<div class="aide-champ" style="color: var(--neon-cyan); font-weight: 700; margin-top: 4px;">2. Ou coller directement l’URL d’une image (web) :</div>' +
+          '<div style="display: flex; gap: 6px; flex-wrap: wrap;">' +
+            '<input type="url" id="champ-url-affiche-manuelle" class="champ-saisie" style="padding: 7px 10px; font-size: 0.8rem; flex: 1 1 180px;" value="' + App.echapperHtml(groupe.afficheUrl) + '" placeholder="https://.../jaquette.jpg" />' +
+            '<button type="button" class="btn btn-cyan btn-petit" data-action-k7="APPLIQUER_URL_AFFICHE" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">🖼️ Appliquer URL</button>' +
+          '</div>' +
+
+          '<div class="aide-champ" style="color: var(--neon-cyan); font-weight: 700; margin-top: 4px;">3. Ajuster le titre, l’année, le réalisateur ou les #Tags :</div>' +
+          '<div style="display: flex; gap: 6px; flex-wrap: wrap;">' +
+            '<input type="text" id="champ-titre-manuel" class="champ-saisie" style="padding: 6px 9px; font-size: 0.8rem; flex: 2 1 150px;" value="' + App.echapperHtml(groupe.titre) + '" placeholder="Titre affiché" />' +
+            '<input type="text" id="champ-annee-manuelle" class="champ-saisie" style="padding: 6px 9px; font-size: 0.8rem; width: 78px;" value="' + App.echapperHtml(groupe.annee) + '" placeholder="Année" />' +
+            '<input type="text" id="champ-real-manuel" class="champ-saisie" style="padding: 6px 9px; font-size: 0.8rem; flex: 1 1 130px;" value="' + App.echapperHtml(groupe.realisateur) + '" placeholder="Réalisateur" />' +
+          '</div>' +
+          '<div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">' +
+            '<input type="text" id="champ-tags-manuels" class="champ-saisie" style="padding: 6px 10px; font-size: 0.78rem; flex: 1 1 170px;" value="' + App.echapperHtml(valeurTags) + '" placeholder="#Star Wars, #90s, #SF…" />' +
+            '<button type="button" class="btn btn-jaune btn-petit" data-action-k7="SAUVER_CLASSEMENT_MANUEL" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">💾 Enregistrer infos</button>' +
+          '</div>' +
+        '</div>' +
+
         '<div class="liste-episodes-modale">' +
           lignesFichiers.join('') +
         '</div>';
@@ -928,51 +997,11 @@
         modale.classList.add('masque');
       }
       VueCatalogue.groupeModaleActif = null;
+      VueCatalogue.candidatsManuelsCourants = [];
     },
 
     /**
-     * Enregistre manuellement les #Tags et le titre normalisé d'un boîtier K7
-     */
-    sauvegarderClassementManuelGroupe: async function (cleGroupe, bouton) {
-      const groupe = VueCatalogue.groupesCourants[cleGroupe];
-      if (!groupe || !window.MoteurTmdb) return;
-
-      const champTags = document.getElementById('champ-tags-manuels');
-      const champTitre = document.getElementById('champ-correction-tmdb');
-
-      const titreChoisi = (champTitre && champTitre.value.trim()) || groupe.titre;
-      const tagsSaisis = ((champTags && champTags.value) || '')
-        .split(',')
-        .map(function (t) {
-          const net = t.trim();
-          if (!net) return '';
-          return net.charAt(0) === '#' ? net : ('#' + net);
-        })
-        .filter(Boolean);
-
-      const typeEncode = MoteurTmdb.encoderTypeEtTags(groupe.rayon, tagsSaisis);
-
-      App.definirChargementBouton(bouton, true, 'MAJ…');
-      try {
-        const misesAJour = groupe.videos.map(function (v) {
-          return {
-            idVideo: v.idVideo,
-            cleFichier: v.cleFichier,
-            titreNormalise: titreChoisi,
-            typeMedia: typeEncode
-          };
-        });
-        await App.appelerApi('MAJ_TMDB_LOT', { misesAJour: misesAJour });
-        App.notifier('#Tags enregistrés pour « ' + titreChoisi + ' » !', 'succes');
-      } catch (err) {
-        App.notifier('Erreur de sauvegarde : ' + err.message, 'erreur');
-      } finally {
-        App.definirChargementBouton(bouton, false);
-      }
-    },
-
-    /**
-     * Permet de corriger manuellement la pochette et les infos TMDB d'un boîtier K7
+     * Recherche jusqu'à 12 pochettes candidates sur TMDB et les affiche sous forme de vignettes cliquables
      */
     rechercherTmdbManuelPourGroupe: async function (cleGroupe, bouton) {
       const groupe = VueCatalogue.groupesCourants[cleGroupe];
@@ -992,33 +1021,189 @@
         return;
       }
 
-      App.definirChargementBouton(bouton, true, 'TMDB…');
-      try {
-        MoteurTmdb.cacheRecherche = {};
+      const zoneResultats = document.getElementById('resultats-candidats-tmdb');
+      App.definirChargementBouton(bouton, true, 'Recherche…');
 
-        const reference = await MoteurTmdb.rechercherMedia(cleApi, groupe.videos[0], titreSaisi);
-        if (!reference || !reference.tmdbId) {
-          App.notifier('Aucun résultat trouvé sur TMDB pour « ' + titreSaisi + ' ».', 'alerte');
+      try {
+        const candidats = await MoteurTmdb.rechercherCandidatsManuels(cleApi, titreSaisi);
+        VueCatalogue.candidatsManuelsCourants = candidats;
+
+        if (!zoneResultats) return;
+
+        if (candidats.length === 0) {
+          zoneResultats.innerHTML =
+            '<div class="aide-champ" style="grid-column: 1 / -1; padding: 8px; text-align: center;">' +
+              'Aucun résultat sur TMDB pour « ' + App.echapperHtml(titreSaisi) + ' ». Tu peux coller directement une URL d’image ci-dessous.' +
+            '</div>';
+          zoneResultats.classList.remove('masque');
           return;
         }
 
+        const cartesHtml = candidats.map(function (cand, idx) {
+          const img = cand.afficheUrl
+            ? '<img src="' + App.echapperHtml(cand.afficheUrl) + '" alt="' + App.echapperHtml(cand.titre) + '" loading="lazy" />'
+            : '<div class="candidat-sans-img">Sans image</div>';
+
+          return (
+            '<button type="button" class="carte-candidat-tmdb" data-choisir-candidat="' + idx + '">' +
+              img +
+              '<span class="candidat-titre">' + App.echapperHtml(cand.titre) + '</span>' +
+              '<span class="candidat-meta">' + App.echapperHtml((cand.annee ? cand.annee + ' • ' : '') + cand.libelleType) + '</span>' +
+            '</button>'
+          );
+        });
+
+        zoneResultats.innerHTML = cartesHtml.join('');
+        zoneResultats.classList.remove('masque');
+      } catch (err) {
+        App.notifier('Erreur TMDB : ' + err.message, 'erreur');
+      } finally {
+        App.definirChargementBouton(bouton, false);
+      }
+    },
+
+    /**
+     * Applique la pochette TMDB cliquée par l'utilisateur et verrouille la boîte (MANUEL_)
+     */
+    appliquerCandidatTmdbChoisi: async function (cleGroupe, indexCandidat, elementClique) {
+      const groupe = VueCatalogue.groupesCourants[cleGroupe];
+      const candidat = VueCatalogue.candidatsManuelsCourants[indexCandidat];
+      if (!groupe || !candidat || !window.MoteurTmdb) return;
+
+      const cleApi = App.obtenirCleTmdb();
+      if (elementClique) elementClique.disabled = true;
+      App.notifier('Application de la pochette « ' + candidat.titre + ' »…', 'info', 2200);
+
+      try {
+        const fiche = await MoteurTmdb.construireFicheManuelleTmdb(cleApi, groupe.rayon, candidat);
         const misesAJour = groupe.videos.map(function (v) {
           return {
             idVideo: v.idVideo,
             cleFichier: v.cleFichier,
-            titreNormalise: reference.titreNormalise,
-            annee: reference.annee,
-            realisateur: reference.realisateur,
-            afficheUrl: reference.afficheUrl,
-            typeMedia: reference.typeMedia,
-            tmdbId: reference.tmdbId
+            titreNormalise: fiche.titreNormalise,
+            annee: fiche.annee,
+            realisateur: fiche.realisateur,
+            afficheUrl: fiche.afficheUrl,
+            typeMedia: fiche.typeMedia,
+            tmdbId: fiche.tmdbId
           };
         });
 
         await App.appelerApi('MAJ_TMDB_LOT', { misesAJour: misesAJour });
-        App.notifier('Pochette et #Tags mis à jour pour « ' + reference.titreNormalise + ' » !', 'succes');
+        App.notifier('Pochette verrouillée sur « ' + fiche.titreNormalise + ' » !', 'succes');
       } catch (err) {
-        App.notifier('Erreur TMDB : ' + err.message, 'erreur');
+        App.notifier('Erreur lors de la sauvegarde : ' + err.message, 'erreur');
+        if (elementClique) elementClique.disabled = false;
+      }
+    },
+
+    /**
+     * Applique une URL d'image personnalisée collée par l'utilisateur et verrouille la boîte
+     */
+    appliquerUrlAfficheManuelle: async function (cleGroupe, bouton) {
+      const groupe = VueCatalogue.groupesCourants[cleGroupe];
+      if (!groupe) return;
+
+      const champUrl = document.getElementById('champ-url-affiche-manuelle');
+      const urlSaisie = champUrl ? champUrl.value.trim() : '';
+
+      if (!urlSaisie || !/^https?:\/\/.+/i.test(urlSaisie)) {
+        App.notifier('Colle une adresse d’image valide commençant par https://', 'alerte');
+        return;
+      }
+
+      App.definirChargementBouton(bouton, true, 'Sauvegarde…');
+      try {
+        const misesAJour = groupe.videos.map(function (v) {
+          return {
+            idVideo: v.idVideo,
+            cleFichier: v.cleFichier,
+            afficheUrl: urlSaisie,
+            tmdbId: 'MANUEL_URL'
+          };
+        });
+
+        await App.appelerApi('MAJ_TMDB_LOT', { misesAJour: misesAJour });
+        App.notifier('Pochette personnalisée enregistrée et verrouillée !', 'succes');
+      } catch (err) {
+        App.notifier('Erreur de sauvegarde : ' + err.message, 'erreur');
+      } finally {
+        App.definirChargementBouton(bouton, false);
+      }
+    },
+
+    /**
+     * Retire une pochette erronée et verrouille la boîte sans pochette
+     */
+    retirerAfficheGroupe: async function (cleGroupe, bouton) {
+      const groupe = VueCatalogue.groupesCourants[cleGroupe];
+      if (!groupe) return;
+
+      App.definirChargementBouton(bouton, true, 'Retrait…');
+      try {
+        const misesAJour = groupe.videos.map(function (v) {
+          return {
+            idVideo: v.idVideo,
+            cleFichier: v.cleFichier,
+            afficheUrl: '',
+            tmdbId: 'MANUEL_SANS_POCHETTE'
+          };
+        });
+
+        await App.appelerApi('MAJ_TMDB_LOT', { misesAJour: misesAJour });
+        App.notifier('Pochette retirée pour « ' + groupe.titre + ' ».', 'succes');
+      } catch (err) {
+        App.notifier('Erreur : ' + err.message, 'erreur');
+      } finally {
+        App.definirChargementBouton(bouton, false);
+      }
+    },
+
+    /**
+     * Enregistre manuellement le titre, l'année, le réalisateur et les #Tags d'un boîtier K7
+     */
+    sauvegarderClassementManuelGroupe: async function (cleGroupe, bouton) {
+      const groupe = VueCatalogue.groupesCourants[cleGroupe];
+      if (!groupe || !window.MoteurTmdb) return;
+
+      const champTitre = document.getElementById('champ-titre-manuel');
+      const champAnnee = document.getElementById('champ-annee-manuelle');
+      const champReal = document.getElementById('champ-real-manuel');
+      const champTags = document.getElementById('champ-tags-manuels');
+
+      const titreChoisi = (champTitre && champTitre.value.trim()) || groupe.titre;
+      const anneeChoisie = champAnnee ? champAnnee.value.trim() : groupe.annee;
+      const realChoisi = champReal ? champReal.value.trim() : groupe.realisateur;
+      const tagsSaisis = ((champTags && champTags.value) || '')
+        .split(',')
+        .map(function (t) {
+          const net = t.trim();
+          if (!net) return '';
+          return net.charAt(0) === '#' ? net : ('#' + net);
+        })
+        .filter(Boolean);
+
+      const typeEncode = MoteurTmdb.encoderTypeEtTags(groupe.rayon, tagsSaisis);
+
+      App.definirChargementBouton(bouton, true, 'MAJ…');
+      try {
+        const misesAJour = groupe.videos.map(function (v) {
+          const idActuel = String(v.tmdbId || '');
+          const idVerrou = idActuel.indexOf('MANUEL_') === 0 ? idActuel : ('MANUEL_' + (idActuel || 'PERSO'));
+          return {
+            idVideo: v.idVideo,
+            cleFichier: v.cleFichier,
+            titreNormalise: titreChoisi,
+            annee: anneeChoisie,
+            realisateur: realChoisi,
+            typeMedia: typeEncode,
+            tmdbId: idVerrou
+          };
+        });
+        await App.appelerApi('MAJ_TMDB_LOT', { misesAJour: misesAJour });
+        App.notifier('Infos et #Tags enregistrés pour « ' + titreChoisi + ' » !', 'succes');
+      } catch (err) {
+        App.notifier('Erreur de sauvegarde : ' + err.message, 'erreur');
       } finally {
         App.definirChargementBouton(bouton, false);
       }
