@@ -350,55 +350,134 @@
       return variantes;
     },
 
+    retirerArticleInitial: function (cle) {
+      return String(cle || '').replace(/^(?:le|la|les|l|un|une|des|the|a|an)\s+/i, '').trim();
+    },
+
+    extraireMotsSignificatifs: function (cle) {
+      return String(cle || '')
+        .split(' ')
+        .filter(function (m) { return m.length >= 2 || /^\d+$/.test(m); });
+    },
+
+    /**
+     * Évalue STRICTEMENT un candidat TMDB : ne suppose jamais.
+     * Retourne -1 si la correspondance n'est pas fiable (écart d'année > 1 an ou titre approximatif).
+     */
+    evaluerCandidatStrict: function (r, analyse, cleCible) {
+      if (!cleCible) return -1;
+
+      const anneeCible = parseInt(analyse.annee, 10) || 0;
+      const dateStr = r.release_date || r.first_air_date || '';
+      const anRes = parseInt(dateStr.slice(0, 4), 10) || 0;
+
+      // 1. Si une année figure dans ton nom de fichier, TMDB DOIT correspondre à ±1 an près
+      if (anneeCible > 0) {
+        if (!anRes || Math.abs(anneeCible - anRes) > 1) {
+          return -1;
+        }
+      }
+
+      const rayonMin = MoteurTmdb.normaliserCle(analyse.rayonLogique);
+      const estRayonPerso = (rayonMin === 'vhs' || rayonMin === 'television');
+
+      // Dans VHS / Télévision, on refuse toute recherche automatique sur un mot trop court sans année
+      if (estRayonPerso && !anneeCible && cleCible.length < 5) {
+        return -1;
+      }
+
+      const cibleSansArt = MoteurTmdb.retirerArticleInitial(cleCible);
+      const motsCibles = MoteurTmdb.extraireMotsSignificatifs(cleCible);
+      const numsCibles = (cleCible.match(/\b\d+\b/g) || []).join(',');
+
+      const titresCandidats = [r.title, r.name, r.original_title, r.original_name]
+        .map(MoteurTmdb.normaliserCle)
+        .filter(Boolean);
+
+      let meilleurScoreTitre = -1;
+
+      for (let t = 0; t < titresCandidats.length; t++) {
+        const tc = titresCandidats[t];
+        const tcSansArt = MoteurTmdb.retirerArticleInitial(tc);
+
+        // Cas A : Correspondance exacte du titre (ou exacte hors article initial sur titre >= 4 lettres)
+        if (tc === cleCible || (cibleSansArt.length >= 4 && tcSansArt === cibleSansArt)) {
+          meilleurScoreTitre = Math.max(meilleurScoreTitre, 100);
+          continue;
+        }
+
+        // Dans les rayons VHS et Télévision, on exige uniquement une correspondance exacte en automatique
+        if (estRayonPerso) {
+          continue;
+        }
+
+        // Cas B : Correspondance multi-mots encadrée (interdite sur un titre d'un seul mot)
+        const motsTc = MoteurTmdb.extraireMotsSignificatifs(tc);
+        if (motsCibles.length < 2 || motsTc.length < 2) {
+          continue;
+        }
+
+        // Si un numéro de suite diffère (ex: Rocky 2 vs Rocky 3), rejet immédiat
+        const numsTc = (tc.match(/\b\d+\b/g) || []).join(',');
+        if (numsCibles !== numsTc) {
+          continue;
+        }
+
+        let communs = 0;
+        for (let m = 0; m < motsCibles.length; m++) {
+          if (motsTc.indexOf(motsCibles[m]) !== -1) {
+            communs++;
+          }
+        }
+
+        const ratioCible = communs / motsCibles.length;
+        const ratioTc = communs / motsTc.length;
+
+        if (anneeCible > 0) {
+          // Année déjà confirmée à ±1 an : au moins 80 % des mots du fichier + cohérence du titre TMDB
+          if (ratioCible >= 0.85 && (ratioTc >= 0.55 || tc.indexOf(cleCible) === 0)) {
+            meilleurScoreTitre = Math.max(meilleurScoreTitre, 78);
+          }
+        } else {
+          // Sans année dans le fichier : quasi-identité exigée dans les DEUX sens (>= 85 %)
+          if (ratioCible >= 0.85 && ratioTc >= 0.85) {
+            meilleurScoreTitre = Math.max(meilleurScoreTitre, 82);
+          }
+        }
+      }
+
+      if (meilleurScoreTitre < 75) {
+        return -1;
+      }
+
+      let scoreTotal = meilleurScoreTitre;
+      if (anneeCible && anRes) {
+        scoreTotal += (anneeCible === anRes) ? 25 : 15;
+      }
+      if (r.poster_path) scoreTotal += 10;
+      scoreTotal += Math.min(8, Math.log10((Number(r.popularity) || 1) + 1) * 2.5);
+
+      return scoreTotal;
+    },
+
     choisirMeilleurResultat: function (listeResultats, analyse, requeteCible, mediaTypeDefaut) {
       if (!Array.isArray(listeResultats) || listeResultats.length === 0) return null;
 
       const cleCible = MoteurTmdb.normaliserCle(requeteCible);
-      const motsCibles = cleCible.split(' ').filter(function (m) { return m.length >= 2; });
-      const anneeCible = parseInt(analyse.annee, 10) || 0;
-
       let meilleur = null;
-      let meilleurScore = -9999;
+      let meilleurScore = -1;
 
-      for (let i = 0; i < Math.min(10, listeResultats.length); i++) {
+      for (let i = 0; i < Math.min(12, listeResultats.length); i++) {
         const r = listeResultats[i];
         const mType = r.media_type || mediaTypeDefaut;
         if (mType !== 'movie' && mType !== 'tv') continue;
 
-        let score = (10 - i) * 2;
-        const titres = [r.title, r.name, r.original_title, r.original_name]
-          .map(MoteurTmdb.normaliserCle)
-          .filter(Boolean);
+        const score = MoteurTmdb.evaluerCandidatStrict(r, analyse, cleCible);
+        if (score < 0) continue;
 
-        let bonusTitre = 0;
-        for (let t = 0; t < titres.length; t++) {
-          const tc = titres[t];
-          if (tc === cleCible) bonusTitre = Math.max(bonusTitre, 45);
-          else if (tc.indexOf(cleCible) !== -1 || cleCible.indexOf(tc) !== -1) bonusTitre = Math.max(bonusTitre, 24);
-          else if (motsCibles.length > 0) {
-            let communs = 0;
-            for (let m = 0; m < motsCibles.length; m++) {
-              if (tc.indexOf(motsCibles[m]) !== -1) communs++;
-            }
-            bonusTitre = Math.max(bonusTitre, Math.round((communs / motsCibles.length) * 18));
-          }
-        }
-        score += bonusTitre;
-
-        const dateStr = r.release_date || r.first_air_date || '';
-        const anRes = parseInt(dateStr.slice(0, 4), 10) || 0;
-        if (anneeCible && anRes) {
-          const ecart = Math.abs(anneeCible - anRes);
-          if (ecart === 0) score += 45;
-          else if (ecart === 1) score += 30;
-          else if (ecart > 5) score -= 20;
-        }
-
-        if (r.poster_path) score += 12;
-        score += Math.min(10, Math.log10((Number(r.popularity) || 1) + 1) * 3);
-
-        if (score > meilleurScore) {
-          meilleurScore = score;
+        const scoreAvecOrdre = score + (12 - i) * 0.5;
+        if (scoreAvecOrdre > meilleurScore) {
+          meilleurScore = scoreAvecOrdre;
           meilleur = { hit: r, mediaType: mType };
         }
       }
@@ -427,12 +506,15 @@
       return { details: details, realisateur: realisateur };
     },
 
-    rechercherMedia: async function (cleApi, video, forcerTitre) {
+    /**
+     * Recherche automatique STRICTE : si TMDB n'a pas de correspondance sûre, garde le titre local sans pochette
+     */
+    rechercherMedia: async function (cleApi, video) {
       const analyse = MoteurTmdb.analyserMedia(video);
-      const requeteDepart = (forcerTitre || analyse.titreRequete || '').trim();
+      const requeteDepart = (analyse.titreRequete || '').trim();
       if (!requeteDepart) return null;
 
-      const cleCache = (forcerTitre ? 'MANUEL|' : '') +
+      const cleCache =
         analyse.rayonLogique + '|' +
         analyse.ordreRecherche.join(',') + '|' +
         MoteurTmdb.normaliserCle(requeteDepart) + '|' +
@@ -455,16 +537,7 @@
 
         for (let i = 0; i < analyse.ordreRecherche.length; i++) {
           const mType = analyse.ordreRecherche[i];
-          const params = { query: q };
-          if (!forcerTitre && mType === 'movie' && analyse.annee) {
-            params.primary_release_year = analyse.annee;
-          }
-
-          let data = await MoteurTmdb.requeteTmdb(cleApi, '/search/' + mType, params);
-          if ((!data.results || data.results.length === 0) && params.primary_release_year) {
-            delete params.primary_release_year;
-            data = await MoteurTmdb.requeteTmdb(cleApi, '/search/' + mType, params);
-          }
+          const data = await MoteurTmdb.requeteTmdb(cleApi, '/search/' + mType, { query: q });
 
           if (Array.isArray(data.results)) {
             data.results.forEach(function (item) {
@@ -481,13 +554,6 @@
 
         if (!candidatRetenu && tousResultats.length > 0) {
           candidatRetenu = MoteurTmdb.choisirMeilleurResultat(tousResultats, analyse, q, analyse.ordreRecherche[0]);
-        }
-      }
-
-      if (!candidatRetenu) {
-        const dataMulti = await MoteurTmdb.requeteTmdb(cleApi, '/search/multi', { query: variantes[0] });
-        if (dataMulti && Array.isArray(dataMulti.results)) {
-          candidatRetenu = MoteurTmdb.choisirMeilleurResultat(dataMulti.results, analyse, variantes[0], analyse.ordreRecherche[0]);
         }
       }
 
@@ -512,9 +578,10 @@
           realisateur: realisateur,
           afficheUrl: afficheUrl,
           typeMedia: MoteurTmdb.encoderTypeEtTags(analyse.rayonLogique, tags),
-          tmdbId: String(hit.id)
+          tmdbId: 'STRICT_' + mType + '_' + String(hit.id)
         };
       } else {
+        // Aucune supposition : on conserve exactement les infos locales sans affiche erronée
         const tagsSecours = [];
         const decSecours = MoteurTmdb.calculerTagDecennie(analyse.annee);
         if (decSecours) tagsSecours.push(decSecours);
@@ -526,12 +593,60 @@
           realisateur: analyse.realisateur,
           afficheUrl: '',
           typeMedia: MoteurTmdb.encoderTypeEtTags(analyse.rayonLogique, tagsSecours),
-          tmdbId: ''
+          tmdbId: 'STRICT_AUCUN'
         };
       }
 
       MoteurTmdb.cacheRecherche[cleCache] = resultat;
       return resultat;
+    },
+
+    /**
+     * Recherche manuelle multi-résultats : renvoie jusqu'à 12 pochettes au choix sans filtrage bloquant
+     */
+    rechercherCandidatsManuels: async function (cleApi, requete) {
+      const q = String(requete || '').trim();
+      if (!q) return [];
+
+      const data = await MoteurTmdb.requeteTmdb(cleApi, '/search/multi', { query: q });
+      const bruts = Array.isArray(data && data.results) ? data.results : [];
+      const candidats = [];
+
+      for (let i = 0; i < bruts.length && candidats.length < 12; i++) {
+        const r = bruts[i];
+        if (r.media_type !== 'movie' && r.media_type !== 'tv') continue;
+        const dateSortie = r.release_date || r.first_air_date || '';
+        candidats.push({
+          tmdbId: String(r.id),
+          mediaType: r.media_type,
+          libelleType: r.media_type === 'tv' ? 'Série / Animé' : 'Film',
+          titre: r.title || r.name || q,
+          annee: dateSortie ? dateSortie.slice(0, 4) : '',
+          afficheUrl: r.poster_path ? (IMAGE_BASE + r.poster_path) : '',
+          hitBrut: r
+        });
+      }
+      return candidats;
+    },
+
+    /**
+     * Construit une fiche verrouillée (MANUEL_) à partir d'une pochette choisie par l'utilisateur
+     */
+    construireFicheManuelleTmdb: async function (cleApi, rayonExact, candidat) {
+      const infosCompletes = await MoteurTmdb.recupererDetailsEtRealisateur(cleApi, candidat.mediaType, candidat.tmdbId);
+      const tags = MoteurTmdb.construireTagsDepuisTmdb(candidat.hitBrut || {}, infosCompletes.details, candidat.annee);
+      return {
+        titreNormalise: candidat.titre,
+        annee: candidat.annee || '',
+        realisateur: infosCompletes.realisateur || '',
+        afficheUrl: candidat.afficheUrl || '',
+        typeMedia: MoteurTmdb.encoderTypeEtTags(rayonExact, tags),
+        tmdbId: 'MANUEL_' + candidat.mediaType + '_' + candidat.tmdbId
+      };
+    },
+
+    estVerrouilleManuel: function (video) {
+      return String((video && video.tmdbId) || '').indexOf('MANUEL_') === 0;
     },
 
     afficherProgression: function (visible, titre, pct, detail) {
@@ -570,7 +685,7 @@
         return;
       }
 
-      // Regroupement strict par niveau 2 (1 requête TMDB par dossier de série/saison)
+      // Regroupement strict par niveau 2 (les boîtiers modifiés manuellement sont protégés)
       const mapGroupes = {};
       const listeGroupes = [];
 
@@ -585,26 +700,40 @@
             titreApercu: analyse.titreRequete,
             representant: v,
             videos: [],
+            verrouilleManuel: false,
             doitTraiter: false
           };
           listeGroupes.push(mapGroupes[cleG]);
         }
+
         mapGroupes[cleG].videos.push(v);
-        if (!v.afficheUrl || String(v.typeMedia || '').indexOf('::') === -1) {
+        if (MoteurTmdb.estVerrouilleManuel(v)) {
+          mapGroupes[cleG].verrouilleManuel = true;
+        }
+        // Toute fiche qui n'est pas encore passée par le mode STRICT_ (dont les anciennes suppositions) sera nettoyée
+        if (String(v.tmdbId || '').indexOf('STRICT_') !== 0 && !MoteurTmdb.estVerrouilleManuel(v)) {
           mapGroupes[cleG].doitTraiter = true;
         }
       }
 
-      let groupesATraiter = listeGroupes.filter(function (g) { return g.doitTraiter; });
+      let groupesATraiter = listeGroupes.filter(function (g) {
+        return !g.verrouilleManuel && g.doitTraiter;
+      });
+
       if (groupesATraiter.length === 0) {
         const toutRefaire = await App.demanderConfirmation({
-          titre: '🎬 METTRE À JOUR TOUTES LES AFFICHES & TAGS ?',
-          texte: 'Toutes tes K7 ont déjà des infos TMDB. Veux-tu relancer le scan TMDB pour rafraîchir les #Tags (sagas, décennies, genres…) ?',
-          libelleConfirmer: 'Oui, tout rafraîchir',
+          titre: '🎬 RE-VÉRIFIER LE CATALOGUE EN MODE STRICT ?',
+          texte: 'Toutes tes K7 ont déjà été vérifiées sans supposition. Veux-tu relancer la vérification TMDB ? (Tes pochettes modifiées manuellement resteront intactes).',
+          libelleConfirmer: 'Oui, re-vérifier',
           classeBouton: 'btn-primaire'
         });
         if (!toutRefaire) return;
-        groupesATraiter = listeGroupes.slice();
+        groupesATraiter = listeGroupes.filter(function (g) { return !g.verrouilleManuel; });
+      }
+
+      if (groupesATraiter.length === 0) {
+        App.notifier('Toutes tes fiches sont verrouillées manuellement.', 'info');
+        return;
       }
 
       MoteurTmdb.enCours = true;
@@ -620,7 +749,7 @@
           const pct = Math.round((g / groupesATraiter.length) * 100);
           MoteurTmdb.afficherProgression(
             true,
-            'TMDB — Boîtier ' + (g + 1) + ' / ' + groupesATraiter.length,
+            'Vérification stricte — Boîtier ' + (g + 1) + ' / ' + groupesATraiter.length,
             pct,
             groupe.titreApercu + (groupe.videos.length > 1 ? ' (' + groupe.videos.length + ' fichiers)' : '')
           );
@@ -667,7 +796,7 @@
           totalFichiersMaj += fileMisesAJour.length;
         }
 
-        App.notifier('Terminé : ' + totalFichiersMaj + ' fichier(s) enrichis avec affiches et #Tags !', 'succes');
+        App.notifier('Vérification stricte terminée (' + totalFichiersMaj + ' fichiers mis à jour) !', 'succes');
       } catch (err) {
         App.notifier('Erreur TMDB : ' + err.message, 'erreur');
       } finally {
