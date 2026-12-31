@@ -176,50 +176,33 @@
   <main class="conteneur-principal">
 
     <!-- ==================================================================
-         ÉCRAN 1 : ACCUEIL AÉRÉ & LA K7 SURPRISE DU JOUR
+         ÉCRAN 1 : ACCUEIL VITRINE (NOUVEAUTÉS CHIFFONNÉES & SÉLECTION PAR RAYON)
          ================================================================== -->
     <section id="vue-accueil" class="vue-section">
 
-      <div class="carte-surprise">
-        <div class="bandeau-surprise">
-          <span class="etiquette-k7">LA K7 SURPRISE DU JOUR</span>
-          <span id="surprise-categorie-badge" class="badge badge-taille">Tirage aléatoire</span>
+      <!-- SECTION NOUVEAUTÉS : 3 AFFICHES AU HASARD, DÉSORDONNÉES ET CHIFFONNÉES -->
+      <div class="bloc-vitrine-nouveautes">
+        <div class="entete-section entete-vitrine">
+          <h2 class="titre-section titre-nouveautes">Nouveautés</h2>
+          <button type="button" id="btn-relancer-vitrine" class="btn btn-petit btn-secondaire" title="Tirer 3 autres affiches et une nouvelle sélection">
+            Autre tirage
+          </button>
         </div>
 
-        <div class="corps-surprise">
-          <label class="option-filtre-surprise" for="filtre-surprise-tel">
-            <input type="checkbox" id="filtre-surprise-tel" />
-            <span>Piocher uniquement dans ce qui est sur mon téléphone</span>
-          </label>
-
-          <div id="surprise-contenu">
-            <div class="surprise-titre">Chargement de ta collection…</div>
-            <div class="surprise-dossier">Connecte ta base ou lance un premier scan pour tirer une cassette au sort.</div>
-          </div>
-
-          <div class="surprise-actions">
-            <button type="button" id="btn-tirer-surprise" class="btn btn-jaune">
-              Autre K7 au hasard
-            </button>
-            <div id="zone-action-surprise" style="display: contents;"></div>
-          </div>
+        <div id="mur-nouveautes" class="mur-affiches-nouveautes">
+          <div class="aide-champ">Chargement des affiches…</div>
         </div>
       </div>
 
-      <!-- COMPTEURS RAPIDES -->
-      <div>
-        <div class="entete-section" style="margin-bottom: 12px;">
-          <h2 class="titre-section">En un coup d'œil</h2>
+      <!-- LISTE TEXTE : UN TITRE AU HASARD DE CHAQUE CATÉGORIE -->
+      <div class="bloc-selection-rayons">
+        <div class="entete-section" style="margin-bottom: 10px;">
+          <h2 class="titre-section">À l'affiche dans chaque rayon</h2>
         </div>
-        <div id="grille-stats-accueil" class="grille-stats"></div>
-      </div>
 
-      <!-- ACCÈS DIRECT AUX RAYONS (FILMS, SÉRIES, TÉLÉVISION...) -->
-      <div>
-        <div class="entete-section" style="margin-bottom: 12px;">
-          <h2 class="titre-section">Tes rayons du Memory Club</h2>
-        </div>
-        <div id="grille-rayons-accueil" class="grille-rayons"></div>
+        <ul id="liste-aleatoire-categories" class="liste-texte-categories">
+          <li class="aide-champ">Chargement de ta collection…</li>
+        </ul>
       </div>
 
     </section>
