@@ -99,7 +99,6 @@ body {
   top: 0;
   z-index: 50;
   padding-top: env(safe-area-inset-top, 0px);
-  /* Texture métal brossé sombre directement dans le bandeau plein écran (accentuée avec subtilité) */
   background:
     repeating-linear-gradient(
       0deg,
@@ -131,7 +130,6 @@ body {
   box-shadow: 0 14px 34px rgba(3, 5, 14, 0.72);
 }
 
-/* Lueur néon douce et fondue sous l'en-tête */
 .entete-app::after {
   content: '';
   display: block;
@@ -166,7 +164,6 @@ body.vue-accueil-active .entete-interieur {
   display: none;
 }
 
-/* Conteneur du logo totalement nu : aucune plaque, aucune bordure, aucune vis */
 .enseigne-videoclub {
   display: flex;
   align-items: center;
@@ -182,7 +179,6 @@ body.vue-accueil-active .entete-interieur {
   display: none !important;
 }
 
-/* Taille compacte par défaut (Catalogue & Options) + ombre portée franche de relief */
 .logo-memory-club {
   display: block;
   height: 72px;
@@ -195,7 +191,6 @@ body.vue-accueil-active .entete-interieur {
   transition: height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Très grand format vitrine sur l'Accueil avec double ombre portée profonde (tubes décollés du fond) */
 body.vue-accueil-active .logo-memory-club {
   height: 192px;
   filter:
@@ -204,7 +199,6 @@ body.vue-accueil-active .logo-memory-club {
     drop-shadow(0 0 28px rgba(199, 56, 255, 0.56));
 }
 
-/* Synchro ultra-discrète calée en bas à droite sans jamais décaler le logo */
 .actions-entete {
   position: absolute;
   right: 12px;
@@ -215,7 +209,6 @@ body.vue-accueil-active .logo-memory-club {
   z-index: 4;
 }
 
-/* Micro-LED d'état de connexion */
 .pastille-etat {
   display: inline-block;
   width: 7px;
@@ -243,7 +236,6 @@ body.vue-accueil-active .logo-memory-club {
   box-shadow: 0 0 6px var(--neon-jaune), 0 0 10px rgba(255, 208, 0, 0.4);
 }
 
-/* Bouton Synchro miniature et très discret */
 .btn-synchro-discret {
   appearance: none;
   font-family: 'Courier New', Courier, monospace;
@@ -276,7 +268,6 @@ body.vue-accueil-active .logo-memory-club {
   cursor: not-allowed;
 }
 
-/* Marge haute ajustée sur mobile : juste sous la caméra frontale */
 @media (max-width: 768px) {
   .entete-app {
     padding-top: max(20px, env(safe-area-inset-top, 0px));
@@ -313,10 +304,9 @@ body.vue-accueil-active .logo-memory-club {
 .conteneur-principal {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 22px 16px 36px;
+  padding: 20px 14px 36px;
 }
 
-/* Écart 1x entre le trait sous le logo et "Nouveautés" */
 body.vue-accueil-active .conteneur-principal {
   padding-top: var(--ecart-vitrine);
   padding-bottom: 52px;
@@ -325,10 +315,9 @@ body.vue-accueil-active .conteneur-principal {
 .vue-section {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
 }
 
-/* Écart légèrement réduit entre le bas des affiches et "À l'affiche..." (1.65x au lieu de 2x) */
 #vue-accueil {
   gap: calc(var(--ecart-vitrine) * 1.65);
 }
@@ -339,6 +328,39 @@ body.vue-accueil-active .conteneur-principal {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+
+/* Ligne unique Catalogue K7 + mini bouton Vue Liste à droite */
+.entete-catalogue-ligne {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+.btn-mode-mini {
+  appearance: none;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.68rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #dffcff;
+  background: rgba(0, 229, 255, 0.14);
+  border: 1px solid rgba(0, 229, 255, 0.6);
+  border-radius: 6px;
+  padding: 4px 9px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.2);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-mode-mini:hover {
+  background: rgba(0, 229, 255, 0.26);
+  border-color: var(--neon-cyan);
+}
+
+.btn-mode-mini:active {
+  transform: scale(0.96);
 }
 
 .titre-section {
@@ -365,11 +387,22 @@ body.vue-accueil-active .conteneur-principal {
   letter-spacing: 1px;
 }
 
+/* Compteur discret sans bordure jaune pour chaque rayon du Catalogue */
+.compteur-rayon-sobre {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: rgba(163, 179, 224, 0.82);
+  letter-spacing: 0.5px;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
 /* ==========================================================================
    ACCUEIL VITRINE : NÉONS RONDS & TABLEAU TRANSPARENT LUMINEUX À VIS FENDUES
    ========================================================================== */
 
-/* Écart 1x entre le titre "Nouveautés" et les 3 affiches */
 .bloc-vitrine-nouveautes {
   display: flex;
   flex-direction: column;
@@ -384,7 +417,6 @@ body.vue-accueil-active .conteneur-principal {
   padding: 0;
 }
 
-/* Titre "Nouveautés" : droit, lettres bien rondes + grand reflet magenta sur le mur */
 .titre-nouveautes {
   position: relative;
   display: inline-block;
@@ -414,7 +446,6 @@ body.vue-accueil-active .conteneur-principal {
   pointer-events: none;
 }
 
-/* Titre "À l'affiche dans chaque rayon" : fort reflet cyan + ombre portée profonde de relief */
 .bloc-selection-rayons .titre-section {
   position: relative;
   display: inline-block;
@@ -445,7 +476,6 @@ body.vue-accueil-active .conteneur-principal {
   pointer-events: none;
 }
 
-/* Mur d'affiches sans marges verticales parasites */
 .mur-affiches-nouveautes {
   display: flex;
   flex-wrap: nowrap;
@@ -493,13 +523,11 @@ body.vue-accueil-active .conteneur-principal {
   z-index: 15;
 }
 
-/* Suppression complète des informations sous les affiches */
 .legende-affiche-nouveaute,
 .scotch-affiche {
   display: none !important;
 }
 
-/* Scotch translucide collé sur le côté GAUCHE de l'affiche */
 .affiche-nouveaute::before {
   content: '';
   position: absolute;
@@ -522,7 +550,6 @@ body.vue-accueil-active .conteneur-principal {
   pointer-events: none;
 }
 
-/* Scotch translucide collé sur le côté DROIT de l'affiche */
 .affiche-nouveaute::after {
   content: '';
   position: absolute;
@@ -565,7 +592,6 @@ body.vue-accueil-active .conteneur-principal {
   transform: rotate(35deg);
 }
 
-/* Feuille d'affiche papier */
 .affiche-papier {
   position: relative;
   width: 100%;
@@ -603,7 +629,6 @@ body.vue-accueil-active .conteneur-principal {
   text-transform: uppercase;
 }
 
-/* Uniquement les plis horizontaux et verticaux, subtils et estompés */
 .effet-chiffonne {
   position: absolute;
   inset: 0;
@@ -629,7 +654,6 @@ body.vue-accueil-active .conteneur-principal {
     inset 1px 1px 2px rgba(255, 255, 255, 0.1);
 }
 
-/* Tableau transparent lumineux (plexiglas éclairé par la tranche, vissé au mur de briques) */
 .bloc-selection-rayons {
   position: relative;
   background:
@@ -658,13 +682,11 @@ body.vue-accueil-active .conteneur-principal {
   padding: 26px 26px 24px;
 }
 
-/* Suppression des anciennes pseudo-vis grossières */
 .bloc-selection-rayons::before,
 .bloc-selection-rayons::after {
   display: none !important;
 }
 
-/* Vraies têtes de vis rondes chromées avec encoche centrale pour tournevis plat */
 .vis-coin {
   position: absolute;
   width: 13px;
@@ -687,7 +709,6 @@ body.vue-accueil-active .conteneur-principal {
   z-index: 6;
 }
 
-/* Encoche creusée au milieu de chaque vis (fente tournevis plat avec rebord éclairé) */
 .vis-coin::after {
   content: '';
   position: absolute;
@@ -703,29 +724,10 @@ body.vue-accueil-active .conteneur-principal {
   transform: translateY(-50%) rotate(var(--angle-fente, -25deg));
 }
 
-.vis-hg {
-  top: 10px;
-  left: 10px;
-  --angle-fente: -28deg;
-}
-
-.vis-hd {
-  top: 10px;
-  right: 10px;
-  --angle-fente: 36deg;
-}
-
-.vis-bg {
-  bottom: 10px;
-  left: 10px;
-  --angle-fente: 18deg;
-}
-
-.vis-bd {
-  bottom: 10px;
-  right: 10px;
-  --angle-fente: -44deg;
-}
+.vis-hg { top: 10px; left: 10px; --angle-fente: -28deg; }
+.vis-hd { top: 10px; right: 10px; --angle-fente: 36deg; }
+.vis-bg { bottom: 10px; left: 10px; --angle-fente: 18deg; }
+.vis-bd { bottom: 10px; right: 10px; --angle-fente: -44deg; }
 
 .liste-texte-categories {
   list-style: none;
@@ -749,7 +751,6 @@ body.vue-accueil-active .conteneur-principal {
   background: rgba(0, 229, 255, 0.09) !important;
 }
 
-/* Titres des rayons : en gras arrondi néon + double ombre portée bien marquée pour le relief */
 .nom-categorie-liste {
   appearance: none;
   -webkit-appearance: none;
@@ -793,7 +794,6 @@ body.vue-accueil-active .conteneur-principal {
   filter: drop-shadow(5px 8px 3px rgba(0, 0, 0, 0.95));
 }
 
-/* Résultats écrits à la craie fluo lumineuse + ombre portée très profonde sur le mur derrière la vitre */
 .titre-aleatoire-liste {
   appearance: none;
   -webkit-appearance: none;
@@ -866,19 +866,12 @@ body.vue-accueil-active .conteneur-principal {
     width: 24px;
     height: 11px;
   }
-  .affiche-nouveaute::before {
-    left: -9px;
-  }
-  .affiche-nouveaute::after {
-    right: -9px;
-  }
+  .affiche-nouveaute::before { left: -9px; }
+  .affiche-nouveaute::after { right: -9px; }
   .bloc-selection-rayons {
     padding: 24px 18px 22px;
   }
-  .vis-coin {
-    width: 11px;
-    height: 11px;
-  }
+  .vis-coin { width: 11px; height: 11px; }
   .vis-hg { top: 8px; left: 8px; }
   .vis-hd { top: 8px; right: 8px; }
   .vis-bg { bottom: 8px; left: 8px; }
@@ -887,12 +880,8 @@ body.vue-accueil-active .conteneur-principal {
     flex-wrap: wrap;
     gap: 2px 6px;
   }
-  .separateur-ligne-rayon {
-    display: none;
-  }
-  .nom-categorie-liste {
-    font-size: 0.84rem;
-  }
+  .separateur-ligne-rayon { display: none; }
+  .nom-categorie-liste { font-size: 0.84rem; }
   .titre-aleatoire-liste {
     text-align: left;
     width: 100%;
@@ -902,7 +891,7 @@ body.vue-accueil-active .conteneur-principal {
 }
 
 /* ==========================================================================
-   MENU OPTIONS : SOUS-ONGLETS (MISE À JOUR / PARAMÈTRES DE CONNEXION)
+   MENU OPTIONS : SOUS-ONGLETS & COMPTEURS FICHIERS DISQUE / TÉLÉPHONE
    ========================================================================== */
 
 .barre-onglets-options {
@@ -949,7 +938,49 @@ body.vue-accueil-active .conteneur-principal {
 .panneau-option {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
+}
+
+/* Compteurs rapides Fichiers Disque & Fichiers Téléphone au-dessus du bloc USB */
+.bandeau-compteurs-fichiers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 520px;
+}
+
+.carte-compteur-fichier {
+  background: var(--carte-fond);
+  border: 1.5px solid rgba(0, 229, 255, 0.4);
+  border-radius: 9px;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.12);
+}
+
+.compteur-fichier-valeur {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 1.45rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.55);
+}
+
+.compteur-fichier-valeur.compteur-tel {
+  color: var(--neon-vert);
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.55);
+}
+
+.compteur-fichier-libelle {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--texte-secondaire);
 }
 
 /* ==========================================================================
@@ -974,7 +1005,6 @@ body.vue-accueil-active .conteneur-principal {
   padding: 10px 14px max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
 }
 
-/* Lueur néon douce et progressive au-dessus de la console basse */
 .barre-nav::before {
   content: '';
   position: absolute;
@@ -1008,7 +1038,6 @@ body.vue-accueil-active .conteneur-principal {
   gap: 8px;
 }
 
-/* Touches physiques de magnétoscope complètes et bien détourées */
 .onglet-nav {
   appearance: none;
   position: relative;
@@ -1047,7 +1076,6 @@ body.vue-accueil-active .conteneur-principal {
   border-bottom-width: 2px;
 }
 
-/* Petit voyant LED horizontal incrusté sur chaque touche */
 .led-touche {
   width: 22px;
   height: 3.5px;
@@ -1061,7 +1089,6 @@ body.vue-accueil-active .conteneur-principal {
   line-height: 1;
 }
 
-/* Touche enfoncée et voyant néon allumé pour l'onglet actif */
 .onglet-nav.actif {
   background: linear-gradient(180deg, rgba(44, 16, 62, 0.96) 0%, rgba(16, 10, 34, 0.98) 100%);
   color: #ffffff;
@@ -1120,18 +1147,82 @@ body.vue-accueil-active .conteneur-principal {
 }
 
 /* ==========================================================================
-   CATALOGUE : RECHERCHE & MENUS DÉROULANTS STYLE NÉON 90'S (MULTI-TAGS)
+   CATALOGUE : ACCORDÉON REPLIABLE RECHERCHE & FILTRES
    ========================================================================== */
+
+.accordeon-filtres {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-toggle-filtres {
+  appearance: none;
+  width: 100%;
+  background: linear-gradient(180deg, rgba(14, 20, 48, 0.92) 0%, rgba(8, 11, 28, 0.95) 100%);
+  border: 1.5px solid rgba(0, 229, 255, 0.42);
+  border-radius: 9px;
+  padding: 9px 13px;
+  color: #f4f7ff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.1);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-toggle-filtres:hover,
+.btn-toggle-filtres.ouvert {
+  border-color: var(--neon-magenta);
+  box-shadow: 0 0 14px rgba(255, 34, 184, 0.22);
+}
+
+.libelle-toggle-filtres {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--neon-cyan);
+  white-space: nowrap;
+}
+
+.resume-filtres-actifs {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #ffd6f3;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chevron-toggle-filtres {
+  font-size: 0.9rem;
+  color: var(--neon-cyan);
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+}
+
+.btn-toggle-filtres.ouvert .chevron-toggle-filtres {
+  transform: rotate(180deg);
+  color: var(--neon-magenta);
+}
 
 .panneau-filtres {
   background: linear-gradient(180deg, rgba(14, 20, 48, 0.94) 0%, rgba(8, 11, 28, 0.96) 100%);
   border: 1.5px solid rgba(0, 229, 255, 0.55);
   border-radius: var(--rayon-neon);
   box-shadow: 0 0 16px rgba(0, 229, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  padding: 16px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .ligne-recherche {
@@ -1176,7 +1267,6 @@ body.vue-accueil-active .conteneur-principal {
   flex: 1 1 220px;
 }
 
-/* Menus déroulants (<select> & bouton multi-tags) habillés façon console néon 90's */
 .select-retro {
   appearance: none;
   -webkit-appearance: none;
@@ -1237,7 +1327,6 @@ select.select-retro option {
   padding: 8px;
 }
 
-/* Menu déroulant personnalisé à cases à cocher pour les #Tags */
 .dropdown-tags {
   position: relative;
   display: flex;
@@ -1672,7 +1761,6 @@ select.select-retro option {
   gap: 14px;
 }
 
-/* Modale Fiche K7 : en-tête fixe et corps interne défilant sans écrasement */
 .modale-boite-fiche {
   max-width: 580px;
   max-height: 88vh;
@@ -1791,7 +1879,7 @@ select.select-retro option {
 .etat-vide {
   background: var(--carte-fond);
   border: 2px dashed rgba(0, 229, 255, 0.45);
-  border-radius: (--rayon-neon);
+  border-radius: var(--rayon-neon);
   padding: 28px 18px;
   text-align: center;
   display: flex;
@@ -1801,20 +1889,20 @@ select.select-retro option {
 }
 
 /* ==========================================================================
-   ÉTAGÈRES DÉFILABLES DU VIDÉO-CLUB (BOÎTIERS K7 RÉALISTES)
+   ÉTAGÈRES DÉFILABLES 2 PAR 2 DU VIDÉO-CLUB (BOÎTIERS K7 & TUILES COMPACTES)
    ========================================================================== */
 
 .conteneur-rayons-vhs {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 26px;
 }
 
 .rayon-etagere {
   background: linear-gradient(180deg, rgba(10, 14, 36, 0.88) 0%, rgba(5, 7, 20, 0.96) 100%);
   border: 1.5px solid rgba(0, 229, 255, 0.26);
   border-radius: 12px;
-  padding: 16px 16px 14px;
+  padding: 14px 12px 12px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
 }
 
@@ -1822,15 +1910,15 @@ select.select-retro option {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-  padding-bottom: 10px;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
   border-bottom: 1.5px solid rgba(255, 34, 184, 0.38);
 }
 
 .titre-rayon-neon {
   font-family: 'Fredoka', 'Arial Rounded MT Bold', 'Arial Black', sans-serif;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1.4px;
@@ -1844,24 +1932,25 @@ select.select-retro option {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
-/* Rangée horizontale défilable façon vraie étagère de vidéo-club */
+/* Rangée horizontale aimantée 2 par 2 */
 .rangee-cassettes {
   display: flex;
   flex-wrap: nowrap;
-  gap: 18px;
+  gap: 14px;
   overflow-x: auto;
   overflow-y: visible;
-  padding: 8px 6px 14px;
-  scroll-snap-type: x proximity;
+  padding: 6px 2px 12px;
+  scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: var(--neon-cyan) rgba(4, 6, 16, 0.8);
 }
 
 .rangee-cassettes::-webkit-scrollbar {
-  height: 7px;
+  height: 6px;
 }
 
 .rangee-cassettes::-webkit-scrollbar-track {
@@ -1874,9 +1963,18 @@ select.select-retro option {
   border-radius: 999px;
 }
 
-/* Planche d'étagère physique 3D avec néon encastré */
+/* Paire de 2 cassettes : unité de défilement et de snap tactile */
+.paire-vhs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 14px;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
 .planche-etagere {
-  height: 12px;
+  height: 11px;
   margin-top: 2px;
   border-radius: 4px 4px 8px 8px;
   background: linear-gradient(180deg, #1b2347 0%, #0a0e22 65%, #040610 100%);
@@ -1888,21 +1986,41 @@ select.select-retro option {
     0 2px 12px rgba(255, 34, 184, 0.35);
 }
 
-/* Emplacement d'une K7 sur l'étagère (boîtier plastique 3D réaliste + cartel dessous) */
+/* Boîtier individuel (PC) */
 .boitier-vhs {
-  flex: 0 0 166px;
-  width: 166px;
-  scroll-snap-align: start;
+  flex: 0 0 172px;
+  width: 172px;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 8px;
   cursor: pointer;
 }
 
 @media (min-width: 720px) {
   .boitier-vhs {
-    flex: 0 0 186px;
-    width: 186px;
+    flex: 0 0 184px;
+    width: 184px;
+  }
+}
+
+/* Sur téléphone : chaque paire remplit exactement 100 % de l'étagère (2 affiches visibles à la fois) */
+@media (max-width: 640px) {
+  .rangee-cassettes {
+    gap: 12px;
+    padding: 4px 0 10px;
+  }
+  .paire-vhs {
+    flex: 0 0 100%;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .boitier-vhs {
+    width: 100%;
+    flex: none;
+    min-width: 0;
+    gap: 7px;
   }
 }
 
@@ -1913,7 +2031,7 @@ select.select-retro option {
 .vhs-scene-3d {
   position: relative;
   width: 100%;
-  padding: 0 10px 6px 0;
+  padding: 0 10px 5px 0;
 }
 
 .vhs-boite-3d {
@@ -1923,10 +2041,9 @@ select.select-retro option {
 }
 
 .boitier-vhs:hover .vhs-boite-3d {
-  transform: translateY(-5px);
+  transform: translateY(-4px);
 }
 
-/* Ombre posée sous le boîtier sur la planche de l'étagère */
 .vhs-ombre-portee {
   position: absolute;
   left: 4px;
@@ -1945,12 +2062,10 @@ select.select-retro option {
   opacity: 0.7;
 }
 
-/* Suppression de la tranche du dessus (boîtier vu de face) */
 .vhs-tranche-haut {
   display: none;
 }
 
-/* Flanc droit du boîtier plastique noir avec encoches d'ouverture au milieu */
 .vhs-tranche-droite {
   position: absolute;
   top: 2px;
@@ -1982,7 +2097,6 @@ select.select-retro option {
   z-index: 2;
 }
 
-/* Encoches striées moulées au centre du côté droit */
 .vhs-tranche-droite::after {
   content: '';
   position: absolute;
@@ -2004,7 +2118,6 @@ select.select-retro option {
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.92);
 }
 
-/* Coque noire visible uniquement en haut (7px), à droite (4px) et en bas (7px) : 0 bordure à gauche */
 .vhs-face-avant {
   position: relative;
   z-index: 3;
@@ -2034,7 +2147,6 @@ select.select-retro option {
     0 0 16px rgba(0, 229, 255, 0.28);
 }
 
-/* Pli transparent à gauche : l'image va jusqu'au bord comme si la pochette continuait sur la tranche */
 .vhs-charniere-gauche {
   position: absolute;
   left: 0;
@@ -2054,7 +2166,6 @@ select.select-retro option {
   pointer-events: none;
 }
 
-/* Jaquette papier qui affleure le bord gauche sans marge */
 .vhs-pochette-interieure {
   position: relative;
   width: 100%;
@@ -2076,11 +2187,10 @@ select.select-retro option {
   filter: contrast(1.03) saturate(1.02);
 }
 
-/* Boîtier plastique noir vierge (quand aucune affiche n'est définie) */
 .vhs-boitier-noir-nu {
   width: 100%;
   height: 100%;
-  padding: 18px 10px;
+  padding: 16px 8px;
   background:
     radial-gradient(ellipse at 32% 16%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 34%, transparent 60%),
     linear-gradient(160deg, #1e2128 0%, #111318 48%, #07080b 100%);
@@ -2098,7 +2208,7 @@ select.select-retro option {
     0 3px 9px rgba(0, 0, 0, 0.85),
     inset 0 1px 0 rgba(255, 255, 255, 0.8);
   overflow: hidden;
-  padding-bottom: 7px;
+  padding-bottom: 6px;
   text-align: center;
 }
 
@@ -2110,11 +2220,11 @@ select.select-retro option {
 
 .vhs-etiquette-sobre-titre {
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 900;
-  line-height: 1.22;
+  line-height: 1.2;
   color: #12141c;
-  padding: 7px 6px 3px;
+  padding: 6px 5px 3px;
   word-break: break-word;
   display: -webkit-box;
   -webkit-line-clamp: 4;
@@ -2124,12 +2234,11 @@ select.select-retro option {
 
 .vhs-etiquette-sobre-annee {
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.67rem;
+  font-size: 0.65rem;
   font-weight: 900;
   color: #505668;
 }
 
-/* Film vinyle transparent tendu jusqu'au bord gauche + reflets fondus sur les bordures */
 .vhs-film-plastique {
   position: absolute;
   inset: 6px 3px 6px 0;
@@ -2161,7 +2270,6 @@ select.select-retro option {
     inset 0 -3px 5px rgba(0, 0, 0, 0.45);
 }
 
-/* Reflet fondu sur la bordure supérieure du film plastique */
 .vhs-film-plastique::before {
   content: '';
   position: absolute;
@@ -2179,7 +2287,6 @@ select.select-retro option {
   box-shadow: 0 1px 3px rgba(255, 255, 255, 0.12);
 }
 
-/* Reflet spéculaire fondu en bas (soudure du film + rebord plastique noir de la K7) */
 .vhs-film-plastique::after {
   content: '';
   position: absolute;
@@ -2207,19 +2314,88 @@ select.select-retro option {
   background-repeat: no-repeat;
 }
 
-/* Infos de support (Disque / Téléphone) et nombre d'épisodes placées dans l'encart sous l'affiche */
+/* ==========================================================================
+   TUILES D'INFOS COMPACTES & SCROLLABLES SOUS LES AFFICHES VHS
+   ========================================================================== */
+
+.vhs-legende {
+  background: rgba(8, 12, 32, 0.92);
+  border: 1px solid rgba(0, 229, 255, 0.24);
+  border-radius: 7px;
+  padding: 6px 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  flex: 1;
+}
+
+/* Zone d'informations à hauteur réduite, scrollable si beaucoup de tags/infos */
+.vhs-legende-scroll {
+  max-height: 58px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 229, 255, 0.5) transparent;
+}
+
+.vhs-legende-scroll::-webkit-scrollbar {
+  width: 3px;
+}
+
+.vhs-legende-scroll::-webkit-scrollbar-thumb {
+  background: rgba(0, 229, 255, 0.55);
+  border-radius: 999px;
+}
+
+.vhs-meta-ligne {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--neon-cyan);
+  line-height: 1.25;
+}
+
+.vhs-ligne-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.vhs-mini-tag {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.58rem;
+  font-weight: 900;
+  color: #ffd6f3;
+  background: rgba(255, 34, 184, 0.14);
+  border: 1px solid rgba(255, 34, 184, 0.4);
+  border-radius: 4px;
+  padding: 1px 4px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.vhs-mini-tag:hover {
+  background: rgba(255, 34, 184, 0.32);
+}
+
 .vhs-infos-encart {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 5px;
+  gap: 3px;
 }
 
 .vhs-info-puce {
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.65rem;
+  font-size: 0.58rem;
   font-weight: 900;
-  padding: 2px 6px;
+  padding: 1px 5px;
+  line-height: 1.2;
   border-radius: 4px;
   background: rgba(5, 8, 22, 0.85);
   border: 1px solid rgba(163, 179, 224, 0.35);
@@ -2236,70 +2412,20 @@ select.select-retro option {
   border-color: rgba(0, 229, 255, 0.45);
 }
 
-/* Étiquette d'étagère sous chaque boîtier K7 */
-.vhs-legende {
-  background: rgba(8, 12, 32, 0.92);
-  border: 1px solid rgba(0, 229, 255, 0.25);
-  border-radius: 7px;
-  padding: 8px 9px 9px;
+/* Ligne de boutons Lire / Copier côte à côte dans la tuile */
+.vhs-actions-rapides {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
-  flex: 1;
-}
-
-.vhs-titre-normalise {
-  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
-  font-size: 0.86rem;
-  font-weight: 800;
-  line-height: 1.22;
-  color: #ffffff;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.vhs-meta-ligne {
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--neon-cyan);
-  line-height: 1.3;
-  margin-top: 3px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.vhs-ligne-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 5px;
-}
-
-.vhs-mini-tag {
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 0.64rem;
-  font-weight: 900;
-  color: #ffd6f3;
-  background: rgba(255, 34, 184, 0.14);
-  border: 1px solid rgba(255, 34, 184, 0.4);
-  border-radius: 4px;
-  padding: 1px 5px;
-  cursor: pointer;
-}
-
-.vhs-mini-tag:hover {
-  background: rgba(255, 34, 184, 0.32);
+  gap: 5px;
+  margin-top: auto;
 }
 
 .vhs-btn-rapide {
-  width: 100%;
-  margin-top: 4px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 5px 4px;
+  font-size: 0.66rem;
+  letter-spacing: 0.3px;
+  margin-top: 0;
 }
 
 /* ==========================================================================
@@ -2414,7 +2540,6 @@ select.select-retro option {
   color: var(--neon-cyan);
 }
 
-/* Liste des sous-dossiers (Saisons) et épisodes : chaque élément garde sa taille réelle */
 .liste-episodes-modale {
   display: flex;
   flex-direction: column;
