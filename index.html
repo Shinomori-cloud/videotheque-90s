@@ -9,7 +9,7 @@
   <title>Memory Club — Ma Vidéothèque</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@600;700&family=Nunito:ital,wght@0,800;0,900;1,800;1,900&display=swap" rel="stylesheet" />
   <script>
     window.__VHS_V = Math.floor(Date.now() / 60000);
     document.write('<link rel="stylesheet" href="styles.css?v=' + window.__VHS_V + '" />');
@@ -92,19 +92,19 @@
             />
           </g>
 
-          <!-- Texte principal "MEMORY" droit avec contours arrondis façon tube néon cyan -->
+          <!-- Texte principal "MEMORY" droit avec un "R" net et contours arrondis façon tube néon cyan -->
           <g filter="url(#glow-cyan)">
             <text
               x="190"
               y="84"
               text-anchor="middle"
-              font-family="'Fredoka', 'Arial Rounded MT Bold', 'Nunito', 'Trebuchet MS', sans-serif"
-              font-size="50"
-              font-weight="700"
-              letter-spacing="3"
+              font-family="'Nunito', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif"
+              font-size="49"
+              font-weight="900"
+              letter-spacing="2.8"
               fill="#00d9ff"
               stroke="#00e5ff"
-              stroke-width="5"
+              stroke-width="4.8"
               stroke-linejoin="round"
               stroke-linecap="round"
               paint-order="stroke fill"
@@ -113,27 +113,27 @@
               x="190"
               y="84"
               text-anchor="middle"
-              font-family="'Fredoka', 'Arial Rounded MT Bold', 'Nunito', 'Trebuchet MS', sans-serif"
-              font-size="50"
-              font-weight="700"
-              letter-spacing="3"
+              font-family="'Nunito', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif"
+              font-size="49"
+              font-weight="900"
+              letter-spacing="2.8"
               fill="#00e5ff"
               stroke="#eaffff"
-              stroke-width="2"
+              stroke-width="1.9"
               stroke-linejoin="round"
               stroke-linecap="round"
             >MEMORY</text>
           </g>
 
-          <!-- Sous-texte "club" droit avec contours arrondis façon néon jaune-vert -->
+          <!-- Sous-texte "club" avec contours arrondis façon néon jaune-vert -->
           <g filter="url(#glow-lime)">
             <text
               x="236"
               y="108"
               text-anchor="middle"
-              font-family="'Fredoka', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif"
+              font-family="'Nunito', 'Fredoka', 'Arial Rounded MT Bold', sans-serif"
               font-size="25"
-              font-weight="700"
+              font-weight="900"
               font-style="italic"
               letter-spacing="1.2"
               fill="#c8ff1a"
@@ -147,9 +147,9 @@
               x="236"
               y="108"
               text-anchor="middle"
-              font-family="'Fredoka', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif"
+              font-family="'Nunito', 'Fredoka', 'Arial Rounded MT Bold', sans-serif"
               font-size="25"
-              font-weight="700"
+              font-weight="900"
               font-style="italic"
               letter-spacing="1.2"
               fill="#d8ff3a"
@@ -194,8 +194,13 @@
         </div>
       </div>
 
-      <!-- PANNEAU TRANSPARENT LUMINEUX : UN TITRE AU HASARD PAR CATÉGORIE (ÉCRITURE CRAIE) -->
+      <!-- PANNEAU TRANSPARENT LUMINEUX VISSÉ AU MUR : UN TITRE AU HASARD PAR CATÉGORIE -->
       <div class="bloc-selection-rayons">
+        <span class="vis-coin vis-hg" aria-hidden="true"></span>
+        <span class="vis-coin vis-hd" aria-hidden="true"></span>
+        <span class="vis-coin vis-bg" aria-hidden="true"></span>
+        <span class="vis-coin vis-bd" aria-hidden="true"></span>
+
         <div class="entete-section" style="margin-bottom: 14px;">
           <h2 class="titre-section">À l'affiche dans chaque rayon</h2>
         </div>
