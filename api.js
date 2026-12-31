@@ -225,7 +225,7 @@
     },
 
     /**
-     * Met à jour la micro-LED d'état en haut à droite et les dates de dernier scan
+     * Met à jour la micro-LED d'état en bas à droite de l'en-tête et les dates de dernier scan
      */
     mettreAJourBandeauEtat: function () {
       const pastille = document.getElementById('pastille-connexion');
@@ -370,13 +370,14 @@
     },
 
     /**
-     * Change d'écran entre Accueil, Catalogue et Options
+     * Change d'écran entre Accueil, Catalogue et Options (et adapte la taille du logo)
      */
     naviguerVers: function (nomVue) {
       const vuesDisponibles = ['accueil', 'catalogue', 'fichiers'];
       if (vuesDisponibles.indexOf(nomVue) === -1) return;
 
       App.etat.vueActive = nomVue;
+      document.body.classList.toggle('vue-accueil-active', nomVue === 'accueil');
 
       vuesDisponibles.forEach(function (v) {
         const section = document.getElementById('vue-' + v);
@@ -541,6 +542,9 @@
   window.App = App;
 
   document.addEventListener('DOMContentLoaded', function () {
+    // Active le mode vitrine (grand logo) dès l'ouverture sur l'Accueil
+    document.body.classList.add('vue-accueil-active');
+
     // 1. Chargement immédiat du cache hors-ligne
     App.chargerCacheLocal();
     App.remplirFormulaireConnexion();
