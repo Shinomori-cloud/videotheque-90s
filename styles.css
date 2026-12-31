@@ -307,33 +307,36 @@ body.vue-accueil-active .logo-memory-club {
 }
 
 /* ==========================================================================
-   ACCUEIL VITRINE : TITRES NÉONS, 3 AFFICHES PLEINE LARGEUR & LISTE COMPACTE
+   ACCUEIL VITRINE : TITRES NÉONS, 3 AFFICHES CENTRÉES PLEIN ÉCRAN & LISTE
    ========================================================================== */
 
 .bloc-vitrine-nouveautes {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: center;
+  min-height: calc(100vh - 335px);
+  gap: 24px;
+  padding: 18px 0 28px;
 }
 
 .entete-vitrine {
   border-bottom: none;
-  padding-bottom: 2px;
+  padding-bottom: 4px;
 }
 
-/* Effet vrai tube néon magenta pour "Nouveautés" */
+/* Effet vrai tube néon magenta agrandi pour "Nouveautés" */
 .titre-nouveautes {
   font-family: 'Arial Rounded MT Bold', 'Trebuchet MS', 'Arial Black', sans-serif;
-  font-size: 1.5rem;
+  font-size: 1.85rem;
   font-style: italic;
-  letter-spacing: 3px;
+  letter-spacing: 3.5px;
   color: #fff6fd;
   text-shadow:
     0 0 3px #ffffff,
-    0 0 8px #ff66d4,
-    0 0 16px var(--neon-magenta),
-    0 0 30px var(--neon-magenta),
-    0 0 46px rgba(255, 34, 184, 0.75);
+    0 0 9px #ff66d4,
+    0 0 18px var(--neon-magenta),
+    0 0 34px var(--neon-magenta),
+    0 0 52px rgba(255, 34, 184, 0.78);
 }
 
 /* Effet vrai tube néon cyan pour "À l'affiche dans chaque rayon" (plus discret) */
@@ -350,14 +353,14 @@ body.vue-accueil-active .logo-memory-club {
     0 0 26px rgba(0, 229, 255, 0.65);
 }
 
-/* Mur d'affiches pleine largeur avec chevauchement léger */
+/* Mur d'affiches centré verticalement avec marges latérales équilibrées */
 .mur-affiches-nouveautes {
   display: flex;
   flex-wrap: nowrap;
   justify-content: center;
   align-items: center;
   width: 100%;
-  padding: 14px 6px 18px;
+  padding: 36px 20px 44px;
 }
 
 .affiche-nouveaute {
@@ -632,10 +635,19 @@ body.vue-accueil-active .logo-memory-club {
 
 @media (max-width: 600px) {
   body.vue-accueil-active .conteneur-principal {
-    padding: 16px 8px 32px;
+    padding: 16px 14px 32px;
+  }
+  .bloc-vitrine-nouveautes {
+    min-height: calc(100vh - 285px);
+    gap: 20px;
+    padding: 12px 0 24px;
+  }
+  .titre-nouveautes {
+    font-size: 1.6rem;
+    letter-spacing: 2.5px;
   }
   .mur-affiches-nouveautes {
-    padding: 10px 4px 14px;
+    padding: 32px 12px 38px;
   }
   .affiche-nouveaute {
     max-width: none;
