@@ -1,5 +1,5 @@
 /**
- * MODULE VUE FICHIERS : SCAN MANUEL (PC & ANDROID), COPIE USB -> TEL & SUPPRESSION
+ * MODULE VUE FICHIERS : COMPTEURS DISQUE/TEL, SCAN MANUEL (PC & ANDROID), COPIE USB -> TEL & SUPPRESSION
  */
 (function () {
   const EXTENSIONS_VIDEO = [
@@ -65,7 +65,7 @@
     },
 
     /**
-     * Branche tous les boutons de l'onglet Scan & USB
+     * Branche tous les boutons de l'onglet Options > Mise à jour
      */
     initialiser: function () {
       VueFichiers.creerSelecteursAndroid();
@@ -253,9 +253,31 @@
     },
 
     /**
-     * Met à jour les encarts d'état LCD des dossiers Disque et Téléphone
+     * Met à jour les compteurs de fichiers Disque / Téléphone et les encarts LCD
      */
     mettreAJourAffichageDossiers: function () {
+      // 1. Calcul en direct du nombre de fichiers Disque et Téléphone
+      const catalogue = (window.App && App.etat && App.etat.catalogue) || [];
+      let totalFichiersDisque = 0;
+      let totalFichiersTel = 0;
+
+      for (let i = 0; i < catalogue.length; i++) {
+        const v = catalogue[i];
+        if (v.surDisque) totalFichiersDisque++;
+        if (v.surTelephone) totalFichiersTel++;
+      }
+
+      const elNbDisque = document.getElementById('nb-fichiers-disque');
+      if (elNbDisque) {
+        elNbDisque.textContent = String(totalFichiersDisque);
+      }
+
+      const elNbTel = document.getElementById('nb-fichiers-tel');
+      if (elNbTel) {
+        elNbTel.textContent = String(totalFichiersTel);
+      }
+
+      // 2. Mise à jour des encarts d'état LCD
       const modeNatif = VueFichiers.supporteAccesDossierNatif();
 
       const blocDisque = document.getElementById('etat-dossier-disque');
@@ -700,6 +722,9 @@
 
       VueFichiers.operationEnCours = true;
       App.definirChargementBouton(boutonDeclencheur, true, 'Copie…');
+      if (typeof App.activerOngletOption === 'function') {
+        App.activerOngletOption('maj');
+      }
       App.naviguerVers('fichiers');
       VueFichiers.afficherProgression(
         true,
@@ -898,6 +923,7 @@
         App.notifier('Impossible de supprimer ce fichier : ' + err.message, 'erreur', 6000);
       } finally {
         VueFichiers.operationEnCours = false;
+        VueFichiers.afficherProgression(false);
         App.definirChargementBouton(boutonDeclencheur, false);
       }
     }
