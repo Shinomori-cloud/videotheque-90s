@@ -26,6 +26,7 @@
         recherche: '',
         support: 'TOUS',
         categorie: 'TOUTES',
+        tags: [],
         tri: 'TITRE_ASC',
         modeAffichage: 'RAYONS'
       },
@@ -45,6 +46,15 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    },
+
+    /**
+     * Verrouille le scroll de la page arrière-plan tant qu'au moins une modale est ouverte
+     */
+    mettreAJourVerrouScroll: function () {
+      const aModaleOuverte = Boolean(document.querySelector('.modale-fond:not(.masque)'));
+      document.body.classList.toggle('modale-ouverte', aModaleOuverte);
+      document.documentElement.classList.toggle('modale-ouverte', aModaleOuverte);
     },
 
     /**
@@ -127,9 +137,11 @@
         }
 
         modale.classList.remove('masque');
+        App.mettreAJourVerrouScroll();
 
         function nettoyer(resultat) {
           modale.classList.add('masque');
+          App.mettreAJourVerrouScroll();
           btnAnnuler.removeEventListener('click', surAnnuler);
           btnOui.removeEventListener('click', surConfirmer);
           resoudre(resultat);
@@ -195,7 +207,7 @@
     },
 
     /**
-     * Sauvegarde le catalogue et les réglages sur le téléphone pour l'accès hors-ligne
+     * Sauvegarde le catalogue et les réglages sur l'appareil pour l'accès hors-ligne
      */
     sauvegarderCacheLocal: function () {
       try {
@@ -385,6 +397,9 @@
       if (options && options.support !== undefined) {
         App.etat.filtresCatalogue.support = options.support;
       }
+      if (options && Array.isArray(options.tags)) {
+        App.etat.filtresCatalogue.tags = options.tags.slice();
+      }
       if (window.VueCatalogue && typeof window.VueCatalogue.synchroniserControlesFiltres === 'function') {
         window.VueCatalogue.synchroniserControlesFiltres();
       }
@@ -429,6 +444,7 @@
         App.etat.config.Lecteur_Prefere || 'VLC';
 
       modale.classList.remove('masque');
+      App.mettreAJourVerrouScroll();
     },
 
     fermerModaleReglages: function () {
@@ -436,6 +452,7 @@
       if (modale) {
         modale.classList.add('masque');
       }
+      App.mettreAJourVerrouScroll();
     },
 
     /**
@@ -520,6 +537,15 @@
     if (btnFermerReglages) {
       btnFermerReglages.addEventListener('click', function () {
         App.fermerModaleReglages();
+      });
+    }
+
+    const modaleReglages = document.getElementById('modale-reglages');
+    if (modaleReglages) {
+      modaleReglages.addEventListener('click', function (e) {
+        if (e.target === modaleReglages) {
+          App.fermerModaleReglages();
+        }
       });
     }
 
