@@ -1,5 +1,5 @@
 /**
- * MODULE VUE CATALOGUE : BOÎTIERS VHS 3D RÉALISTES, SOUS-DOSSIERS (SAISONS) & POCHETTE LOCALE DISQUE
+ * MODULE VUE CATALOGUE : BOÎTIERS VHS 3D, FILTRES DÉROULANTS MULTI-TAGS, SAISONS & ÉPISODES HARMONISÉS
  */
 (function () {
   const ORDRE_RAYONS = [
@@ -13,31 +13,26 @@
     'VHS'
   ];
 
-  const ICONES_RAYONS = {
-    'Films': '🎬',
-    'Séries': '📺',
-    'Télévision': '📡',
-    'Dessins animés': '🎨',
-    'Mangas': '⛩️',
-    'Disney': '🏰',
-    'Animés US': '🦸',
-    'VHS': '📼'
-  };
-
   const VueCatalogue = {
     groupesCourants: {},
     groupeModaleActif: null,
     candidatsManuelsCourants: [],
 
     /**
-     * Branche les filtres, la recherche, les #Tags, le défilement des étagères et la modale K7
+     * Branche les listes déroulantes, le multi-sélecteur de tags, les étagères et la modale K7
      */
     initialiser: function () {
       if (!App.etat.filtresCatalogue.modeAffichage) {
         App.etat.filtresCatalogue.modeAffichage = 'RAYONS';
       }
-      if (!App.etat.filtresCatalogue.tag) {
-        App.etat.filtresCatalogue.tag = 'TOUS';
+      if (!Array.isArray(App.etat.filtresCatalogue.tags)) {
+        App.etat.filtresCatalogue.tags = [];
+      }
+      if (
+        App.etat.filtresCatalogue.tri === 'TAILLE_DESC' ||
+        App.etat.filtresCatalogue.tri === 'TAILLE_ASC'
+      ) {
+        App.etat.filtresCatalogue.tri = 'TITRE_ASC';
       }
 
       const champRecherche = document.getElementById('champ-recherche-catalogue');
@@ -56,6 +51,78 @@
         });
       }
 
+      const selectCategorie = document.getElementById('select-categorie-catalogue');
+      if (selectCategorie) {
+        selectCategorie.addEventListener('change', function () {
+          App.etat.filtresCatalogue.categorie = selectCategorie.value || 'TOUTES';
+          VueCatalogue.rendreListeUniquement();
+        });
+      }
+
+      const selectSupport = document.getElementById('select-support-catalogue');
+      if (selectSupport) {
+        selectSupport.addEventListener('change', function () {
+          App.etat.filtresCatalogue.support = selectSupport.value || 'TOUS';
+          VueCatalogue.rendreListeUniquement();
+        });
+      }
+
+      // Menu déroulant multi-sélection pour les #Tags
+      const conteneurTags = document.getElementById('conteneur-dropdown-tags');
+      const btnDropdownTags = document.getElementById('btn-dropdown-tags');
+      const panneauDropdownTags = document.getElementById('panneau-dropdown-tags');
+      const btnEffacerTags = document.getElementById('btn-effacer-tags');
+      const listeOptionsTags = document.getElementById('liste-options-tags');
+
+      if (btnDropdownTags && panneauDropdownTags) {
+        btnDropdownTags.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const estMasque = panneauDropdownTags.classList.toggle('masque');
+          btnDropdownTags.setAttribute('aria-expanded', estMasque ? 'false' : 'true');
+        });
+      }
+
+      if (btnEffacerTags) {
+        btnEffacerTags.addEventListener('click', function (e) {
+          e.stopPropagation();
+          App.etat.filtresCatalogue.tags = [];
+          VueCatalogue.rendrePucesCategories();
+          VueCatalogue.rendreListeUniquement();
+        });
+      }
+
+      if (listeOptionsTags) {
+        listeOptionsTags.addEventListener('change', function (e) {
+          const caseTag = e.target.closest('input[type="checkbox"][data-tag-option]');
+          if (!caseTag) return;
+
+          const valeurTag = caseTag.dataset.tagOption;
+          const actuels = Array.isArray(App.etat.filtresCatalogue.tags)
+            ? App.etat.filtresCatalogue.tags.slice()
+            : [];
+          const idx = actuels.indexOf(valeurTag);
+
+          if (caseTag.checked && idx === -1) {
+            actuels.push(valeurTag);
+          } else if (!caseTag.checked && idx !== -1) {
+            actuels.splice(idx, 1);
+          }
+
+          App.etat.filtresCatalogue.tags = actuels;
+          VueCatalogue.mettreAJourLibelleBoutonTags();
+          VueCatalogue.rendreListeUniquement();
+        });
+      }
+
+      // Fermeture automatique du menu déroulant des tags au clic à l'extérieur
+      document.addEventListener('click', function (e) {
+        if (!panneauDropdownTags || panneauDropdownTags.classList.contains('masque')) return;
+        if (conteneurTags && !conteneurTags.contains(e.target)) {
+          panneauDropdownTags.classList.add('masque');
+          if (btnDropdownTags) btnDropdownTags.setAttribute('aria-expanded', 'false');
+        }
+      });
+
       const btnMode = document.getElementById('btn-mode-affichage');
       if (btnMode) {
         btnMode.addEventListener('click', function () {
@@ -63,39 +130,6 @@
           App.etat.filtresCatalogue.modeAffichage = actuel === 'RAYONS' ? 'LISTE' : 'RAYONS';
           VueCatalogue.synchroniserControlesFiltres();
           VueCatalogue.rendreListeUniquement();
-        });
-      }
-
-      const conteneurSupport = document.getElementById('puces-support');
-      if (conteneurSupport) {
-        conteneurSupport.addEventListener('click', function (e) {
-          const puce = e.target.closest('.puce-filtre');
-          if (!puce || !puce.dataset.support) return;
-
-          App.etat.filtresCatalogue.support = puce.dataset.support;
-          VueCatalogue.synchroniserControlesFiltres();
-          VueCatalogue.rendreListeUniquement();
-        });
-      }
-
-      // Clics sur les puces de Rayons et de #Tags
-      const conteneurCategories = document.getElementById('puces-categories');
-      if (conteneurCategories) {
-        conteneurCategories.addEventListener('click', function (e) {
-          const puceCat = e.target.closest('[data-categorie]');
-          if (puceCat) {
-            App.etat.filtresCatalogue.categorie = puceCat.dataset.categorie;
-            VueCatalogue.rendrePucesCategories();
-            VueCatalogue.rendreListeUniquement();
-            return;
-          }
-
-          const puceTag = e.target.closest('[data-tag]');
-          if (puceTag) {
-            App.etat.filtresCatalogue.tag = puceTag.dataset.tag;
-            VueCatalogue.rendrePucesCategories();
-            VueCatalogue.rendreListeUniquement();
-          }
         });
       }
 
@@ -119,7 +153,17 @@
           const puceTagCarte = e.target.closest('[data-filtrer-tag]');
           if (puceTagCarte) {
             e.stopPropagation();
-            App.etat.filtresCatalogue.tag = puceTagCarte.dataset.filtrerTag;
+            const tagClique = puceTagCarte.dataset.filtrerTag;
+            const actuels = Array.isArray(App.etat.filtresCatalogue.tags)
+              ? App.etat.filtresCatalogue.tags.slice()
+              : [];
+            const idx = actuels.indexOf(tagClique);
+            if (idx === -1) {
+              actuels.push(tagClique);
+            } else {
+              actuels.splice(idx, 1);
+            }
+            App.etat.filtresCatalogue.tags = actuels;
             VueCatalogue.rendrePucesCategories();
             VueCatalogue.rendreListeUniquement();
             return;
@@ -164,7 +208,7 @@
               enteteSaison.classList.toggle('ouvert', !estMasque);
               const chevron = enteteSaison.querySelector('.icone-chevron-saison');
               if (chevron) {
-                chevron.textContent = estMasque ? '▸' : '▾';
+                chevron.textContent = estMasque ? '+' : '−';
               }
             }
             return;
@@ -203,6 +247,20 @@
           }
         });
       }
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && VueCatalogue.groupeModaleActif) {
+          VueCatalogue.fermerModaleFicheK7();
+        }
+      });
+    },
+
+    /**
+     * Verrouille ou déverrouille le défilement de la page d'arrière-plan quand une modale est ouverte
+     */
+    verrouillerScrollPage: function (verrouiller) {
+      document.body.classList.toggle('modale-ouverte', Boolean(verrouiller));
+      document.documentElement.classList.toggle('modale-ouverte', Boolean(verrouiller));
     },
 
     /**
@@ -270,7 +328,7 @@
     },
 
     /**
-     * Synchronise l'état visuel des champs, puces et bouton de vue
+     * Synchronise l'état visuel des champs, listes déroulantes et bouton de vue
      */
     synchroniserControlesFiltres: function () {
       const filtres = App.etat.filtresCatalogue;
@@ -285,15 +343,47 @@
         selectTri.value = filtres.tri;
       }
 
+      const selectSupport = document.getElementById('select-support-catalogue');
+      if (selectSupport && selectSupport.value !== (filtres.support || 'TOUS')) {
+        selectSupport.value = filtres.support || 'TOUS';
+      }
+
+      const selectCategorie = document.getElementById('select-categorie-catalogue');
+      if (selectCategorie && selectCategorie.value !== (filtres.categorie || 'TOUTES')) {
+        selectCategorie.value = filtres.categorie || 'TOUTES';
+      }
+
       const btnMode = document.getElementById('btn-mode-affichage');
       if (btnMode) {
         const estRayons = (filtres.modeAffichage || 'RAYONS') === 'RAYONS';
-        btnMode.textContent = estRayons ? '📋 Vue Liste' : '📼 Étagères VHS';
+        btnMode.textContent = estRayons ? 'Vue Liste' : 'Étagères VHS';
       }
 
-      document.querySelectorAll('#puces-support .puce-filtre').forEach(function (puce) {
-        puce.classList.toggle('actif', puce.dataset.support === filtres.support);
-      });
+      VueCatalogue.mettreAJourLibelleBoutonTags();
+    },
+
+    mettreAJourLibelleBoutonTags: function () {
+      const tagsActifs = Array.isArray(App.etat.filtresCatalogue.tags)
+        ? App.etat.filtresCatalogue.tags
+        : [];
+      const btnDropdown = document.getElementById('btn-dropdown-tags');
+      const elResume = document.getElementById('resume-dropdown-tags');
+
+      if (btnDropdown) {
+        if (tagsActifs.length === 0) {
+          btnDropdown.textContent = 'Tags : Tous';
+        } else if (tagsActifs.length === 1) {
+          btnDropdown.textContent = 'Tag : ' + tagsActifs[0];
+        } else {
+          btnDropdown.textContent = 'Tags (' + tagsActifs.length + ')';
+        }
+      }
+
+      if (elResume) {
+        elResume.textContent = tagsActifs.length === 0
+          ? 'Aucun filtre de tag actif'
+          : tagsActifs.length + (tagsActifs.length > 1 ? ' tags cochés' : ' tag coché');
+      }
     },
 
     /**
@@ -323,15 +413,77 @@
       });
     },
 
-    obtenirIconeRayon: function (nomRayon) {
-      const cle = String(nomRayon || '').trim().toLowerCase();
-      const cles = Object.keys(ICONES_RAYONS);
-      for (let i = 0; i < cles.length; i++) {
-        if (cles[i].toLowerCase() === cle) {
-          return ICONES_RAYONS[cles[i]];
+    /**
+     * Harmonise et nettoie le titre d'un épisode (sans chemin, sans extension, sans tags techniques ni préfixe redondant)
+     */
+    harmoniserNomEpisode: function (nomFichier, titreSerie) {
+      let nom = String(nomFichier || '')
+        .split(/[\\/]+/)
+        .pop()
+        .replace(/\.[a-zA-Z0-9]{2,4}$/, '');
+
+      // Suppression des crochets [AL], [1080p] et tags techniques courants
+      nom = nom
+        .replace(/\[[^\]]*\]/g, ' ')
+        .replace(/\((?:1080p|720p|480p|2160p|4k|vf|vff|vfq|vostfr|vost|multi|truefrench|french|x264|x265|hevc|bluray|bdrip|dvdrip|webrip|web-dl|tvrip|aac|ac3)[^)]*\)/gi, ' ')
+        .replace(/[._]+/g, ' ')
+        .replace(/\b(1080p|720p|480p|2160p|4k|uhd|bluray|brrip|bdrip|dvdrip|tvrip|webrip|web-dl|webdl|hdrip|hdtv|x264|x265|h264|h265|hevc|xvid|divx|aac|ac3|dts|mp3|multi|truefrench|french|vff|vfq|vf2|vf|vostfr|vost|subfrench|remux|proper|repack|custom|uncut|remastered)\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      // Retrait du nom de la série en tête s'il est répété devant chaque fichier
+      if (titreSerie) {
+        const serieEchappee = String(titreSerie)
+          .trim()
+          .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+          .replace(/\s+/g, '[\\s._-]*');
+        if (serieEchappee.length >= 2) {
+          const regSerie = new RegExp('^' + serieEchappee + '\\s*[-–—:|]?\\s*', 'i');
+          const allegement = nom.replace(regSerie, '').trim();
+          if (allegement.length > 0) {
+            nom = allegement;
+          }
         }
       }
-      return '📼';
+
+      // Cas A : Format S01E02 ou 1x02 (avec ou sans préfixe résiduel court)
+      const matchSE = nom.match(/^(?:.+?\s*[-–—:]\s*)?(?:s(\d{1,2})[\s._-]*e(\d{1,3})|(\d{1,2})x(\d{1,3}))(?:\s*[-–—.:]\s*|\s+)?(.*)$/i);
+      if (matchSE) {
+        const numEp = String(matchSE[2] || matchSE[4]).padStart(2, '0');
+        const resteTitre = (matchSE[5] || '').replace(/^[-–—.:\s]+|[-–—.\s]+$/g, '').trim();
+        return resteTitre ? ('Épisode ' + numEp + ' — ' + resteTitre) : ('Épisode ' + numEp);
+      }
+
+      // Cas B : Format "Episode 08 - Titre" ou "Ep 8"
+      const matchEpMot = nom.match(/^(?:.+?\s*[-–—:]\s*)?(?:ep(?:isode)?|ép(?:isode)?)\.?\s*(\d{1,3})(?:\s*[-–—.:]\s*|\s+)?(.*)$/i);
+      if (matchEpMot) {
+        const num = String(matchEpMot[1]).padStart(2, '0');
+        const reste = (matchEpMot[2] || '').replace(/^[-–—.:\s]+|[-–—.\s]+$/g, '').trim();
+        return reste ? ('Épisode ' + num + ' — ' + reste) : ('Épisode ' + num);
+      }
+
+      // Cas C : Format "05 - Titre" ou "022 Titre" en début de nom
+      const matchNumDebut = nom.match(/^(\d{1,3})(?:\s*[-–—.:]\s*|\s+)(.+)$/);
+      if (matchNumDebut && !/^(?:19|20)\d{2}$/.test(matchNumDebut[1])) {
+        const numD = String(matchNumDebut[1]).padStart(2, '0');
+        const resteD = matchNumDebut[2].replace(/^[-–—.:\s]+|[-–—.\s]+$/g, '').trim();
+        return resteD ? ('Épisode ' + numD + ' — ' + resteD) : ('Épisode ' + numD);
+      }
+
+      // Cas D : Abréviation résiduelle "DBZ - 022 - Titre" ou "Serie - 21 - Titre"
+      const matchPrefTiretNum = nom.match(/^[^-–—]{1,35}\s*[-–—]\s*(\d{1,3})(?:\s*[-–—.:]\s*|\s+)(.+)$/);
+      if (matchPrefTiretNum && !/^(?:19|20)\d{2}$/.test(matchPrefTiretNum[1])) {
+        const numP = String(matchPrefTiretNum[1]).padStart(2, '0');
+        const resteP = matchPrefTiretNum[2].replace(/^[-–—.:\s]+|[-–—.\s]+$/g, '').trim();
+        return resteP ? ('Épisode ' + numP + ' — ' + resteP) : ('Épisode ' + numP);
+      }
+
+      // Cas E : Numéro seul ("05")
+      if (/^\d{1,3}$/.test(nom)) {
+        return 'Épisode ' + nom.padStart(2, '0');
+      }
+
+      return nom.replace(/^[-–—.:\s]+|[-–—.\s]+$/g, '').trim() || String(nomFichier || 'Épisode');
     },
 
     /**
@@ -366,11 +518,11 @@
     },
 
     /**
-     * Redessine les puces de Rayons + #Tags et les étagères de cassettes
+     * Redessine les listes déroulantes de Rayons + #Tags et les étagères de cassettes
      */
     rendre: function () {
-      VueCatalogue.synchroniserControlesFiltres();
       VueCatalogue.rendrePucesCategories();
+      VueCatalogue.synchroniserControlesFiltres();
       VueCatalogue.rendreListeUniquement();
       if (VueCatalogue.groupeModaleActif) {
         VueCatalogue.rafraichirModaleSiOuverte();
@@ -378,11 +530,11 @@
     },
 
     /**
-     * Génère les filtres par Rayons (dans ton ordre exact) ET par #Tags TMDB
+     * Alimente la liste déroulante des Rayons et le menu déroulant à choix multiples des #Tags
      */
     rendrePucesCategories: function () {
-      const conteneur = document.getElementById('puces-categories');
-      if (!conteneur) return;
+      const selectCategorie = document.getElementById('select-categorie-catalogue');
+      const listeOptionsTags = document.getElementById('liste-options-tags');
 
       const catalogue = App.etat.catalogue || [];
       const tousGroupes = VueCatalogue.construireGroupesK7(catalogue).liste;
@@ -402,56 +554,57 @@
       if (App.etat.filtresCatalogue.categorie !== 'TOUTES' && !compteurRayons[App.etat.filtresCatalogue.categorie]) {
         App.etat.filtresCatalogue.categorie = 'TOUTES';
       }
-      if (App.etat.filtresCatalogue.tag !== 'TOUS' && !compteurTags[App.etat.filtresCatalogue.tag]) {
-        App.etat.filtresCatalogue.tag = 'TOUS';
-      }
 
-      const nomsRayons = VueCatalogue.trierNomsRayons(Object.keys(compteurRayons));
-      const catActive = App.etat.filtresCatalogue.categorie;
+      // Nettoyage des tags sélectionnés qui n'existeraient plus
+      const tagsCourants = Array.isArray(App.etat.filtresCatalogue.tags)
+        ? App.etat.filtresCatalogue.tags.filter(function (t) { return Boolean(compteurTags[t]); })
+        : [];
+      App.etat.filtresCatalogue.tags = tagsCourants;
 
-      let htmlRayons =
-        '<button type="button" class="puce-filtre ' + (catActive === 'TOUTES' ? 'actif' : '') + '" data-categorie="TOUTES">' +
-          'Tous les rayons (' + tousGroupes.length + ')' +
-        '</button>';
+      if (selectCategorie) {
+        const nomsRayons = VueCatalogue.trierNomsRayons(Object.keys(compteurRayons));
+        const catActive = App.etat.filtresCatalogue.categorie || 'TOUTES';
 
-      nomsRayons.forEach(function (rayon) {
-        const icone = VueCatalogue.obtenirIconeRayon(rayon);
-        const classeActive = catActive === rayon ? 'actif' : '';
-        htmlRayons +=
-          '<button type="button" class="puce-filtre ' + classeActive + '" data-categorie="' + App.echapperHtml(rayon) + '">' +
-            icone + ' ' + App.echapperHtml(rayon) + ' (' + compteurRayons[rayon] + ')' +
-          '</button>';
-      });
+        let optionsHtml =
+          '<option value="TOUTES"' + (catActive === 'TOUTES' ? ' selected' : '') + '>' +
+            'Tous les rayons (' + tousGroupes.length + ')' +
+          '</option>';
 
-      const tagsTries = Object.keys(compteurTags)
-        .sort(function (a, b) {
-          return compteurTags[b] - compteurTags[a] || a.localeCompare(b, 'fr');
-        })
-        .slice(0, 22);
-
-      let htmlTags = '';
-      if (tagsTries.length > 0) {
-        const tagActif = App.etat.filtresCatalogue.tag || 'TOUS';
-        htmlTags =
-          '<div class="barre-tags-catalogue">' +
-            '<button type="button" class="puce-filtre puce-tag ' + (tagActif === 'TOUS' ? 'actif' : '') + '" data-tag="TOUS">' +
-              '#Tous les tags' +
-            '</button>';
-
-        tagsTries.forEach(function (tag) {
-          const actif = tagActif === tag ? 'actif' : '';
-          htmlTags +=
-            '<button type="button" class="puce-filtre puce-tag ' + actif + '" data-tag="' + App.echapperHtml(tag) + '">' +
-              App.echapperHtml(tag) + ' (' + compteurTags[tag] + ')' +
-            '</button>';
+        nomsRayons.forEach(function (rayon) {
+          const sel = catActive === rayon ? ' selected' : '';
+          optionsHtml +=
+            '<option value="' + App.echapperHtml(rayon) + '"' + sel + '>' +
+              App.echapperHtml(rayon) + ' (' + compteurRayons[rayon] + ')' +
+            '</option>';
         });
 
-        htmlTags += '</div>';
+        selectCategorie.innerHTML = optionsHtml;
       }
 
-      conteneur.innerHTML =
-        '<div class="groupe-puces" style="width: 100%;">' + htmlRayons + '</div>' +
-        htmlTags;
+      if (listeOptionsTags) {
+        const tagsTries = Object.keys(compteurTags).sort(function (a, b) {
+          return compteurTags[b] - compteurTags[a] || a.localeCompare(b, 'fr');
+        });
+
+        if (tagsTries.length === 0) {
+          listeOptionsTags.innerHTML =
+            '<div class="aide-champ" style="padding: 8px 4px;">Aucun tag disponible pour le moment.</div>';
+        } else {
+          let htmlChecks = '';
+          tagsTries.forEach(function (tag) {
+            const coche = tagsCourants.indexOf(tag) !== -1 ? ' checked' : '';
+            htmlChecks +=
+              '<label class="option-tag-check">' +
+                '<input type="checkbox" data-tag-option="' + App.echapperHtml(tag) + '"' + coche + ' />' +
+                '<span class="option-tag-nom">' + App.echapperHtml(tag) + '</span>' +
+                '<span class="option-tag-compte">' + compteurTags[tag] + '</span>' +
+              '</label>';
+          });
+          listeOptionsTags.innerHTML = htmlChecks;
+        }
+      }
+
+      VueCatalogue.mettreAJourLibelleBoutonTags();
     },
 
     /**
@@ -483,7 +636,6 @@
             tags: (inf.tags || []).slice(),
             surTelephone: Boolean(v.surTelephone),
             surDisque: Boolean(v.surDisque),
-            tailleTotale: Number(v.tailleOctets) || 0,
             videos: [v]
           };
           mapGroupes[cleG] = groupe;
@@ -491,7 +643,6 @@
         } else {
           const g = mapGroupes[cleG];
           g.videos.push(v);
-          g.tailleTotale += Number(v.tailleOctets) || 0;
           if (v.surTelephone) g.surTelephone = true;
           if (v.surDisque) g.surDisque = true;
           if (inf.estVerrouille) g.estVerrouille = true;
@@ -516,7 +667,7 @@
     },
 
     /**
-     * Trie une liste de boîtiers K7 ou de fichiers selon le critère actif
+     * Trie une liste de boîtiers K7 ou de fichiers selon le critère actif (sans tri par taille)
      */
     trierElements: function (elements, modeTri, estGroupe) {
       elements.sort(function (a, b) {
@@ -527,8 +678,6 @@
         const titreB = infosB.titre || '';
         const anneeA = parseInt(infosA.annee, 10) || 0;
         const anneeB = parseInt(infosB.annee, 10) || 0;
-        const tailleA = estGroupe ? a.tailleTotale : (Number(a.tailleOctets) || 0);
-        const tailleB = estGroupe ? b.tailleTotale : (Number(b.tailleOctets) || 0);
 
         switch (modeTri) {
           case 'TITRE_DESC':
@@ -543,10 +692,6 @@
               return anneeA - anneeB;
             }
             return titreA.localeCompare(titreB, 'fr', { numeric: true });
-          case 'TAILLE_DESC':
-            return tailleB - tailleA;
-          case 'TAILLE_ASC':
-            return tailleA - tailleB;
           case 'DOSSIER_ASC': {
             const dosA = estGroupe ? (a.videos[0].sousDossier || '') : (a.sousDossier || '');
             const dosB = estGroupe ? (b.videos[0].sousDossier || '') : (b.sousDossier || '');
@@ -561,7 +706,7 @@
     },
 
     /**
-     * Filtre les boîtiers K7 et dessine les étagères défilables
+     * Filtre les boîtiers K7 (support, rayon, multi-tags, recherche) et dessine les étagères défilables
      */
     rendreListeUniquement: function () {
       const conteneur = document.getElementById('liste-catalogue');
@@ -572,7 +717,7 @@
       const filtres = App.etat.filtresCatalogue;
       const terme = (filtres.recherche || '').toLowerCase();
       const modeRayons = (filtres.modeAffichage || 'RAYONS') === 'RAYONS';
-      const tagActif = filtres.tag || 'TOUS';
+      const tagsSelectionnes = Array.isArray(filtres.tags) ? filtres.tags : [];
 
       const videosEligibles = catalogue.filter(function (video) {
         if (filtres.support === 'TEL' && !video.surTelephone) return false;
@@ -602,27 +747,33 @@
         if (filtres.categorie !== 'TOUTES' && g.rayon !== filtres.categorie) {
           return false;
         }
-        if (tagActif !== 'TOUS' && g.tags.indexOf(tagActif) === -1) {
-          return false;
+        if (tagsSelectionnes.length > 0) {
+          // Affiche les boîtiers qui possèdent au moins un des tags cochés
+          let correspond = false;
+          for (let t = 0; t < tagsSelectionnes.length; t++) {
+            if (g.tags.indexOf(tagsSelectionnes[t]) !== -1) {
+              correspond = true;
+              break;
+            }
+          }
+          if (!correspond) return false;
         }
         return true;
       });
 
       VueCatalogue.groupesCourants = {};
-      let nbFichiersAffiches = 0;
       const fichiersPlats = [];
 
       for (let i = 0; i < groupesFiltres.length; i++) {
         const grp = groupesFiltres[i];
         VueCatalogue.groupesCourants[grp.cleGroupe] = grp;
-        nbFichiersAffiches += grp.videos.length;
         for (let f = 0; f < grp.videos.length; f++) {
           fichiersPlats.push(grp.videos[f]);
         }
       }
 
       if (elCompteur) {
-        elCompteur.textContent = groupesFiltres.length + ' K7 (' + nbFichiersAffiches + (nbFichiersAffiches > 1 ? ' fichiers)' : ' fichier)');
+        elCompteur.textContent = groupesFiltres.length + ' K7';
       }
 
       if (groupesFiltres.length === 0) {
@@ -630,14 +781,12 @@
         if (catalogue.length === 0) {
           conteneur.innerHTML =
             '<div class="etat-vide" style="grid-column: 1 / -1;">' +
-              '<div style="font-size: 2rem;">📼</div>' +
               '<div style="font-weight: 900; font-size: 1.1rem;">Aucune cassette enregistrée</div>' +
               '<p class="aide-champ">Rends-toi dans l’onglet « Scan &amp; USB » pour scanner ton disque dur ou ton téléphone.</p>' +
             '</div>';
         } else {
           conteneur.innerHTML =
             '<div class="etat-vide" style="grid-column: 1 / -1;">' +
-              '<div style="font-size: 1.8rem;">🔍</div>' +
               '<div style="font-weight: 900;">Aucune K7 ne correspond à tes filtres actuels</div>' +
               '<button type="button" id="btn-reinitialiser-filtres" class="btn btn-secondaire btn-petit">Réinitialiser les filtres</button>' +
             '</div>';
@@ -648,7 +797,7 @@
               App.etat.filtresCatalogue.recherche = '';
               App.etat.filtresCatalogue.support = 'TOUS';
               App.etat.filtresCatalogue.categorie = 'TOUTES';
-              App.etat.filtresCatalogue.tag = 'TOUS';
+              App.etat.filtresCatalogue.tags = [];
               VueCatalogue.rendre();
             });
           }
@@ -667,7 +816,7 @@
     },
 
     /**
-     * Construit les étagères horizontales défilables avec boîtiers VHS plastique noir 3D réalistes
+     * Construit les étagères horizontales défilables (sans icônes modernes, infos sous l'affiche)
      */
     construireHtmlRayons: function (listeGroupes, modeTri) {
       const parRayon = {};
@@ -684,7 +833,6 @@
 
       for (let r = 0; r < nomsRayons.length; r++) {
         const nomRayon = nomsRayons[r];
-        const iconeRayon = VueCatalogue.obtenirIconeRayon(nomRayon);
         const cassettes = parRayon[nomRayon];
         VueCatalogue.trierElements(cassettes, modeTri, true);
 
@@ -702,11 +850,11 @@
 
           let badgeSupportLegende = '';
           if (k7.surTelephone && k7.surDisque) {
-            badgeSupportLegende = '<span class="vhs-info-puce sur-tel" title="Présent sur le téléphone et le disque dur">📱 Tél + 💾</span>';
+            badgeSupportLegende = '<span class="vhs-info-puce sur-tel">Téléphone + Disque</span>';
           } else if (k7.surTelephone) {
-            badgeSupportLegende = '<span class="vhs-info-puce sur-tel" title="Présent sur le téléphone">📱 Tél</span>';
+            badgeSupportLegende = '<span class="vhs-info-puce sur-tel">Téléphone</span>';
           } else {
-            badgeSupportLegende = '<span class="vhs-info-puce sur-disque" title="Présent sur le disque dur">💾 Disque</span>';
+            badgeSupportLegende = '<span class="vhs-info-puce sur-disque">Disque</span>';
           }
 
           const badgeEpisodesLegende = (k7.estDossier || nbVideos > 1)
@@ -747,12 +895,12 @@
           if (nbVideos === 1 && !k7.estDossier) {
             actionRapide =
               '<button type="button" class="btn btn-primaire btn-petit vhs-btn-rapide" data-action-k7="LIRE" data-id-video="' + App.echapperHtml(k7.videos[0].idVideo) + '">' +
-                '▶ Lire' +
+                'Lire' +
               '</button>';
           } else {
             actionRapide =
               '<button type="button" class="btn btn-cyan btn-petit vhs-btn-rapide" data-action-k7="OUVRIR_FICHE" data-cle-groupe="' + App.echapperHtml(k7.cleGroupe) + '">' +
-                '📼 Ouvrir K7' +
+                'Ouvrir K7' +
               '</button>';
           }
 
@@ -789,12 +937,12 @@
           '<section class="rayon-etagere">' +
             '<div class="entete-rayon-etagere">' +
               '<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">' +
-                '<h2 class="titre-rayon-neon">' + iconeRayon + ' ' + App.echapperHtml(nomRayon) + '</h2>' +
+                '<h2 class="titre-rayon-neon">' + App.echapperHtml(nomRayon) + '</h2>' +
                 '<span class="compteur-retro">' + cassettes.length + ' K7</span>' +
               '</div>' +
               '<div class="controles-etagere">' +
-                '<button type="button" class="btn btn-secondaire btn-petit" data-defile-rayon="-1" title="Faire défiler l’étagère vers la gauche">◀</button>' +
-                '<button type="button" class="btn btn-secondaire btn-petit" data-defile-rayon="1" title="Faire défiler l’étagère vers la droite">▶</button>' +
+                '<button type="button" class="btn btn-secondaire btn-petit" data-defile-rayon="-1" title="Défiler vers la gauche">&lt;</button>' +
+                '<button type="button" class="btn btn-secondaire btn-petit" data-defile-rayon="1" title="Défiler vers la droite">&gt;</button>' +
               '</div>' +
             '</div>' +
             '<div class="rangee-cassettes">' +
@@ -809,7 +957,7 @@
     },
 
     /**
-     * Génère la vue Liste détaillée
+     * Génère la vue Liste détaillée (sans taille de fichier, sans chemin brut ni icônes modernes)
      */
     construireHtmlListe: function (resultats) {
       const nomLecteur = (App.etat.config.Lecteur_Prefere || 'VLC') === 'XPLAYER' ? 'XPlayer' : 'VLC';
@@ -825,17 +973,13 @@
         let badgesEmplacement = '';
         if (v.surTelephone && v.surDisque) {
           badgesEmplacement =
-            '<span class="badge badge-tel">📱 Téléphone</span>' +
-            '<span class="badge badge-disque">💾 + Disque</span>';
+            '<span class="badge badge-tel">Téléphone</span>' +
+            '<span class="badge badge-disque">+ Disque</span>';
         } else if (v.surTelephone) {
-          badgesEmplacement = '<span class="badge badge-tel">📱 Téléphone</span>';
+          badgesEmplacement = '<span class="badge badge-tel">Téléphone</span>';
         } else {
-          badgesEmplacement = '<span class="badge badge-disque-seul">💾 Disque seul</span>';
+          badgesEmplacement = '<span class="badge badge-disque-seul">Disque seul</span>';
         }
-
-        const badgeTaille = v.tailleLisible
-          ? '<span class="badge badge-taille">' + App.echapperHtml(v.tailleLisible) + '</span>'
-          : '';
 
         const badgesTags = infos.tags.slice(0, 3).map(function (t) {
           return '<span class="badge badge-taille">' + App.echapperHtml(t) + '</span>';
@@ -848,21 +992,21 @@
           ? '<div style="font-size: 0.82rem; color: var(--neon-cyan); font-weight: 700; margin-top: 2px;">' + App.echapperHtml(metaInfos.join(' • ')) + '</div>'
           : '';
 
-        const sousTitreChemin = v.sousDossier
-          ? '📂 ' + App.echapperHtml(v.categorie + ' / ' + v.sousDossier) + ' • ' + App.echapperHtml(v.nomFichier)
-          : '📂 ' + App.echapperHtml(v.categorie || '') + ' • ' + App.echapperHtml(v.nomFichier);
+        const nomEpisodePropre = infos.estDossier
+          ? '<div class="chemin-video">' + App.echapperHtml(VueCatalogue.harmoniserNomEpisode(v.nomFichier, infos.titre)) + '</div>'
+          : '';
 
         let boutonsGestion = '';
         if (v.surDisque && !v.surTelephone) {
           boutonsGestion +=
             '<button type="button" class="btn btn-cyan btn-petit" data-action-k7="COPIER_TEL" data-id-video="' + App.echapperHtml(v.idVideo) + '">' +
-              '📥 Copier sur tel' +
+              'Copier sur tel' +
             '</button>';
         }
         if (v.surTelephone) {
           boutonsGestion +=
             '<button type="button" class="btn btn-danger btn-petit" data-action-k7="SUPPRIMER_TEL" data-id-video="' + App.echapperHtml(v.idVideo) + '">' +
-              '🗑️ Retirer du tel' +
+              'Retirer du tel' +
             '</button>';
         }
 
@@ -878,16 +1022,15 @@
                 '<div class="ligne-badges" style="margin-bottom: 8px;">' +
                   '<span class="badge ' + classeCat + '">' + App.echapperHtml(infos.rayon) + '</span>' +
                   badgesEmplacement +
-                  badgeTaille +
                   badgesTags +
                 '</div>' +
                 '<h3 class="titre-video">' + App.echapperHtml(infos.titre) + '</h3>' +
                 ligneAnneeReal +
-                '<div class="chemin-video">' + sousTitreChemin + '</div>' +
+                nomEpisodePropre +
               '</div>' +
               '<div class="actions-carte">' +
                 '<button type="button" class="btn btn-primaire btn-petit" data-action-k7="LIRE" data-id-video="' + App.echapperHtml(v.idVideo) + '">' +
-                  '▶ Lire (' + nomLecteur + ')' +
+                  'Lire (' + nomLecteur + ')' +
                 '</button>' +
                 boutonsGestion +
               '</div>' +
@@ -900,35 +1043,35 @@
     },
 
     /**
-     * Génère le HTML d'une ligne de fichier vidéo à l'intérieur de la modale K7
+     * Génère le HTML d'une ligne d'épisode harmonisée (sans chemin, sans taille et sans icônes modernes)
      */
-    construireLigneEpisodeHtml: function (f, nomLecteur) {
+    construireLigneEpisodeHtml: function (f, nomLecteur, titreSerie) {
+      const titrePropre = VueCatalogue.harmoniserNomEpisode(f.nomFichier, titreSerie);
       const badgeTel = f.surTelephone
-        ? '<span class="badge badge-tel">📱 Tel</span>'
-        : '<span class="badge badge-disque-seul">💾 Disque</span>';
+        ? '<span class="badge badge-tel">Téléphone</span>'
+        : '<span class="badge badge-disque-seul">Disque</span>';
 
       let btnTransfert = '';
       if (f.surDisque && !f.surTelephone) {
         btnTransfert =
-          '<button type="button" class="btn btn-cyan btn-petit" data-action-k7="COPIER_TEL" data-id-video="' + App.echapperHtml(f.idVideo) + '">📥 Tel</button>';
+          '<button type="button" class="btn btn-cyan btn-petit" data-action-k7="COPIER_TEL" data-id-video="' + App.echapperHtml(f.idVideo) + '">Copier tel</button>';
       } else if (f.surTelephone) {
         btnTransfert =
-          '<button type="button" class="btn btn-danger btn-petit" data-action-k7="SUPPRIMER_TEL" data-id-video="' + App.echapperHtml(f.idVideo) + '">🗑️</button>';
+          '<button type="button" class="btn btn-danger btn-petit" data-action-k7="SUPPRIMER_TEL" data-id-video="' + App.echapperHtml(f.idVideo) + '">Retirer tel</button>';
       }
 
       return (
         '<div class="ligne-episode-k7">' +
           '<div style="min-width: 0; flex: 1;">' +
-            '<div style="font-weight: 700; font-size: 0.85rem; word-break: break-word;">' +
-              App.echapperHtml(f.nomFichier) +
+            '<div style="font-weight: 700; font-size: 0.86rem; word-break: break-word;">' +
+              App.echapperHtml(titrePropre) +
             '</div>' +
             '<div style="display: flex; gap: 6px; align-items: center; margin-top: 4px;">' +
               badgeTel +
-              (f.tailleLisible ? '<span class="badge badge-taille">' + App.echapperHtml(f.tailleLisible) + '</span>' : '') +
             '</div>' +
           '</div>' +
           '<div style="display: flex; gap: 6px; flex-shrink: 0;">' +
-            '<button type="button" class="btn btn-primaire btn-petit" data-action-k7="LIRE" data-id-video="' + App.echapperHtml(f.idVideo) + '">▶ ' + nomLecteur + '</button>' +
+            '<button type="button" class="btn btn-primaire btn-petit" data-action-k7="LIRE" data-id-video="' + App.echapperHtml(f.idVideo) + '">Lire (' + nomLecteur + ')</button>' +
             btnTransfert +
           '</div>' +
         '</div>'
@@ -949,9 +1092,7 @@
           .map(function (s) { return s.trim(); })
           .filter(Boolean);
 
-        // segments[0] est le dossier de Niveau 2 (le boîtier K7 lui-même)
-        // segments.slice(1) représente les sous-dossiers de Niveau 3+ (ex: "Saison 1", "Saison 2"...)
-        const sousChemin = segments.length > 1 ? segments.slice(1).join(' / ') : '';
+        const sousChemin = segments.length > 1 ? segments.slice(1).join(' — ') : '';
 
         if (sousChemin) {
           if (!parSousDossier[sousChemin]) {
@@ -971,14 +1112,12 @@
         return (a.nomFichier || '').localeCompare(b.nomFichier || '', 'fr', { numeric: true });
       });
 
-      // Cas 1 : Aucun sous-dossier de niveau 3 -> affichage direct des fichiers du boîtier
       if (nomsSousDossiers.length === 0) {
         return fichiersDirects.map(function (f) {
-          return VueCatalogue.construireLigneEpisodeHtml(f, nomLecteur);
+          return VueCatalogue.construireLigneEpisodeHtml(f, nomLecteur, groupe.titre);
         }).join('');
       }
 
-      // Cas 2 : Sous-dossiers présents (Saisons, Parties...) -> dossiers dépliables fidèles au disque
       const blocsHtml = [];
       const ouvrirParDefaut = (nomsSousDossiers.length === 1 && fichiersDirects.length === 0);
 
@@ -991,16 +1130,16 @@
         const idSaison = 'saison_' + s;
         const classeOuvert = ouvrirParDefaut ? 'ouvert' : '';
         const classeContenu = ouvrirParDefaut ? '' : 'masque';
-        const iconeChevron = ouvrirParDefaut ? '▾' : '▸';
+        const iconeChevron = ouvrirParDefaut ? '−' : '+';
 
         const lignesHtml = listeEps.map(function (ep) {
-          return VueCatalogue.construireLigneEpisodeHtml(ep, nomLecteur);
+          return VueCatalogue.construireLigneEpisodeHtml(ep, nomLecteur, groupe.titre);
         }).join('');
 
         blocsHtml.push(
           '<div class="bloc-saison-k7">' +
             '<button type="button" class="entete-saison-k7 ' + classeOuvert + '" data-basculer-saison="' + idSaison + '">' +
-              '<span class="saison-nom">📁 ' + App.echapperHtml(nomSaison) + '</span>' +
+              '<span class="saison-nom">' + App.echapperHtml(nomSaison) + '</span>' +
               '<span class="saison-compteur">' + listeEps.length + (listeEps.length > 1 ? ' épisodes ' : ' épisode ') +
                 '<span class="icone-chevron-saison">' + iconeChevron + '</span>' +
               '</span>' +
@@ -1012,18 +1151,17 @@
         );
       }
 
-      // Si des fichiers sont posés à la racine du dossier Niveau 2 à côté des sous-dossiers de saisons
       if (fichiersDirects.length > 0) {
         const lignesDirectes = fichiersDirects.map(function (f) {
-          return VueCatalogue.construireLigneEpisodeHtml(f, nomLecteur);
+          return VueCatalogue.construireLigneEpisodeHtml(f, nomLecteur, groupe.titre);
         }).join('');
 
         blocsHtml.push(
           '<div class="bloc-saison-k7">' +
             '<button type="button" class="entete-saison-k7" data-basculer-saison="saison_racine">' +
-              '<span class="saison-nom">📄 Fichiers à la racine du dossier</span>' +
+              '<span class="saison-nom">Épisodes hors saison</span>' +
               '<span class="saison-compteur">' + fichiersDirects.length + (fichiersDirects.length > 1 ? ' épisodes ' : ' épisode ') +
-                '<span class="icone-chevron-saison">▸</span>' +
+                '<span class="icone-chevron-saison">+</span>' +
               '</span>' +
             '</button>' +
             '<div class="corps-saison-k7 masque" data-contenu-saison="saison_racine">' +
@@ -1037,7 +1175,7 @@
     },
 
     /**
-     * Ouvre la modale Fiche K7 avec sous-dossiers dépliables et import de pochette depuis le disque
+     * Ouvre la modale Fiche K7 (verrouille le scroll arrière-plan, aucun écrasement des saisons)
      */
     ouvrirModaleFicheK7: function (cleGroupe) {
       const groupe = VueCatalogue.groupesCourants[cleGroupe];
@@ -1050,8 +1188,8 @@
       VueCatalogue.candidatsManuelsCourants = [];
 
       if (badge) {
-        badge.textContent = VueCatalogue.obtenirIconeRayon(groupe.rayon) + ' ' + (groupe.rayon || 'FICHE K7').toUpperCase() +
-          (groupe.estVerrouille ? ' • 🔒 MANUEL' : '');
+        badge.textContent = (groupe.rayon || 'FICHE K7').toUpperCase() +
+          (groupe.estVerrouille ? ' • MANUEL' : '');
       }
 
       const nomLecteur = (App.etat.config.Lecteur_Prefere || 'VLC') === 'XPLAYER' ? 'XPlayer' : 'VLC';
@@ -1071,7 +1209,7 @@
       const arborescenceHtml = VueCatalogue.construireArborescenceModaleHtml(groupe, nomLecteur);
 
       contenu.innerHTML =
-        '<div style="display: flex; gap: 14px; align-items: flex-start; margin-bottom: 12px;">' +
+        '<div class="resume-haut-modale-k7">' +
           blocAffiche +
           '<div style="min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 8px;">' +
             '<div>' +
@@ -1084,10 +1222,10 @@
             '</div>' +
             '<div style="display: flex; gap: 6px; flex-wrap: wrap;">' +
               '<button type="button" class="btn btn-primaire btn-petit" data-action-k7="BASCULER_EDITEUR_POCHETTE">' +
-                '🖼️ Modifier pochette / infos' +
+                'Modifier pochette / infos' +
               '</button>' +
               (groupe.afficheUrl
-                ? '<button type="button" class="btn btn-danger btn-petit" data-action-k7="RETIRER_AFFICHE" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">🚫 Sans pochette</button>'
+                ? '<button type="button" class="btn btn-danger btn-petit" data-action-k7="RETIRER_AFFICHE" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">Sans pochette</button>'
                 : '') +
             '</div>' +
           '</div>' +
@@ -1098,23 +1236,23 @@
           '<div class="aide-champ" style="color: var(--neon-cyan); font-weight: 700;">1. Importer une image présente sur ton disque (PC / Téléphone) :</div>' +
           '<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">' +
             '<button type="button" id="btn-importer-pochette-disque" class="btn btn-cyan btn-petit" data-action-k7="CHOISIR_FICHIER_POCHETTE">' +
-              '📂 Choisir une image sur mon disque…' +
+              'Choisir une image sur mon disque…' +
             '</button>' +
             '<input type="file" id="input-fichier-pochette" accept="image/*" class="masque" />' +
-            (estDataUrlLocale ? '<span class="aide-champ" style="color: var(--neon-vert);">✔ Image locale enregistrée</span>' : '') +
+            (estDataUrlLocale ? '<span class="aide-champ" style="color: var(--neon-vert);">Image locale enregistrée</span>' : '') +
           '</div>' +
 
           '<div class="aide-champ" style="color: var(--neon-cyan); font-weight: 700; margin-top: 4px;">2. Ou chercher visuellement sur TMDB :</div>' +
           '<div style="display: flex; gap: 6px; flex-wrap: wrap;">' +
             '<input type="text" id="champ-correction-tmdb" class="champ-saisie" style="padding: 7px 10px; font-size: 0.82rem; flex: 1 1 170px;" value="' + App.echapperHtml(groupe.titre) + '" placeholder="Titre à chercher sur TMDB…" />' +
-            '<button type="button" class="btn btn-primaire btn-petit" data-action-k7="RECHERCHER_TMDB_MANUEL" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">🔍 Chercher</button>' +
+            '<button type="button" class="btn btn-primaire btn-petit" data-action-k7="RECHERCHER_TMDB_MANUEL" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">Chercher</button>' +
           '</div>' +
           '<div id="resultats-candidats-tmdb" class="grille-candidats-tmdb masque"></div>' +
 
           '<div class="aide-champ" style="color: var(--neon-cyan); font-weight: 700; margin-top: 4px;">3. Ou coller l’URL d’une image sur le web :</div>' +
           '<div style="display: flex; gap: 6px; flex-wrap: wrap;">' +
             '<input type="url" id="champ-url-affiche-manuelle" class="champ-saisie" style="padding: 7px 10px; font-size: 0.8rem; flex: 1 1 180px;" value="' + App.echapperHtml(valeurChampUrl) + '" placeholder="https://.../jaquette.jpg" />' +
-            '<button type="button" class="btn btn-secondaire btn-petit" data-action-k7="APPLIQUER_URL_AFFICHE" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">🖼️ Appliquer URL</button>' +
+            '<button type="button" class="btn btn-secondaire btn-petit" data-action-k7="APPLIQUER_URL_AFFICHE" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">Appliquer URL</button>' +
           '</div>' +
 
           '<div class="aide-champ" style="color: var(--neon-cyan); font-weight: 700; margin-top: 4px;">4. Ajuster le titre, l’année, le réalisateur ou les #Tags :</div>' +
@@ -1125,7 +1263,7 @@
           '</div>' +
           '<div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">' +
             '<input type="text" id="champ-tags-manuels" class="champ-saisie" style="padding: 6px 10px; font-size: 0.78rem; flex: 1 1 170px;" value="' + App.echapperHtml(valeurTags) + '" placeholder="#Star Wars, #90s, #SF…" />' +
-            '<button type="button" class="btn btn-jaune btn-petit" data-action-k7="SAUVER_CLASSEMENT_MANUEL" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">💾 Enregistrer infos</button>' +
+            '<button type="button" class="btn btn-jaune btn-petit" data-action-k7="SAUVER_CLASSEMENT_MANUEL" data-cle-groupe="' + App.echapperHtml(groupe.cleGroupe) + '">Enregistrer infos</button>' +
           '</div>' +
         '</div>' +
 
@@ -1134,6 +1272,7 @@
         '</div>';
 
       modale.classList.remove('masque');
+      VueCatalogue.verrouillerScrollPage(true);
     },
 
     rafraichirModaleSiOuverte: function () {
@@ -1155,6 +1294,7 @@
       }
       VueCatalogue.groupeModaleActif = null;
       VueCatalogue.candidatsManuelsCourants = [];
+      VueCatalogue.verrouillerScrollPage(false);
     },
 
     /**
@@ -1223,8 +1363,6 @@
       try {
         const imageOptimisee = await VueCatalogue.compresserImageLocale(fichier);
 
-        // Pour préserver la mémoire, on stocke l'image encodée sur la 1ère fiche du boîtier
-        // et on verrouille tous les fichiers du boîtier en MANUEL_DISQUE
         const misesAJour = groupe.videos.map(function (v, idx) {
           return {
             idVideo: v.idVideo,
@@ -1252,7 +1390,7 @@
 
       const cleApi = App.obtenirCleTmdb();
       if (!cleApi) {
-        App.notifier('Renseigne d’abord ta Clé API TMDB dans les réglages (⚙).', 'alerte');
+        App.notifier('Renseigne d’abord ta Clé API TMDB dans les réglages.', 'alerte');
         App.ouvrirModaleReglages();
         return;
       }
@@ -1452,9 +1590,6 @@
       }
     },
 
-    /**
-     * Recherche une fiche vidéo par son identifiant dans le catalogue en mémoire
-     */
     trouverVideoParId: function (idVideo) {
       const catalogue = App.etat.catalogue || [];
       for (let i = 0; i < catalogue.length; i++) {
@@ -1499,7 +1634,7 @@
 
       if (!video.surTelephone) {
         const continuer = await App.demanderConfirmation({
-          titre: '💾 K7 SUR DISQUE DUR UNIQUEMENT',
+          titre: 'K7 SUR DISQUE DUR UNIQUEMENT',
           texte:
             '« ' + infos.titre + ' » n’est pas sur ton Honor 200. ' +
             'Vérifie que ton disque dur externe est bien branché en USB avant d’ouvrir ' + nomLecteur + ' ' +
