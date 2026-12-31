@@ -33,6 +33,9 @@
   --glow-vert: 0 0 8px rgba(57, 255, 20, 0.55), 0 0 18px rgba(57, 255, 20, 0.2);
   --glow-jaune: 0 0 8px rgba(255, 208, 0, 0.55), 0 0 18px rgba(255, 208, 0, 0.2);
   --rayon-neon: 10px;
+
+  /* Unité d'espacement vertical de la vitrine d'Accueil (1x / 1x / 2x) */
+  --ecart-vitrine: 22px;
 }
 
 * {
@@ -88,13 +91,14 @@ body {
 }
 
 /* ==========================================================================
-   EN-TÊTE : ENSEIGNE NÉON CENTRÉE (TRÈS GRANDE SUR ACCUEIL, COMPACTE AILLEURS)
+   EN-TÊTE : ENSEIGNE NÉON ABAISSÉE SOUS LA CAMÉRA FRONTALE
    ========================================================================== */
 
 .entete-app {
   position: sticky;
   top: 0;
   z-index: 50;
+  padding-top: env(safe-area-inset-top, 0px);
   background: linear-gradient(
     180deg,
     rgba(7, 9, 24, 0.96) 0%,
@@ -127,14 +131,14 @@ body {
   position: relative;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 6px 16px 8px;
+  padding: 10px 16px 8px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 body.vue-accueil-active .entete-interieur {
-  padding: 12px 16px 14px;
+  padding: 14px 16px 12px;
 }
 
 .enseigne-spacer {
@@ -236,18 +240,25 @@ body.vue-accueil-active .logo-memory-club {
   cursor: not-allowed;
 }
 
+/* Marge haute dédiée aux téléphones (plein écran Hermit / caméra frontale) */
+@media (max-width: 768px) {
+  .entete-app {
+    padding-top: max(34px, calc(env(safe-area-inset-top, 0px) + 8px));
+  }
+}
+
 @media (max-width: 640px) {
   .entete-interieur {
-    padding: 4px 12px 10px;
+    padding: 6px 12px 8px;
   }
   body.vue-accueil-active .entete-interieur {
-    padding: 8px 12px 16px;
+    padding: 8px 12px 12px;
   }
   .logo-memory-club {
-    height: 60px;
+    height: 58px;
   }
   body.vue-accueil-active .logo-memory-club {
-    height: 145px;
+    height: 140px;
   }
   .actions-entete {
     right: 8px;
@@ -269,10 +280,20 @@ body.vue-accueil-active .logo-memory-club {
   padding: 22px 16px 36px;
 }
 
+/* Écart 1x exact entre le trait sous le logo et "Nouveautés" sur l'Accueil */
+body.vue-accueil-active .conteneur-principal {
+  padding-top: var(--ecart-vitrine);
+}
+
 .vue-section {
   display: flex;
   flex-direction: column;
   gap: 24px;
+}
+
+/* Écart 2x exact entre le bas des affiches et le bloc "À l'affiche..." */
+#vue-accueil {
+  gap: calc(var(--ecart-vitrine) * 2);
 }
 
 .entete-section {
@@ -307,29 +328,30 @@ body.vue-accueil-active .logo-memory-club {
 }
 
 /* ==========================================================================
-   ACCUEIL VITRINE : TITRES NÉONS, 3 AFFICHES CENTRÉES PLEIN ÉCRAN & LISTE
+   ACCUEIL VITRINE : ÉCARTS PROPORTIONNÉS (1X / 1X / 2X) & 3 AFFICHES
    ========================================================================== */
 
+/* Écart 1x exact entre le titre "Nouveautés" et les 3 affiches */
 .bloc-vitrine-nouveautes {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  min-height: calc(100vh - 335px);
-  gap: 24px;
-  padding: 18px 0 28px;
+  gap: var(--ecart-vitrine);
+  padding: 0;
+  min-height: 0;
 }
 
 .entete-vitrine {
   border-bottom: none;
-  padding-bottom: 4px;
+  padding: 0;
 }
 
-/* Effet vrai tube néon magenta agrandi pour "Nouveautés" */
+/* Effet vrai tube néon magenta pour "Nouveautés" */
 .titre-nouveautes {
   font-family: 'Arial Rounded MT Bold', 'Trebuchet MS', 'Arial Black', sans-serif;
-  font-size: 1.85rem;
+  font-size: 1.7rem;
+  line-height: 1.1;
   font-style: italic;
-  letter-spacing: 3.5px;
+  letter-spacing: 3.2px;
   color: #fff6fd;
   text-shadow:
     0 0 3px #ffffff,
@@ -343,6 +365,7 @@ body.vue-accueil-active .logo-memory-club {
 .bloc-selection-rayons .titre-section {
   font-family: 'Arial Rounded MT Bold', 'Trebuchet MS', 'Arial Black', sans-serif;
   font-size: 1.05rem;
+  line-height: 1.2;
   font-style: italic;
   letter-spacing: 1.8px;
   color: #f0feff;
@@ -353,14 +376,14 @@ body.vue-accueil-active .logo-memory-club {
     0 0 26px rgba(0, 229, 255, 0.65);
 }
 
-/* Mur d'affiches centré verticalement avec marges latérales équilibrées */
+/* Mur d'affiches sans marges verticales parasites (8px absorbe juste l'inclinaison) */
 .mur-affiches-nouveautes {
   display: flex;
   flex-wrap: nowrap;
   justify-content: center;
   align-items: center;
   width: 100%;
-  padding: 36px 20px 44px;
+  padding: 6px 20px 10px;
 }
 
 .affiche-nouveaute {
@@ -383,22 +406,22 @@ body.vue-accueil-active .logo-memory-club {
 
 /* Inclinaisons douces et léger chevauchement */
 .affiche-pos-1 {
-  transform: rotate(-4.5deg) translateY(8px);
+  transform: rotate(-4.5deg) translateY(6px);
   z-index: 2;
 }
 
 .affiche-pos-2 {
-  transform: rotate(2.5deg) translateY(-6px);
+  transform: rotate(2.5deg) translateY(-4px);
   z-index: 4;
 }
 
 .affiche-pos-3 {
-  transform: rotate(-3deg) translateY(10px);
+  transform: rotate(-3deg) translateY(8px);
   z-index: 3;
 }
 
 .affiche-nouveaute:hover {
-  transform: rotate(0deg) translateY(-8px) scale(1.04);
+  transform: rotate(0deg) translateY(-6px) scale(1.04);
   z-index: 15;
 }
 
@@ -634,20 +657,18 @@ body.vue-accueil-active .logo-memory-club {
 }
 
 @media (max-width: 600px) {
-  body.vue-accueil-active .conteneur-principal {
-    padding: 16px 14px 32px;
+  :root {
+    --ecart-vitrine: 18px;
   }
-  .bloc-vitrine-nouveautes {
-    min-height: calc(100vh - 285px);
-    gap: 20px;
-    padding: 12px 0 24px;
+  body.vue-accueil-active .conteneur-principal {
+    padding: var(--ecart-vitrine) 14px 32px;
   }
   .titre-nouveautes {
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     letter-spacing: 2.5px;
   }
   .mur-affiches-nouveautes {
-    padding: 32px 12px 38px;
+    padding: 4px 12px 8px;
   }
   .affiche-nouveaute {
     max-width: none;
@@ -1513,7 +1534,7 @@ select.select-retro option {
 
 .zone-notifications {
   position: fixed;
-  top: 96px;
+  top: 118px;
   right: 16px;
   left: 16px;
   max-width: 440px;
