@@ -14,17 +14,17 @@
 </head>
 <body>
 
-  <!-- EN-TÊTE : ENSEIGNE NÉON CENTRÉE "MEMORY CLUB" -->
+  <!-- EN-TÊTE : ENSEIGNE NÉON CENTRÉE "MEMORY CLUB" & SYNCHRO DISCRÈTE À DROITE -->
   <header class="entete-app">
     <div class="entete-interieur">
       <div class="enseigne-spacer" aria-hidden="true"></div>
 
       <div class="enseigne-videoclub" aria-label="Memory Club">
-        <svg class="logo-memory-club" viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Memory Club">
+        <svg class="logo-memory-club" viewBox="0 0 380 144" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Memory Club">
           <defs>
             <filter id="glow-violet" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="4.5" result="blur1" />
-              <feGaussianBlur stdDeviation="1.5" result="blur2" />
+              <feGaussianBlur stdDeviation="5" result="blur1" />
+              <feGaussianBlur stdDeviation="1.8" result="blur2" />
               <feMerge>
                 <feMergeNode in="blur1" />
                 <feMergeNode in="blur2" />
@@ -32,8 +32,8 @@
               </feMerge>
             </filter>
             <filter id="glow-cyan" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="4" result="blur1" />
-              <feGaussianBlur stdDeviation="1.2" result="blur2" />
+              <feGaussianBlur stdDeviation="4.5" result="blur1" />
+              <feGaussianBlur stdDeviation="1.4" result="blur2" />
               <feMerge>
                 <feMergeNode in="blur1" />
                 <feMergeNode in="blur2" />
@@ -41,7 +41,7 @@
               </feMerge>
             </filter>
             <filter id="glow-lime" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="3.5" result="blur1" />
+              <feGaussianBlur stdDeviation="3.8" result="blur1" />
               <feMerge>
                 <feMergeNode in="blur1" />
                 <feMergeNode in="SourceGraphic" />
@@ -49,56 +49,111 @@
             </filter>
           </defs>
 
-          <!-- Étoile rétro 90's néon violet en arrière-plan -->
+          <!-- 2e triangle (en arrière-plan) -->
           <g filter="url(#glow-violet)">
             <polygon
-              points="132,12 178,44 195,22 214,50 302,88 260,96 270,114 236,104 190,120 165,86 100,82 142,58"
-              fill="rgba(76, 12, 128, 0.42)"
-              stroke="#c738ff"
+              points="196,24 88,96 294,116"
+              fill="#190830"
+              stroke="#b829ff"
               stroke-width="4.5"
               stroke-linejoin="round"
+              stroke-linecap="round"
             />
             <polygon
-              points="132,12 178,44 195,22 214,50 302,88 260,96 270,114 236,104 190,120 165,86 100,82 142,58"
+              points="196,24 88,96 294,116"
               fill="none"
-              stroke="#f6d8ff"
+              stroke="#f3d6ff"
               stroke-width="1.6"
               stroke-linejoin="round"
+              stroke-linecap="round"
             />
           </g>
 
-          <!-- Texte principal "MEMORY" en néon cyan -->
+          <!-- 1er triangle (ENTIER, posé devant le 2e triangle) -->
+          <g filter="url(#glow-violet)">
+            <polygon
+              points="118,12 328,94 204,134"
+              fill="#220a3d"
+              stroke="#d042ff"
+              stroke-width="5"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <polygon
+              points="118,12 328,94 204,134"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </g>
+
+          <!-- Texte principal "MEMORY" droit avec contours arrondis façon tube néon cyan -->
           <g filter="url(#glow-cyan)">
             <text
-              x="180"
-              y="76"
+              x="190"
+              y="84"
               text-anchor="middle"
-              font-family="'Arial Black', 'Impact', sans-serif"
-              font-size="44"
+              font-family="'Arial Rounded MT Bold', 'Nunito', 'Trebuchet MS', 'Arial Black', sans-serif"
+              font-size="50"
               font-weight="900"
-              letter-spacing="2.5"
+              letter-spacing="3"
+              fill="#00d9ff"
+              stroke="#00e5ff"
+              stroke-width="5"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              paint-order="stroke fill"
+            >MEMORY</text>
+            <text
+              x="190"
+              y="84"
+              text-anchor="middle"
+              font-family="'Arial Rounded MT Bold', 'Nunito', 'Trebuchet MS', 'Arial Black', sans-serif"
+              font-size="50"
+              font-weight="900"
+              letter-spacing="3"
               fill="#00e5ff"
-              stroke="#e0ffff"
-              stroke-width="1.8"
-              transform="rotate(3.5 180 70)"
+              stroke="#eaffff"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
             >MEMORY</text>
           </g>
 
-          <!-- Sous-texte "club" en néon jaune-vert -->
+          <!-- Sous-texte "club" droit avec contours arrondis façon néon jaune-vert -->
           <g filter="url(#glow-lime)">
             <text
-              x="224"
-              y="100"
+              x="236"
+              y="108"
               text-anchor="middle"
-              font-family="'Trebuchet MS', 'Comic Sans MS', cursive, sans-serif"
-              font-size="22"
+              font-family="'Arial Rounded MT Bold', 'Trebuchet MS', 'Comic Sans MS', sans-serif"
+              font-size="25"
               font-weight="900"
               font-style="italic"
-              letter-spacing="1"
-              fill="#d4ff2a"
-              stroke="#faffcc"
-              stroke-width="0.9"
-              transform="rotate(3.5 224 96)"
+              letter-spacing="1.2"
+              fill="#c8ff1a"
+              stroke="#d4ff2a"
+              stroke-width="3.2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              paint-order="stroke fill"
+            >club</text>
+            <text
+              x="236"
+              y="108"
+              text-anchor="middle"
+              font-family="'Arial Rounded MT Bold', 'Trebuchet MS', 'Comic Sans MS', sans-serif"
+              font-size="25"
+              font-weight="900"
+              font-style="italic"
+              letter-spacing="1.2"
+              fill="#d8ff3a"
+              stroke="#fbffd6"
+              stroke-width="1"
+              stroke-linejoin="round"
+              stroke-linecap="round"
             >club</text>
           </g>
         </svg>
@@ -107,11 +162,8 @@
 
       <div class="actions-entete">
         <span id="pastille-connexion" class="pastille-etat hors-ligne" title="État de synchronisation">À configurer</span>
-        <button type="button" id="btn-rafraichir" class="btn-console-haut" title="Synchroniser avec Google Sheets">
+        <button type="button" id="btn-rafraichir" class="btn-synchro-discret" title="Synchroniser avec Google Sheets">
           Synchro
-        </button>
-        <button type="button" id="btn-ouvrir-reglages" class="btn-console-haut btn-console-reglages" title="Réglages et connexion">
-          Réglages
         </button>
       </div>
     </div>
@@ -252,116 +304,190 @@
     </section>
 
     <!-- ==================================================================
-         ÉCRAN 3 : GUICHET K7 (SCAN MANUEL, COPIE USB -> TEL & SUPPRESSION)
+         ÉCRAN 3 : OPTIONS (ONGLET PARAMÈTRES DE CONNEXION & ONGLET MISE À JOUR)
          ================================================================== -->
     <section id="vue-fichiers" class="vue-section masque">
 
       <div class="entete-section">
-        <h1 class="titre-section">Guichet K7 : Scan &amp; Fichiers</h1>
+        <h1 class="titre-section">Options</h1>
       </div>
 
-      <!-- Barre de progression lors d'une copie USB -> Téléphone ou d'un scan -->
-      <div id="bloc-progression-transfert" class="bloc-scanner masque">
-        <div id="titre-progression" style="font-weight: 900;">Opération en cours…</div>
-        <div class="barre-progression-fond">
-          <div id="barre-progression" class="barre-progression-remplissage"></div>
-        </div>
-        <div id="detail-progression" class="aide-champ">Préparation…</div>
+      <!-- Barre de sous-onglets du menu Options -->
+      <div class="barre-onglets-options" role="tablist" aria-label="Sections des options">
+        <button type="button" id="tab-options-maj" class="onglet-option actif" data-onglet-option="maj" role="tab" aria-selected="true">
+          Mise à jour
+        </button>
+        <button type="button" id="tab-options-connexion" class="onglet-option" data-onglet-option="connexion" role="tab" aria-selected="false">
+          Paramètres de connexion
+        </button>
       </div>
 
-      <div class="grille-scanner">
-
-        <!-- BLOC DISQUE DUR EXTERNE USB -->
-        <div class="bloc-scanner">
-          <div class="etiquette-k7">1. DISQUE DUR EXTERNE (USB)</div>
-          <p class="aide-champ">
-            Branche ton disque dur uniquement quand tu as ajouté de nouvelles vidéos ou que tu veux en copier une sur ton Honor 200.
-          </p>
-
-          <div id="etat-dossier-disque" class="etat-dossier">
-            Statut session : Disque non sélectionné.<br />
-            Dernier scan : <span id="date-scan-disque">Aucun</span>
+      <!-- SOUS-ONGLET 1 : MISE À JOUR (SCAN DISQUE USB & TÉLÉPHONE) -->
+      <div id="panneau-options-maj" class="panneau-option">
+        <div id="bloc-progression-transfert" class="bloc-scanner masque">
+          <div id="titre-progression" style="font-weight: 900;">Opération en cours…</div>
+          <div class="barre-progression-fond">
+            <div id="barre-progression" class="barre-progression-remplissage"></div>
           </div>
+          <div id="detail-progression" class="aide-champ">Préparation…</div>
+        </div>
+
+        <div class="grille-scanner">
+
+          <!-- BLOC DISQUE DUR EXTERNE USB -->
+          <div class="bloc-scanner">
+            <div class="etiquette-k7">1. DISQUE DUR EXTERNE (USB)</div>
+            <p class="aide-champ">
+              Branche ton disque dur uniquement quand tu as ajouté de nouvelles vidéos ou que tu veux en copier une sur ton Honor 200.
+            </p>
+
+            <div id="etat-dossier-disque" class="etat-dossier">
+              Statut session : Disque non sélectionné.<br />
+              Dernier scan : <span id="date-scan-disque">Aucun</span>
+            </div>
+
+            <div class="champ-groupe">
+              <label for="mode-scan-disque">Que contient le dossier que tu vas choisir ?</label>
+              <select id="mode-scan-disque" class="select-retro">
+                <option value="RACINE">Tout mon disque (1er sous-dossier = Catégorie)</option>
+                <option value="Films">Uniquement le dossier « Films »</option>
+                <option value="Séries">Uniquement le dossier « Séries »</option>
+                <option value="Télévision">Uniquement le dossier « Télévision »</option>
+                <option value="AUTRE">Autre catégorie personnalisée…</option>
+              </select>
+            </div>
+
+            <div id="groupe-categorie-perso" class="champ-groupe masque">
+              <label for="champ-categorie-perso">Nom de la catégorie personnalisée</label>
+              <input
+                type="text"
+                id="champ-categorie-perso"
+                class="champ-saisie"
+                placeholder="Ex : Documentaires, Clips 90s…"
+              />
+            </div>
+
+            <label class="option-filtre-surprise" for="check-sync-disque">
+              <input type="checkbox" id="check-sync-disque" />
+              <span>Nettoyer les vidéos qui ne sont plus dans ce dossier</span>
+            </label>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <button type="button" id="btn-connecter-disque" class="btn btn-secondaire">
+                1. Choisir dossier USB
+              </button>
+              <button type="button" id="btn-scanner-disque" class="btn btn-primaire">
+                2. Scanner le Disque
+              </button>
+            </div>
+
+            <div>
+              <button type="button" id="btn-secours-disque" class="btn btn-petit btn-secondaire">
+                Mode scan alternatif (si le disque USB n'apparaît pas)
+              </button>
+              <input type="file" id="input-secours-disque" webkitdirectory multiple class="masque" />
+            </div>
+          </div>
+
+          <!-- BLOC MÉMOIRE DU TÉLÉPHONE -->
+          <div class="bloc-scanner">
+            <div class="etiquette-k7">2. DOSSIER VIDÉOS DU TÉLÉPHONE</div>
+            <p class="aide-champ">
+              Connecte le dossier vidéo de ton Honor 200 (ex : <strong>Movies/Videotheque</strong>) pour scanner ce qui est présent sur le téléphone, y copier des films depuis le disque USB ou en supprimer.
+            </p>
+
+            <div id="etat-dossier-tel" class="etat-dossier">
+              Statut session : Dossier téléphone non connecté.<br />
+              Dernier scan : <span id="date-scan-tel">Aucun</span>
+            </div>
+
+            <label class="option-filtre-surprise" for="check-sync-tel">
+              <input type="checkbox" id="check-sync-tel" checked />
+              <span>Synchroniser exactement les badges « Sur le téléphone »</span>
+            </label>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <button type="button" id="btn-connecter-tel" class="btn btn-secondaire">
+                1. Connecter dossier Tel
+              </button>
+              <button type="button" id="btn-scanner-tel" class="btn btn-cyan">
+                2. Scanner le Téléphone
+              </button>
+            </div>
+
+            <div>
+              <button type="button" id="btn-secours-tel" class="btn btn-petit btn-secondaire">
+                Scan alternatif lecture seule
+              </button>
+              <input type="file" id="input-secours-tel" webkitdirectory multiple class="masque" />
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SOUS-ONGLET 2 : PARAMÈTRES DE CONNEXION (GOOGLE SHEETS, TMDB & LECTEUR) -->
+      <div id="panneau-options-connexion" class="panneau-option masque">
+        <div class="bloc-scanner" style="max-width: 640px;">
+          <div class="etiquette-k7">CONNEXION GOOGLE SHEETS, TMDB &amp; LECTEUR</div>
 
           <div class="champ-groupe">
-            <label for="mode-scan-disque">Que contient le dossier que tu vas choisir ?</label>
-            <select id="mode-scan-disque" class="select-retro">
-              <option value="RACINE">Tout mon disque (1er sous-dossier = Catégorie)</option>
-              <option value="Films">Uniquement le dossier « Films »</option>
-              <option value="Séries">Uniquement le dossier « Séries »</option>
-              <option value="Télévision">Uniquement le dossier « Télévision »</option>
-              <option value="AUTRE">Autre catégorie personnalisée…</option>
-            </select>
-          </div>
-
-          <div id="groupe-categorie-perso" class="champ-groupe masque">
-            <label for="champ-categorie-perso">Nom de la catégorie personnalisée</label>
+            <label for="champ-url-api">URL de ton moteur Apps Script (se termine par /exec)</label>
             <input
-              type="text"
-              id="champ-categorie-perso"
+              type="url"
+              id="champ-url-api"
               class="champ-saisie"
-              placeholder="Ex : Documentaires, Clips 90s…"
+              placeholder="https://script.google.com/macros/s/.../exec"
             />
           </div>
 
-          <label class="option-filtre-surprise" for="check-sync-disque">
-            <input type="checkbox" id="check-sync-disque" />
-            <span>Nettoyer les vidéos qui ne sont plus dans ce dossier</span>
-          </label>
-
-          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-            <button type="button" id="btn-connecter-disque" class="btn btn-secondaire">
-              1. Choisir dossier USB
-            </button>
-            <button type="button" id="btn-scanner-disque" class="btn btn-primaire">
-              2. Scanner le Disque
-            </button>
+          <div class="champ-groupe">
+            <label for="champ-code-secret">Code secret personnel (Code_Secret_API)</label>
+            <input
+              type="password"
+              id="champ-code-secret"
+              class="champ-saisie"
+              placeholder="Ex : K7-XXXXXX (voir onglet Configuration)"
+            />
+            <span class="aide-champ">Visible dans l'onglet « Configuration » de ton Google Sheets.</span>
           </div>
 
-          <!-- Mode de lecture de secours si Android restreint le sélecteur principal sur USB -->
-          <div>
-            <button type="button" id="btn-secours-disque" class="btn btn-petit btn-secondaire">
-              Mode scan alternatif (si le disque USB n'apparaît pas)
-            </button>
-            <input type="file" id="input-secours-disque" webkitdirectory multiple class="masque" />
-          </div>
-        </div>
-
-        <!-- BLOC MÉMOIRE DU TÉLÉPHONE -->
-        <div class="bloc-scanner">
-          <div class="etiquette-k7">2. DOSSIER VIDÉOS DU TÉLÉPHONE</div>
-          <p class="aide-champ">
-            Connecte le dossier vidéo de ton Honor 200 (ex : <strong>Movies/Videotheque</strong>) pour scanner ce qui est présent sur le téléphone, y copier des films depuis le disque USB ou en supprimer.
-          </p>
-
-          <div id="etat-dossier-tel" class="etat-dossier">
-            Statut session : Dossier téléphone non connecté.<br />
-            Dernier scan : <span id="date-scan-tel">Aucun</span>
+          <div class="champ-groupe">
+            <label for="champ-cle-tmdb">Clé API TMDB (v3 auth — pour les affiches et infos)</label>
+            <input
+              type="password"
+              id="champ-cle-tmdb"
+              class="champ-saisie"
+              placeholder="Colle ta clé API TMDB (32 caractères)"
+            />
+            <span class="aide-champ">Permet de récupérer automatiquement les pochettes, années et réalisateurs en français.</span>
           </div>
 
-          <label class="option-filtre-surprise" for="check-sync-tel">
-            <input type="checkbox" id="check-sync-tel" checked />
-            <span>Synchroniser exactement les badges « Sur le téléphone »</span>
-          </label>
-
-          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-            <button type="button" id="btn-connecter-tel" class="btn btn-secondaire">
-              1. Connecter dossier Tel
-            </button>
-            <button type="button" id="btn-scanner-tel" class="btn btn-cyan">
-              2. Scanner le Téléphone
-            </button>
+          <div class="champ-groupe">
+            <label for="champ-chemin-tel">Chemin Android de ton dossier Vidéos sur le Honor 200</label>
+            <input
+              type="text"
+              id="champ-chemin-tel"
+              class="champ-saisie"
+              placeholder="/storage/emulated/0/Movies/Videotheque"
+            />
+            <span class="aide-champ">Permet à VLC de pointer directement vers le bon dossier du téléphone.</span>
           </div>
 
-          <div>
-            <button type="button" id="btn-secours-tel" class="btn btn-petit btn-secondaire">
-              Scan alternatif lecture seule
-            </button>
-            <input type="file" id="input-secours-tel" webkitdirectory multiple class="masque" />
+          <div class="champ-groupe">
+            <label for="select-lecteur">Lecteur vidéo à lancer</label>
+            <select id="select-lecteur" class="select-retro">
+              <option value="VLC">VLC for Android (Recommandé)</option>
+              <option value="XPLAYER">XPlayer</option>
+            </select>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+            <button type="button" id="btn-enregistrer-reglages" class="btn btn-primaire">Enregistrer &amp; Connecter</button>
           </div>
         </div>
-
       </div>
+
     </section>
 
   </main>
@@ -379,75 +505,10 @@
       </button>
       <button type="button" id="nav-fichiers" class="onglet-nav" data-cible="fichiers">
         <span class="led-touche" aria-hidden="true"></span>
-        <span class="libelle-touche">Scan &amp; USB</span>
+        <span class="libelle-touche">Options</span>
       </button>
     </div>
   </nav>
-
-  <!-- ====================================================================
-       MODALE : CONNEXION GOOGLE SHEETS, TMDB & RÉGLAGES VLC
-       ==================================================================== -->
-  <div id="modale-reglages" class="modale-fond masque" role="dialog" aria-modal="true">
-    <div class="modale-boite">
-      <div class="etiquette-k7">RÉGLAGES DU MEMORY CLUB</div>
-
-      <div class="champ-groupe">
-        <label for="champ-url-api">URL de ton moteur Apps Script (se termine par /exec)</label>
-        <input
-          type="url"
-          id="champ-url-api"
-          class="champ-saisie"
-          placeholder="https://script.google.com/macros/s/.../exec"
-        />
-      </div>
-
-      <div class="champ-groupe">
-        <label for="champ-code-secret">Code secret personnel (Code_Secret_API)</label>
-        <input
-          type="password"
-          id="champ-code-secret"
-          class="champ-saisie"
-          placeholder="Ex : K7-XXXXXX (voir onglet Configuration)"
-        />
-        <span class="aide-champ">Visible dans l'onglet « Configuration » de ton Google Sheets.</span>
-      </div>
-
-      <div class="champ-groupe">
-        <label for="champ-cle-tmdb">Clé API TMDB (v3 auth — pour les affiches et infos)</label>
-        <input
-          type="password"
-          id="champ-cle-tmdb"
-          class="champ-saisie"
-          placeholder="Colle ta clé API TMDB (32 caractères)"
-        />
-        <span class="aide-champ">Permet de récupérer automatiquement les pochettes, années et réalisateurs en français.</span>
-      </div>
-
-      <div class="champ-groupe">
-        <label for="champ-chemin-tel">Chemin Android de ton dossier Vidéos sur le Honor 200</label>
-        <input
-          type="text"
-          id="champ-chemin-tel"
-          class="champ-saisie"
-          placeholder="/storage/emulated/0/Movies/Videotheque"
-        />
-        <span class="aide-champ">Permet à VLC de pointer directement vers le bon dossier du téléphone.</span>
-      </div>
-
-      <div class="champ-groupe">
-        <label for="select-lecteur">Lecteur vidéo à lancer</label>
-        <select id="select-lecteur" class="select-retro">
-          <option value="VLC">VLC for Android (Recommandé)</option>
-          <option value="XPLAYER">XPlayer</option>
-        </select>
-      </div>
-
-      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
-        <button type="button" id="btn-fermer-reglages" class="btn btn-secondaire">Fermer</button>
-        <button type="button" id="btn-enregistrer-reglages" class="btn btn-primaire">Enregistrer &amp; Connecter</button>
-      </div>
-    </div>
-  </div>
 
   <!-- ====================================================================
        MODALE : FICHE DÉTAILLÉE K7 (JAQUETTE, ÉPISODES, ACTIONS, TMDB)
