@@ -427,14 +427,14 @@ body {
 }
 
 /* ==========================================================================
-   CATALOGUE : RECHERCHE & FILTRES EN LISTES DÉROULANTES (MULTI-TAGS)
+   CATALOGUE : RECHERCHE & MENUS DÉROULANTS STYLE NÉON 90'S (MULTI-TAGS)
    ========================================================================== */
 
 .panneau-filtres {
-  background: var(--carte-fond);
-  border: 1.5px solid var(--neon-cyan);
+  background: linear-gradient(180deg, rgba(14, 20, 48, 0.94) 0%, rgba(8, 11, 28, 0.96) 100%);
+  border: 1.5px solid rgba(0, 229, 255, 0.55);
   border-radius: var(--rayon-neon);
-  box-shadow: 0 0 14px rgba(0, 229, 255, 0.16);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -449,35 +449,99 @@ body {
 
 .ligne-filtres-deroulants {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
   gap: 10px;
   align-items: stretch;
 }
 
-.champ-saisie,
-.select-retro {
+.champ-saisie {
   font-family: inherit;
   font-size: 0.9rem;
   color: #ffffff;
   background-color: rgba(5, 8, 22, 0.95);
-  border: 1.5px solid rgba(0, 229, 255, 0.55);
+  border: 1.5px solid rgba(0, 229, 255, 0.5);
   border-radius: 7px;
   padding: 10px 12px;
   outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .champ-saisie::placeholder {
   color: #6f80b3;
 }
 
-.champ-saisie:focus,
-.select-retro:focus {
+.champ-saisie:hover {
+  border-color: var(--neon-cyan);
+}
+
+.champ-saisie:focus {
   border-color: var(--neon-magenta);
   box-shadow: var(--glow-magenta);
 }
 
 .champ-recherche {
   flex: 1 1 220px;
+}
+
+/* Menus déroulants (<select> & bouton multi-tags) habillés façon console néon 90's */
+.select-retro {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.84rem;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: #f4f7ff;
+  background-color: #080d24;
+  background-image: linear-gradient(180deg, rgba(20, 28, 66, 0.92) 0%, rgba(7, 10, 28, 0.98) 100%);
+  border: 1.5px solid rgba(0, 229, 255, 0.55);
+  border-radius: 8px;
+  padding: 10px 14px;
+  outline: none;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 3px 10px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+select.select-retro {
+  padding-right: 36px;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5L6 6L10.5 1.5' stroke='%2300e5ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, rgba(20, 28, 66, 0.92) 0%, rgba(7, 10, 28, 0.98) 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: right 12px center, 0 0;
+  background-size: 12px 8px, 100% 100%;
+}
+
+.select-retro:hover {
+  border-color: var(--neon-cyan);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 0 12px rgba(0, 229, 255, 0.3);
+}
+
+.select-retro:focus,
+.btn-dropdown-tags[aria-expanded="true"] {
+  border-color: var(--neon-magenta);
+  box-shadow: var(--glow-magenta), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  text-shadow: 0 0 6px rgba(255, 34, 184, 0.5);
+}
+
+select.select-retro:focus {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5L6 6L10.5 1.5' stroke='%23ff22b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, rgba(32, 16, 52, 0.95) 0%, rgba(9, 10, 28, 0.98) 100%);
+}
+
+select.select-retro option {
+  background-color: #080c22;
+  color: #f4f7ff;
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: 700;
+  padding: 8px;
 }
 
 /* Menu déroulant personnalisé à cases à cocher pour les #Tags */
@@ -489,32 +553,39 @@ body {
 .btn-dropdown-tags {
   width: 100%;
   text-align: left;
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 
 .btn-dropdown-tags::after {
-  content: '▾';
-  font-size: 0.85rem;
-  color: var(--neon-cyan);
+  content: '';
+  width: 12px;
+  height: 8px;
   flex-shrink: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5L6 6L10.5 1.5' stroke='%2300e5ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E") no-repeat center / contain;
+  transition: transform 0.18s ease;
+}
+
+.btn-dropdown-tags[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5L6 6L10.5 1.5' stroke='%23ff22b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
 }
 
 .panneau-dropdown-tags {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 7px);
   left: 0;
   right: 0;
-  min-width: 240px;
+  min-width: 248px;
   z-index: 45;
-  background: rgba(7, 10, 28, 0.98);
-  border: 1.5px solid var(--neon-cyan);
-  border-radius: 8px;
-  box-shadow: var(--glow-cyan), 0 14px 30px rgba(0, 0, 0, 0.88);
-  padding: 10px;
+  background: linear-gradient(180deg, rgba(13, 18, 46, 0.98) 0%, rgba(6, 9, 24, 0.99) 100%);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid var(--neon-magenta);
+  border-radius: 9px;
+  box-shadow: var(--glow-magenta), 0 16px 34px rgba(0, 0, 0, 0.9);
+  padding: 11px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -525,51 +596,85 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 6px;
-  border-bottom: 1px dashed rgba(0, 229, 255, 0.28);
-  font-size: 0.74rem;
-  color: var(--texte-secondaire);
+  padding-bottom: 7px;
+  border-bottom: 1px dashed rgba(0, 229, 255, 0.32);
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--neon-cyan);
 }
 
 .lien-effacer-tags {
   appearance: none;
-  background: none;
-  border: none;
-  color: var(--neon-magenta);
+  background: rgba(255, 34, 184, 0.14);
+  border: 1px solid rgba(255, 34, 184, 0.45);
+  border-radius: 5px;
+  padding: 2px 7px;
+  color: #ffd6f3;
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.74rem;
+  font-size: 0.7rem;
   font-weight: 900;
   cursor: pointer;
-  text-decoration: underline;
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.lien-effacer-tags:hover {
+  background: rgba(255, 34, 184, 0.32);
+  box-shadow: 0 0 8px rgba(255, 34, 184, 0.45);
 }
 
 .liste-options-tags {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  max-height: 240px;
+  gap: 4px;
+  max-height: 245px;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-right: 4px;
   scrollbar-width: thin;
-  scrollbar-color: var(--neon-cyan) rgba(4, 6, 16, 0.8);
+  scrollbar-color: var(--neon-magenta) rgba(4, 6, 16, 0.85);
+}
+
+.liste-options-tags::-webkit-scrollbar {
+  width: 6px;
+}
+
+.liste-options-tags::-webkit-scrollbar-track {
+  background: rgba(4, 6, 16, 0.85);
+  border-radius: 999px;
+}
+
+.liste-options-tags::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--neon-cyan), var(--neon-magenta));
+  border-radius: 999px;
 }
 
 .option-tag-check {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
+  gap: 9px;
+  padding: 7px 9px;
   border-radius: 6px;
+  border: 1px solid transparent;
   cursor: pointer;
   font-family: 'Courier New', Courier, monospace;
   font-size: 0.8rem;
   color: var(--texte-principal);
-  transition: background 0.12s ease;
+  transition: background 0.12s ease, border-color 0.12s ease;
 }
 
 .option-tag-check:hover {
   background: rgba(0, 229, 255, 0.12);
+  border-color: rgba(0, 229, 255, 0.35);
+}
+
+.option-tag-check:has(input:checked) {
+  background: rgba(255, 34, 184, 0.18);
+  border-color: rgba(255, 34, 184, 0.65);
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 34, 184, 0.25);
 }
 
 .option-tag-check input[type="checkbox"] {
@@ -582,13 +687,15 @@ body {
 
 .option-tag-nom {
   flex: 1;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .option-tag-compte {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
+  font-weight: 900;
   color: var(--neon-cyan);
   background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.3);
   padding: 1px 6px;
   border-radius: 999px;
 }
