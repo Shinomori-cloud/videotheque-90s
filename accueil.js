@@ -1,5 +1,5 @@
 /**
- * MODULE VUE ACCUEIL : VITRINE "NOUVEAUTÉS" (3 AFFICHES CHIFFONNÉES) & SÉLECTION TEXTE PAR RAYON
+ * MODULE VUE ACCUEIL : VITRINE "NOUVEAUTÉS" & SÉLECTION PAR RAYON (TIRAGE FIXE SUR 24H)
  */
 (function () {
   const ORDRE_RAYONS = [
@@ -13,6 +13,36 @@
     'VHS'
   ];
 
+  /**
+   * Retourne la clé de journée locale (change toutes les 24h)
+   */
+  function obtenirCleJour24h() {
+    const d = new Date();
+    return (
+      d.getFullYear() + '-' +
+      String(d.getMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getDate()).padStart(2, '0')
+    );
+  }
+
+  /**
+   * Génère un score pseudo-aléatoire stable pendant 24h pour un élément donné
+   */
+  function calculerScore24h(contexte, identifiant) {
+    const texte = obtenirCleJour24h() + '::' + contexte + '::' + String(identifiant || '');
+    let h = 2166136261;
+    for (let i = 0; i < texte.length; i++) {
+      h ^= texte.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    h ^= h >>> 16;
+    h = Math.imul(h, 2246822507);
+    h ^= h >>> 13;
+    h = Math.imul(h, 3266489909);
+    h ^= h >>> 16;
+    return h >>> 0;
+  }
+
   const VueAccueil = {
     clesNouveautes: [],
     selectionParRayon: {},
@@ -22,13 +52,6 @@
      * Branche les clics de la page d'accueil au démarrage
      */
     initialiser: function () {
-      const btnRelancer = document.getElementById('btn-relancer-vitrine');
-      if (btnRelancer) {
-        btnRelancer.addEventListener('click', function () {
-          VueAccueil.tirerNouvelleVitrine(true);
-        });
-      }
-
       const murNouveautes = document.getElementById('mur-nouveautes');
       if (murNouveautes) {
         murNouveautes.addEventListener('click', function (e) {
@@ -127,23 +150,9 @@
     },
 
     /**
-     * Mélange une copie de tableau (Fisher-Yates)
+     * Calcule la sélection du jour (stable pendant 24h, sans changer au rafraîchissement)
      */
-    melangerTableau: function (tableau) {
-      const copie = tableau.slice();
-      for (let i = copie.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        const tmp = copie[i];
-        copie[i] = copie[j];
-        copie[j] = tmp;
-      }
-      return copie;
-    },
-
-    /**
-     * Force un nouveau tirage aléatoire des 3 affiches et de la liste par rayon
-     */
-    tirerNouvelleVitrine: function (forcer) {
+    calculerVitrine24h: function () {
       const groupes = VueAccueil.obtenirTousLesGroupes();
       if (groupes.length === 0) {
         VueAccueil.clesNouveautes = [];
@@ -152,27 +161,24 @@
         return;
       }
 
-      // 1. Tirage des 3 affiches Nouveautés (priorité aux K7 qui ont une pochette)
+      // 1. Sélection des 3 affiches du jour (priorité aux K7 ayant une pochette)
       const avecAffiche = groupes.filter(function (g) {
         return Boolean(g.afficheUrl);
       });
-      let bassinAffiches = avecAffiche.length >= 3 ? avecAffiche : groupes;
+      const bassinAffiches = (avecAffiche.length >= 3 ? avecAffiche : groupes).slice();
 
-      if (forcer && bassinAffiches.length > 3 && VueAccueil.clesNouveautes.length > 0) {
-        const autres = bassinAffiches.filter(function (g) {
-          return VueAccueil.clesNouveautes.indexOf(g.cleGroupe) === -1;
-        });
-        if (autres.length >= 3) {
-          bassinAffiches = autres;
-        }
-      }
+      bassinAffiches.sort(function (a, b) {
+        const sa = calculerScore24h('ACCUEIL_AFFICHE', a.cleGroupe);
+        const sb = calculerScore24h('ACCUEIL_AFFICHE', b.cleGroupe);
+        if (sa !== sb) return sa - sb;
+        return String(a.cleGroupe).localeCompare(String(b.cleGroupe));
+      });
 
-      const melange = VueAccueil.melangerTableau(bassinAffiches);
-      VueAccueil.clesNouveautes = melange.slice(0, 3).map(function (g) {
+      VueAccueil.clesNouveautes = bassinAffiches.slice(0, 3).map(function (g) {
         return g.cleGroupe;
       });
 
-      // 2. Tirage d'un titre au hasard par catégorie
+      // 2. Sélection d'un titre du jour par catégorie
       const parRayon = {};
       for (let i = 0; i < groupes.length; i++) {
         const g = groupes[i];
@@ -183,17 +189,15 @@
 
       const nouvelleSelection = {};
       Object.keys(parRayon).forEach(function (rayon) {
-        const candidats = parRayon[rayon];
-        let bassin = candidats;
-        const precedent = VueAccueil.selectionParRayon[rayon];
-        if (forcer && candidats.length > 1 && precedent) {
-          bassin = candidats.filter(function (g) {
-            return g.cleGroupe !== precedent;
-          });
-        }
-        const choisi = bassin[Math.floor(Math.random() * bassin.length)];
-        if (choisi) {
-          nouvelleSelection[rayon] = choisi.cleGroupe;
+        const candidats = parRayon[rayon].slice();
+        candidats.sort(function (a, b) {
+          const sa = calculerScore24h('ACCUEIL_LISTE_' + rayon, a.cleGroupe);
+          const sb = calculerScore24h('ACCUEIL_LISTE_' + rayon, b.cleGroupe);
+          if (sa !== sb) return sa - sb;
+          return String(a.cleGroupe).localeCompare(String(b.cleGroupe));
+        });
+        if (candidats[0]) {
+          nouvelleSelection[rayon] = candidats[0].cleGroupe;
         }
       });
 
@@ -205,25 +209,7 @@
      * Point d'entrée appelé par api.js à chaque synchronisation ou chargement
      */
     rendre: function () {
-      const groupes = VueAccueil.obtenirTousLesGroupes();
-      if (groupes.length === 0) {
-        VueAccueil.clesNouveautes = [];
-        VueAccueil.selectionParRayon = {};
-        VueAccueil.rendreAffichage();
-        return;
-      }
-
-      // Conserve le tirage en cours s'il est toujours valide, sinon effectue le premier tirage
-      const nouveautesValides = VueAccueil.clesNouveautes.filter(function (cle) {
-        return Boolean(VueAccueil.groupesIndex[cle]);
-      });
-
-      if (nouveautesValides.length === 0 || Object.keys(VueAccueil.selectionParRayon).length === 0) {
-        VueAccueil.tirerNouvelleVitrine(false);
-      } else {
-        VueAccueil.clesNouveautes = nouveautesValides;
-        VueAccueil.rendreAffichage();
-      }
+      VueAccueil.calculerVitrine24h();
     },
 
     /**
@@ -255,20 +241,11 @@
           ? '<img src="' + App.echapperHtml(k7.afficheUrl) + '" alt="' + App.echapperHtml(k7.titre) + '" loading="lazy" />'
           : '<div class="affiche-sans-img"><span>' + App.echapperHtml(k7.titre) + '</span></div>';
 
-        const sousInfo = k7.annee
-          ? App.echapperHtml(k7.rayon + ' • ' + k7.annee)
-          : App.echapperHtml(k7.rayon);
-
         return (
           '<button type="button" class="affiche-nouveaute affiche-pos-' + (index + 1) + '" data-ouvrir-k7-accueil="' + App.echapperHtml(k7.cleGroupe) + '">' +
-            '<span class="scotch-affiche" aria-hidden="true"></span>' +
             '<div class="affiche-papier">' +
               visuel +
               '<div class="effet-chiffonne" aria-hidden="true"></div>' +
-            '</div>' +
-            '<div class="legende-affiche-nouveaute">' +
-              '<span class="titre-affiche-nouveaute">' + App.echapperHtml(k7.titre) + '</span>' +
-              '<span class="meta-affiche-nouveaute">' + sousInfo + '</span>' +
             '</div>' +
           '</button>'
         );
