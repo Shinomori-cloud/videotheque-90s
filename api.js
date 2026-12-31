@@ -1,5 +1,5 @@
 /**
- * MODULE API, MÉMOIRE HORS-LIGNE & NAVIGATION GÉNÉRALE
+ * MODULE API, MÉMOIRE HORS-LIGNE, NAVIGATION GÉNÉRALE & SOUS-ONGLETS OPTIONS
  * Permet de consulter tout le catalogue même hors-ligne ou disque débranché.
  */
 (function () {
@@ -31,6 +31,7 @@
         modeAffichage: 'RAYONS'
       },
       vueActive: 'accueil',
+      ongletOptionActif: 'maj',
       dossierDisqueHandle: null,
       dossierTelHandle: null,
       connecteServeur: false
@@ -224,7 +225,7 @@
     },
 
     /**
-     * Met à jour la pastille d'état en haut de l'écran et les dates de dernier scan
+     * Met à jour la micro-LED d'état en haut à droite et les dates de dernier scan
      */
     mettreAJourBandeauEtat: function () {
       const pastille = document.getElementById('pastille-connexion');
@@ -235,12 +236,15 @@
       if (pastille) {
         if (!ids.urlApi || !ids.codeSecret) {
           pastille.textContent = 'À configurer';
+          pastille.title = 'Connexion à configurer dans Options';
           pastille.className = 'pastille-etat hors-ligne';
         } else if (App.etat.connecteServeur) {
           pastille.textContent = 'Synchronisé';
+          pastille.title = derniereSynchro ? ('Synchronisé — ' + derniereSynchro) : 'Synchronisé avec Google Sheets';
           pastille.className = 'pastille-etat en-ligne';
         } else {
           pastille.textContent = 'Mode Hors-ligne';
+          pastille.title = derniereSynchro ? ('Mode Hors-ligne — MAJ : ' + derniereSynchro) : 'Mode Hors-ligne';
           pastille.className = 'pastille-etat hors-ligne';
         }
       }
@@ -248,7 +252,7 @@
       if (sousTitre) {
         sousTitre.textContent = derniereSynchro
           ? 'MAJ : ' + derniereSynchro
-          : 'Catalogue personnel 90’s';
+          : 'Memory Club';
       }
 
       const elDateDisque = document.getElementById('date-scan-disque');
@@ -270,7 +274,7 @@
 
       if (!ids.urlApi || !ids.codeSecret) {
         App.ouvrirModaleReglages();
-        throw new Error('Renseigne d’abord l’URL Apps Script et ton Code_Secret_API dans les réglages.');
+        throw new Error('Renseigne d’abord l’URL Apps Script et ton Code_Secret_API dans Options > Paramètres de connexion.');
       }
 
       if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(ids.urlApi)) {
@@ -332,6 +336,7 @@
       }
       App.sauvegarderCacheLocal();
       App.mettreAJourBandeauEtat();
+      App.remplirFormulaireConnexion();
       App.rafraichirToutesLesVues();
     },
 
@@ -365,7 +370,7 @@
     },
 
     /**
-     * Change d'écran entre Accueil, Catalogue et Guichet Scan & USB
+     * Change d'écran entre Accueil, Catalogue et Options
      */
     naviguerVers: function (nomVue) {
       const vuesDisponibles = ['accueil', 'catalogue', 'fichiers'];
@@ -384,7 +389,56 @@
         }
       });
 
+      if (nomVue === 'fichiers') {
+        App.remplirFormulaireConnexion();
+      }
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+
+    /**
+     * Bascule entre les sous-onglets de l'écran Options ("maj" ou "connexion")
+     */
+    activerOngletOption: function (nomOnglet) {
+      const cible = nomOnglet === 'connexion' ? 'connexion' : 'maj';
+      App.etat.ongletOptionActif = cible;
+
+      const panneauMaj = document.getElementById('panneau-options-maj');
+      const panneauConnexion = document.getElementById('panneau-options-connexion');
+      if (panneauMaj) panneauMaj.classList.toggle('masque', cible !== 'maj');
+      if (panneauConnexion) panneauConnexion.classList.toggle('masque', cible !== 'connexion');
+
+      document.querySelectorAll('.onglet-option').forEach(function (btn) {
+        const estActif = btn.dataset.ongletOption === cible;
+        btn.classList.toggle('actif', estActif);
+        btn.setAttribute('aria-selected', estActif ? 'true' : 'false');
+      });
+
+      if (cible === 'connexion') {
+        App.remplirFormulaireConnexion();
+      }
+    },
+
+    /**
+     * Pré-remplit les champs de l'onglet Options > Paramètres de connexion
+     */
+    remplirFormulaireConnexion: function () {
+      const champUrl = document.getElementById('champ-url-api');
+      const champCode = document.getElementById('champ-code-secret');
+      const champTmdb = document.getElementById('champ-cle-tmdb');
+      const champChemin = document.getElementById('champ-chemin-tel');
+      const selectLecteur = document.getElementById('select-lecteur');
+
+      const ids = App.obtenirIdentifiantsApi();
+      if (champUrl) champUrl.value = ids.urlApi;
+      if (champCode) champCode.value = ids.codeSecret;
+      if (champTmdb) champTmdb.value = App.obtenirCleTmdb();
+      if (champChemin) {
+        champChemin.value = App.etat.config.Chemin_Base_Telephone || '/storage/emulated/0/Movies/Videotheque';
+      }
+      if (selectLecteur) {
+        selectLecteur.value = App.etat.config.Lecteur_Prefere || 'VLC';
+      }
     },
 
     /**
@@ -423,35 +477,15 @@
     },
 
     /**
-     * Ouvre la fenêtre des réglages pré-remplie
+     * Redirige directement vers Options > Paramètres de connexion (compatibilité avec les autres modules)
      */
     ouvrirModaleReglages: function () {
-      const modale = document.getElementById('modale-reglages');
-      if (!modale) return;
-
-      const ids = App.obtenirIdentifiantsApi();
-      document.getElementById('champ-url-api').value = ids.urlApi;
-      document.getElementById('champ-code-secret').value = ids.codeSecret;
-
-      const champTmdb = document.getElementById('champ-cle-tmdb');
-      if (champTmdb) {
-        champTmdb.value = App.obtenirCleTmdb();
-      }
-
-      document.getElementById('champ-chemin-tel').value =
-        App.etat.config.Chemin_Base_Telephone || '/storage/emulated/0/Movies/Videotheque';
-      document.getElementById('select-lecteur').value =
-        App.etat.config.Lecteur_Prefere || 'VLC';
-
-      modale.classList.remove('masque');
-      App.mettreAJourVerrouScroll();
+      App.remplirFormulaireConnexion();
+      App.activerOngletOption('connexion');
+      App.naviguerVers('fichiers');
     },
 
     fermerModaleReglages: function () {
-      const modale = document.getElementById('modale-reglages');
-      if (modale) {
-        modale.classList.add('masque');
-      }
       App.mettreAJourVerrouScroll();
     },
 
@@ -494,7 +528,6 @@
           Cle_API_TMDB: cleTmdb
         });
         await App.appelerApi('CHARGER_CATALOGUE', {});
-        App.fermerModaleReglages();
         App.notifier('Connexion réussie avec ton Google Sheets !', 'succes');
       } catch (erreur) {
         App.notifier(erreur.message, 'erreur');
@@ -510,42 +543,27 @@
   document.addEventListener('DOMContentLoaded', function () {
     // 1. Chargement immédiat du cache hors-ligne
     App.chargerCacheLocal();
+    App.remplirFormulaireConnexion();
 
-    // 2. Branchement de la barre de navigation
+    // 2. Branchement de la barre de navigation basse
     document.querySelectorAll('.onglet-nav').forEach(function (bouton) {
       bouton.addEventListener('click', function () {
         App.naviguerVers(bouton.dataset.cible);
       });
     });
 
-    // 3. Branchement des boutons d'en-tête et de la modale Réglages
+    // 3. Branchement des sous-onglets de l'écran Options
+    document.querySelectorAll('.onglet-option').forEach(function (bouton) {
+      bouton.addEventListener('click', function () {
+        App.activerOngletOption(bouton.dataset.ongletOption);
+      });
+    });
+
+    // 4. Branchement du bouton Synchro (en-tête) et Enregistrer (Options > Connexion)
     const btnRafraichir = document.getElementById('btn-rafraichir');
     if (btnRafraichir) {
       btnRafraichir.addEventListener('click', function () {
         App.synchroniserDepuisServeur(false);
-      });
-    }
-
-    const btnOuvrirReglages = document.getElementById('btn-ouvrir-reglages');
-    if (btnOuvrirReglages) {
-      btnOuvrirReglages.addEventListener('click', function () {
-        App.ouvrirModaleReglages();
-      });
-    }
-
-    const btnFermerReglages = document.getElementById('btn-fermer-reglages');
-    if (btnFermerReglages) {
-      btnFermerReglages.addEventListener('click', function () {
-        App.fermerModaleReglages();
-      });
-    }
-
-    const modaleReglages = document.getElementById('modale-reglages');
-    if (modaleReglages) {
-      modaleReglages.addEventListener('click', function (e) {
-        if (e.target === modaleReglages) {
-          App.fermerModaleReglages();
-        }
       });
     }
 
@@ -556,7 +574,7 @@
       });
     }
 
-    // 4. Initialisation des modules visuels dédiés
+    // 5. Initialisation des modules visuels dédiés
     if (window.MoteurTmdb && typeof window.MoteurTmdb.initialiser === 'function') {
       window.MoteurTmdb.initialiser();
     }
@@ -570,10 +588,10 @@
       window.VueFichiers.initialiser();
     }
 
-    // 5. Premier affichage instantané à partir du cache
+    // 6. Premier affichage instantané à partir du cache
     App.rafraichirToutesLesVues();
 
-    // 6. Synchronisation silencieuse ou ouverture guidée au tout premier lancement
+    // 7. Synchronisation silencieuse ou ouverture guidée sur Options > Paramètres de connexion
     const ids = App.obtenirIdentifiantsApi();
     if (ids.urlApi && ids.codeSecret) {
       App.synchroniserDepuisServeur(true);
