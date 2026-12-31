@@ -136,4 +136,269 @@
             <option value="TITRE_ASC">Titre (A → Z)</option>
             <option value="TITRE_DESC">Titre (Z → A)</option>
             <option value="ANNEE_DESC">Année (récent → ancien)</option>
-            <option value="ANNEE_ASC">Ann
+            <option value="ANNEE_ASC">Année (ancien → récent)</option>
+            <option value="DOSSIER_ASC">Sous-dossier (A → Z)</option>
+          </select>
+        </div>
+
+        <!-- Filtres en listes déroulantes (Rayon, Emplacement, Multi-Tags) -->
+        <div class="ligne-filtres-deroulants">
+          <select id="select-categorie-catalogue" class="select-retro" aria-label="Filtrer par rayon">
+            <option value="TOUTES">Tous les rayons</option>
+          </select>
+
+          <select id="select-support-catalogue" class="select-retro" aria-label="Filtrer par emplacement">
+            <option value="TOUS">Toute la collection</option>
+            <option value="TEL">Sur le téléphone</option>
+            <option value="DISQUE_SEUL">Disque dur uniquement</option>
+          </select>
+
+          <div id="conteneur-dropdown-tags" class="dropdown-tags">
+            <button type="button" id="btn-dropdown-tags" class="select-retro btn-dropdown-tags" aria-expanded="false">
+              Tags : Tous
+            </button>
+            <div id="panneau-dropdown-tags" class="panneau-dropdown-tags masque">
+              <div class="entete-dropdown-tags">
+                <span id="resume-dropdown-tags">Tous les tags</span>
+                <button type="button" id="btn-effacer-tags" class="lien-effacer-tags">Tout décocher</button>
+              </div>
+              <div id="liste-options-tags" class="liste-options-tags"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="liste-catalogue" class="grille-catalogue"></div>
+
+    </section>
+
+    <!-- ==================================================================
+         ÉCRAN 3 : GUICHET K7 (SCAN MANUEL, COPIE USB -> TEL & SUPPRESSION)
+         ================================================================== -->
+    <section id="vue-fichiers" class="vue-section masque">
+
+      <div class="entete-section">
+        <h1 class="titre-section">Guichet K7 : Scan &amp; Fichiers</h1>
+      </div>
+
+      <!-- Barre de progression lors d'une copie USB -> Téléphone ou d'un scan -->
+      <div id="bloc-progression-transfert" class="bloc-scanner masque">
+        <div id="titre-progression" style="font-weight: 900;">Opération en cours…</div>
+        <div class="barre-progression-fond">
+          <div id="barre-progression" class="barre-progression-remplissage"></div>
+        </div>
+        <div id="detail-progression" class="aide-champ">Préparation…</div>
+      </div>
+
+      <div class="grille-scanner">
+
+        <!-- BLOC DISQUE DUR EXTERNE USB -->
+        <div class="bloc-scanner">
+          <div class="etiquette-k7">1. DISQUE DUR EXTERNE (USB)</div>
+          <p class="aide-champ">
+            Branche ton disque dur uniquement quand tu as ajouté de nouvelles vidéos ou que tu veux en copier une sur ton Honor 200.
+          </p>
+
+          <div id="etat-dossier-disque" class="etat-dossier">
+            Statut session : Disque non sélectionné.<br />
+            Dernier scan : <span id="date-scan-disque">Aucun</span>
+          </div>
+
+          <div class="champ-groupe">
+            <label for="mode-scan-disque">Que contient le dossier que tu vas choisir ?</label>
+            <select id="mode-scan-disque" class="select-retro">
+              <option value="RACINE">Tout mon disque (1er sous-dossier = Catégorie)</option>
+              <option value="Films">Uniquement le dossier « Films »</option>
+              <option value="Séries">Uniquement le dossier « Séries »</option>
+              <option value="Télévision">Uniquement le dossier « Télévision »</option>
+              <option value="AUTRE">Autre catégorie personnalisée…</option>
+            </select>
+          </div>
+
+          <div id="groupe-categorie-perso" class="champ-groupe masque">
+            <label for="champ-categorie-perso">Nom de la catégorie personnalisée</label>
+            <input
+              type="text"
+              id="champ-categorie-perso"
+              class="champ-saisie"
+              placeholder="Ex : Documentaires, Clips 90s…"
+            />
+          </div>
+
+          <label class="option-filtre-surprise" for="check-sync-disque">
+            <input type="checkbox" id="check-sync-disque" />
+            <span>Nettoyer les vidéos qui ne sont plus dans ce dossier</span>
+          </label>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" id="btn-connecter-disque" class="btn btn-secondaire">
+              1. Choisir dossier USB
+            </button>
+            <button type="button" id="btn-scanner-disque" class="btn btn-primaire">
+              2. Scanner le Disque
+            </button>
+          </div>
+
+          <!-- Mode de lecture de secours si Android restreint le sélecteur principal sur USB -->
+          <div>
+            <button type="button" id="btn-secours-disque" class="btn btn-petit btn-secondaire">
+              Mode scan alternatif (si le disque USB n'apparaît pas)
+            </button>
+            <input type="file" id="input-secours-disque" webkitdirectory multiple class="masque" />
+          </div>
+        </div>
+
+        <!-- BLOC MÉMOIRE DU TÉLÉPHONE -->
+        <div class="bloc-scanner">
+          <div class="etiquette-k7">2. DOSSIER VIDÉOS DU TÉLÉPHONE</div>
+          <p class="aide-champ">
+            Connecte le dossier vidéo de ton Honor 200 (ex : <strong>Movies/Videotheque</strong>) pour scanner ce qui est présent sur le téléphone, y copier des films depuis le disque USB ou en supprimer.
+          </p>
+
+          <div id="etat-dossier-tel" class="etat-dossier">
+            Statut session : Dossier téléphone non connecté.<br />
+            Dernier scan : <span id="date-scan-tel">Aucun</span>
+          </div>
+
+          <label class="option-filtre-surprise" for="check-sync-tel">
+            <input type="checkbox" id="check-sync-tel" checked />
+            <span>Synchroniser exactement les badges « Sur le téléphone »</span>
+          </label>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" id="btn-connecter-tel" class="btn btn-secondaire">
+              1. Connecter dossier Tel
+            </button>
+            <button type="button" id="btn-scanner-tel" class="btn btn-cyan">
+              2. Scanner le Téléphone
+            </button>
+          </div>
+
+          <div>
+            <button type="button" id="btn-secours-tel" class="btn btn-petit btn-secondaire">
+              Scan alternatif lecture seule
+            </button>
+            <input type="file" id="input-secours-tel" webkitdirectory multiple class="masque" />
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BARRE DE NAVIGATION BASSE -->
+  <nav class="barre-nav" aria-label="Navigation principale">
+    <div class="barre-nav-interieur">
+      <button type="button" id="nav-accueil" class="onglet-nav actif" data-cible="accueil">
+        <span>Accueil</span>
+      </button>
+      <button type="button" id="nav-catalogue" class="onglet-nav" data-cible="catalogue">
+        <span>Catalogue</span>
+      </button>
+      <button type="button" id="nav-fichiers" class="onglet-nav" data-cible="fichiers">
+        <span>Scan &amp; USB</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ====================================================================
+       MODALE : CONNEXION GOOGLE SHEETS, TMDB & RÉGLAGES VLC
+       ==================================================================== -->
+  <div id="modale-reglages" class="modale-fond masque" role="dialog" aria-modal="true">
+    <div class="modale-boite">
+      <div class="etiquette-k7">RÉGLAGES DU VIDÉO-CLUB</div>
+
+      <div class="champ-groupe">
+        <label for="champ-url-api">URL de ton moteur Apps Script (se termine par /exec)</label>
+        <input
+          type="url"
+          id="champ-url-api"
+          class="champ-saisie"
+          placeholder="https://script.google.com/macros/s/.../exec"
+        />
+      </div>
+
+      <div class="champ-groupe">
+        <label for="champ-code-secret">Code secret personnel (Code_Secret_API)</label>
+        <input
+          type="password"
+          id="champ-code-secret"
+          class="champ-saisie"
+          placeholder="Ex : K7-XXXXXX (voir onglet Configuration)"
+        />
+        <span class="aide-champ">Visible dans l'onglet « Configuration » de ton Google Sheets.</span>
+      </div>
+
+      <div class="champ-groupe">
+        <label for="champ-cle-tmdb">Clé API TMDB (v3 auth — pour les affiches et infos)</label>
+        <input
+          type="password"
+          id="champ-cle-tmdb"
+          class="champ-saisie"
+          placeholder="Colle ta clé API TMDB (32 caractères)"
+        />
+        <span class="aide-champ">Permet de récupérer automatiquement les pochettes, années et réalisateurs en français.</span>
+      </div>
+
+      <div class="champ-groupe">
+        <label for="champ-chemin-tel">Chemin Android de ton dossier Vidéos sur le Honor 200</label>
+        <input
+          type="text"
+          id="champ-chemin-tel"
+          class="champ-saisie"
+          placeholder="/storage/emulated/0/Movies/Videotheque"
+        />
+        <span class="aide-champ">Permet à VLC de pointer directement vers le bon dossier du téléphone.</span>
+      </div>
+
+      <div class="champ-groupe">
+        <label for="select-lecteur">Lecteur vidéo à lancer</label>
+        <select id="select-lecteur" class="select-retro">
+          <option value="VLC">VLC for Android (Recommandé)</option>
+          <option value="XPLAYER">XPlayer</option>
+        </select>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+        <button type="button" id="btn-fermer-reglages" class="btn btn-secondaire">Fermer</button>
+        <button type="button" id="btn-enregistrer-reglages" class="btn btn-primaire">Enregistrer &amp; Connecter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODALE : FICHE DÉTAILLÉE K7 (JAQUETTE, ÉPISODES, ACTIONS, TMDB)
+       ==================================================================== -->
+  <div id="modale-detail-k7" class="modale-fond masque" role="dialog" aria-modal="true">
+    <div class="modale-boite modale-boite-fiche">
+      <div class="entete-modale-fiche">
+        <div id="detail-k7-badge" class="etiquette-k7">FICHE K7</div>
+        <button type="button" id="btn-fermer-detail-k7" class="btn btn-petit btn-secondaire">Fermer</button>
+      </div>
+      <div id="detail-k7-contenu"></div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODALE : CONFIRMATION D'ACTION (SUPPRESSION / ALERTE DISQUE)
+       ==================================================================== -->
+  <div id="modale-confirmation" class="modale-fond masque" role="dialog" aria-modal="true">
+    <div class="modale-boite">
+      <div id="confirmation-titre" class="etiquette-k7">CONFIRMATION</div>
+      <p id="confirmation-texte" style="font-size: 0.95rem;"></p>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+        <button type="button" id="btn-confirmer-annuler" class="btn btn-secondaire">Annuler</button>
+        <button type="button" id="btn-confirmer-oui" class="btn btn-danger">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARGEMENT AUTOMATIQUE SANS CACHE DES BRIQUES DE L'APPLICATION -->
+  <script>
+    ['api.js', 'tmdb.js', 'accueil.js', 'catalogue.js', 'fichiers.js'].forEach(function (f) {
+      document.write('<script src="' + f + '?v=' + window.__VHS_V + '"><\/script>');
+    });
+  </script>
+</body>
+</html>
