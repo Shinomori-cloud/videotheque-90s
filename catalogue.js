@@ -194,12 +194,14 @@
           const paires = rangee.querySelectorAll('.paire-vhs');
           if (paires.length <= 1) return;
 
-          const pas = paires[1].offsetLeft - paires[0].offsetLeft;
+          const origineLeft = paires[0].offsetLeft;
+          const pas = paires[1].offsetLeft - origineLeft;
           if (pas <= 0) return;
 
           gesteTactile = {
             rangee: rangee,
             paires: paires,
+            origineLeft: origineLeft,
             pas: pas,
             indexDepart: Math.round(rangee.scrollLeft / pas),
             scrollDepart: rangee.scrollLeft,
@@ -252,7 +254,8 @@
           }
           indexCible = Math.max(0, Math.min(g.paires.length - 1, indexCible));
 
-          const cibleLeft = g.paires[indexCible].offsetLeft;
+          // Soustrait origineLeft pour caler exactement sur le bord interne de l'étagère
+          const cibleLeft = g.paires[indexCible].offsetLeft - g.origineLeft;
           g.rangee.scrollTo({ left: cibleLeft, behavior: 'smooth' });
 
           g.rangee._snapTimer = setTimeout(function () {
@@ -363,18 +366,19 @@
     },
 
     /**
-     * Fait défiler une étagère de exactement 20 cassettes (soit 10 paires) sans blocage de snap
+     * Fait défiler une étagère de exactement 20 cassettes (soit 10 paires) bien alignées
      */
     defilerDe20Elements: function (rangee, direction) {
       const paires = rangee.querySelectorAll('.paire-vhs');
       if (paires.length <= 1) return;
 
-      const pasUnePaire = paires[1].offsetLeft - paires[0].offsetLeft;
+      const origineLeft = paires[0].offsetLeft;
+      const pasUnePaire = paires[1].offsetLeft - origineLeft;
       if (pasUnePaire <= 0) return;
 
       const indexActuel = Math.round(rangee.scrollLeft / pasUnePaire);
       const indexCible = Math.max(0, Math.min(paires.length - 1, indexActuel + direction * 10));
-      const positionCible = paires[indexCible].offsetLeft;
+      const positionCible = paires[indexCible].offsetLeft - origineLeft;
 
       if (rangee._snapTimer) {
         clearTimeout(rangee._snapTimer);
