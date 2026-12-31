@@ -2,6 +2,17 @@
  * MODULE VUE ACCUEIL : "LA K7 SURPRISE DU JOUR", COMPTEURS & RAYONS 90'S
  */
 (function () {
+  const ORDRE_RAYONS = [
+    'Films',
+    'Séries',
+    'Télévision',
+    'Dessins animés',
+    'Mangas',
+    'Disney',
+    'Animés US',
+    'VHS'
+  ];
+
   const VueAccueil = {
     idSurpriseActuelle: null,
     uniquementSurTel: false,
@@ -72,13 +83,36 @@
     },
 
     /**
-     * Associe une couleur d'étiquette 90's selon le nom de la catégorie
+     * Associe une couleur d'étiquette 90's selon le nom du rayon
      */
     obtenirClasseBadgeCategorie: function (categorie) {
       const nom = String(categorie || '').toLowerCase();
-      if (nom.indexOf('film') !== -1) return 'badge-cat-films';
-      if (nom.indexOf('série') !== -1 || nom.indexOf('serie') !== -1) return 'badge-cat-series';
+      if (nom.indexOf('film') !== -1 || nom.indexOf('disney') !== -1) return 'badge-cat-films';
+      if (
+        nom.indexOf('série') !== -1 ||
+        nom.indexOf('serie') !== -1 ||
+        nom.indexOf('manga') !== -1 ||
+        nom.indexOf('anim') !== -1 ||
+        nom.indexOf('dessin') !== -1
+      ) {
+        return 'badge-cat-series';
+      }
       return 'badge-cat-tv';
+    },
+
+    /**
+     * Trie les rayons selon l'ordre exact défini pour le Vidéo-Club
+     */
+    trierNomsRayons: function (nomsRayons) {
+      const ordreMinuscule = ORDRE_RAYONS.map(function (r) { return r.toLowerCase(); });
+      return nomsRayons.sort(function (a, b) {
+        const ia = ordreMinuscule.indexOf(String(a || '').trim().toLowerCase());
+        const ib = ordreMinuscule.indexOf(String(b || '').trim().toLowerCase());
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return String(a || '').localeCompare(String(b || ''), 'fr');
+      });
     },
 
     /**
@@ -91,7 +125,7 @@
     },
 
     /**
-     * Affiche la fiche de la K7 tirée au sort et ses boutons d'action directs
+     * Affiche la fiche de la K7 tirée au sort (sans icônes modernes, sans chemin brut ni taille)
      */
     rendreEncartSurprise: function () {
       const zoneContenu = document.getElementById('surprise-contenu');
@@ -101,7 +135,6 @@
 
       const candidats = VueAccueil.obtenirCandidatsSurprise();
 
-      // Cas où aucune vidéo ne correspond encore
       if (candidats.length === 0) {
         VueAccueil.idSurpriseActuelle = null;
         badgeCat.textContent = 'Rayon vide';
@@ -118,7 +151,7 @@
         }
 
         zoneActions.innerHTML =
-          '<button type="button" id="btn-surprise-aller-scan" class="btn btn-primaire">🔌 Aller au Scan &amp; USB</button>';
+          '<button type="button" id="btn-surprise-aller-scan" class="btn btn-primaire">Aller au Scan &amp; USB</button>';
 
         const btnScan = document.getElementById('btn-surprise-aller-scan');
         if (btnScan) {
@@ -129,7 +162,6 @@
         return;
       }
 
-      // Vérifie que la K7 affichée fait toujours partie des candidats valides
       let video = null;
       for (let i = 0; i < candidats.length; i++) {
         if (candidats[i].idVideo === VueAccueil.idSurpriseActuelle) {
@@ -144,45 +176,57 @@
         VueAccueil.idSurpriseActuelle = video.idVideo;
       }
 
-      // Mise à jour du bandeau catégorie
-      badgeCat.textContent = video.categorie || 'Collection';
-      badgeCat.className = 'badge ' + VueAccueil.obtenirClasseBadgeCategorie(video.categorie);
+      const aCatalogue = Boolean(window.VueCatalogue && typeof VueCatalogue.obtenirInfosAffichage === 'function');
+      const infos = aCatalogue
+        ? VueCatalogue.obtenirInfosAffichage(video)
+        : {
+            titre: video.titreNormalise || video.titreAffiche || video.nomFichier,
+            annee: video.annee || '',
+            realisateur: video.realisateur || '',
+            rayon: video.categorie || 'Collection',
+            estDossier: Boolean(video.sousDossier)
+          };
 
-      // Badges de présence Disque / Téléphone
+      badgeCat.textContent = infos.rayon || 'Collection';
+      badgeCat.className = 'badge ' + VueAccueil.obtenirClasseBadgeCategorie(infos.rayon);
+
       let badgesPresenceHtml = '';
       if (video.surTelephone && video.surDisque) {
         badgesPresenceHtml =
-          '<span class="badge badge-tel">📱 Sur le téléphone</span>' +
-          '<span class="badge badge-disque">💾 Aussi sur le disque</span>';
+          '<span class="badge badge-tel">Sur le téléphone</span>' +
+          '<span class="badge badge-disque">Aussi sur le disque</span>';
       } else if (video.surTelephone) {
-        badgesPresenceHtml = '<span class="badge badge-tel">📱 Sur le téléphone</span>';
+        badgesPresenceHtml = '<span class="badge badge-tel">Sur le téléphone</span>';
       } else {
-        badgesPresenceHtml = '<span class="badge badge-disque-seul">💾 Disque dur uniquement</span>';
+        badgesPresenceHtml = '<span class="badge badge-disque-seul">Disque dur uniquement</span>';
       }
 
-      const tailleHtml = video.tailleLisible
-        ? '<span class="badge badge-taille">' + App.echapperHtml(video.tailleLisible) + '</span>'
-        : '';
+      const detailsSousTitre = [];
+      if (infos.annee) detailsSousTitre.push(App.echapperHtml(infos.annee));
+      if (infos.realisateur) detailsSousTitre.push(App.echapperHtml(infos.realisateur));
 
-      const precisionDossier = video.sousDossier
-        ? 'Dossier : ' + App.echapperHtml(video.sousDossier) + ' • ' + App.echapperHtml(video.nomFichier)
-        : 'Fichier : ' + App.echapperHtml(video.nomFichier);
+      if (infos.estDossier && window.VueCatalogue && typeof VueCatalogue.harmoniserNomEpisode === 'function') {
+        detailsSousTitre.push(App.echapperHtml(VueCatalogue.harmoniserNomEpisode(video.nomFichier, infos.titre)));
+      }
+
+      const ligneDetailHtml = detailsSousTitre.length > 0
+        ? '<div class="surprise-dossier">' + detailsSousTitre.join(' • ') + '</div>'
+        : '';
 
       zoneContenu.innerHTML =
         '<div class="ligne-badges" style="margin-bottom: 8px;">' +
           badgesPresenceHtml +
-          tailleHtml +
         '</div>' +
-        '<div class="surprise-titre">' + App.echapperHtml(video.titreAffiche || video.nomFichier) + '</div>' +
-        '<div class="surprise-dossier">' + precisionDossier + '</div>';
+        '<div class="surprise-titre">' + App.echapperHtml(infos.titre) + '</div>' +
+        ligneDetailHtml;
 
-      // Boutons d'action adaptés à l'emplacement de la vidéo
+      const nomLecteur = (App.etat.config.Lecteur_Prefere || 'VLC') === 'XPLAYER' ? 'XPlayer' : 'VLC';
       let boutonsHtml =
-        '<button type="button" id="btn-surprise-lire" class="btn btn-primaire">▶ Lire dans VLC</button>';
+        '<button type="button" id="btn-surprise-lire" class="btn btn-primaire">Lire dans ' + nomLecteur + '</button>';
 
       if (!video.surTelephone && video.surDisque) {
         boutonsHtml +=
-          '<button type="button" id="btn-surprise-copier" class="btn btn-cyan">📥 Copier sur le tel</button>';
+          '<button type="button" id="btn-surprise-copier" class="btn btn-cyan">Copier sur le tel</button>';
       }
 
       zoneActions.innerHTML = boutonsHtml;
@@ -207,40 +251,54 @@
     },
 
     /**
-     * Affiche les 3 cartes de statistiques rapides cliquables
+     * Affiche les 3 cartes de statistiques rapides en nombre de K7 (cohérent avec le Catalogue)
      */
     rendreCompteurs: function () {
       const grille = document.getElementById('grille-stats-accueil');
       if (!grille) return;
 
       const catalogue = App.etat.catalogue || [];
+      const peutGrouper = Boolean(window.VueCatalogue && typeof VueCatalogue.construireGroupesK7 === 'function');
+
+      let nbTotal = 0;
       let nbSurTel = 0;
       let nbDisqueSeul = 0;
 
-      for (let i = 0; i < catalogue.length; i++) {
-        if (catalogue[i].surTelephone) {
-          nbSurTel++;
-        } else if (catalogue[i].surDisque) {
-          nbDisqueSeul++;
+      if (peutGrouper) {
+        nbTotal = VueCatalogue.construireGroupesK7(catalogue).liste.length;
+        nbSurTel = VueCatalogue.construireGroupesK7(
+          catalogue.filter(function (v) { return Boolean(v.surTelephone); })
+        ).liste.length;
+        nbDisqueSeul = VueCatalogue.construireGroupesK7(
+          catalogue.filter(function (v) { return !v.surTelephone && Boolean(v.surDisque); })
+        ).liste.length;
+      } else {
+        nbTotal = catalogue.length;
+        for (let i = 0; i < catalogue.length; i++) {
+          if (catalogue[i].surTelephone) nbSurTel++;
+          else if (catalogue[i].surDisque) nbDisqueSeul++;
         }
       }
 
       grille.innerHTML =
         '<div class="carte-stat" data-filtre-support="TOUS" style="border-top: 6px solid var(--orange-action);">' +
-          '<span class="stat-valeur">' + catalogue.length + '</span>' +
-          '<span class="stat-libelle">📼 Total collection</span>' +
+          '<span class="stat-valeur">' + nbTotal + '</span>' +
+          '<span class="stat-libelle">Total collection (K7)</span>' +
         '</div>' +
         '<div class="carte-stat" data-filtre-support="TEL" style="border-top: 6px solid var(--cyan-succes);">' +
           '<span class="stat-valeur">' + nbSurTel + '</span>' +
-          '<span class="stat-libelle">📱 Sur mon Honor 200</span>' +
+          '<span class="stat-libelle">Sur mon Honor 200</span>' +
         '</div>' +
         '<div class="carte-stat" data-filtre-support="DISQUE_SEUL" style="border-top: 6px solid var(--jaune-arcade);">' +
           '<span class="stat-valeur">' + nbDisqueSeul + '</span>' +
-          '<span class="stat-libelle">💾 Disque dur seul</span>' +
+          '<span class="stat-libelle">Disque dur seul</span>' +
         '</div>';
 
       grille.querySelectorAll('.carte-stat').forEach(function (carte) {
         carte.addEventListener('click', function () {
+          if (App.etat && App.etat.filtresCatalogue) {
+            App.etat.filtresCatalogue.tags = [];
+          }
           App.ouvrirCatalogueFiltre({
             categorie: 'TOUTES',
             support: carte.dataset.filtreSupport
@@ -250,7 +308,7 @@
     },
 
     /**
-     * Affiche les boutons d'accès direct aux catégories (Films, Séries, Journées TV...)
+     * Affiche les boutons d'accès direct aux 8 rayons dans l'ordre exact choisi
      */
     rendreRayons: function () {
       const grille = document.getElementById('grille-rayons-accueil');
@@ -259,27 +317,28 @@
       const catalogue = App.etat.catalogue || [];
       if (catalogue.length === 0) {
         grille.innerHTML =
-          '<div class="aide-champ">Tes rayons (Films, Séries, Journées TV…) apparaîtront automatiquement ici dès ton premier scan.</div>';
+          '<div class="aide-champ">Tes rayons apparaîtront automatiquement ici dès ton premier scan.</div>';
         return;
       }
 
+      const peutGrouper = Boolean(window.VueCatalogue && typeof VueCatalogue.construireGroupesK7 === 'function');
+      const elements = peutGrouper ? VueCatalogue.construireGroupesK7(catalogue).liste : catalogue;
+
       const compteursParCat = {};
-      for (let i = 0; i < catalogue.length; i++) {
-        const cat = catalogue[i].categorie || 'Non classé';
+      for (let i = 0; i < elements.length; i++) {
+        const cat = (peutGrouper ? elements[i].rayon : elements[i].categorie) || 'Non classé';
         compteursParCat[cat] = (compteursParCat[cat] || 0) + 1;
       }
 
-      const categories = Object.keys(compteursParCat).sort(function (a, b) {
-        return a.localeCompare(b, 'fr');
-      });
+      const categories = VueAccueil.trierNomsRayons(Object.keys(compteursParCat));
 
       let html = '';
       categories.forEach(function (cat) {
         const classeCouleur = VueAccueil.obtenirClasseBadgeCategorie(cat);
         html +=
           '<button type="button" class="btn ' + classeCouleur + ' btn-rayon-cat" data-cat="' + App.echapperHtml(cat) + '">' +
-            '<span>📁 ' + App.echapperHtml(cat) + '</span>' +
-            '<span class="badge badge-taille">' + compteursParCat[cat] + '</span>' +
+            '<span>' + App.echapperHtml(cat) + '</span>' +
+            '<span class="badge badge-taille">' + compteursParCat[cat] + ' K7</span>' +
           '</button>';
       });
 
@@ -287,6 +346,9 @@
 
       grille.querySelectorAll('.btn-rayon-cat').forEach(function (bouton) {
         bouton.addEventListener('click', function () {
+          if (App.etat && App.etat.filtresCatalogue) {
+            App.etat.filtresCatalogue.tags = [];
+          }
           App.ouvrirCatalogueFiltre({
             categorie: bouton.dataset.cat,
             support: 'TOUS'
