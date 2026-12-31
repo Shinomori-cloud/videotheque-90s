@@ -88,7 +88,7 @@ body {
 }
 
 /* ==========================================================================
-   EN-TÊTE : ENSEIGNE NÉON CENTRÉE "MEMORY CLUB" & SYNCHRO DISCRÈTE À DROITE
+   EN-TÊTE : ENSEIGNE NÉON CENTRÉE (VITRINE SUR ACCUEIL, COMPACTE AILLEURS)
    ========================================================================== */
 
 .entete-app {
@@ -124,17 +124,21 @@ body {
 }
 
 .entete-interieur {
+  position: relative;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 6px 16px 4px;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  padding: 6px 16px 8px;
+  display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+}
+
+body.vue-accueil-active .entete-interieur {
+  padding: 10px 16px 12px;
 }
 
 .enseigne-spacer {
-  min-width: 0;
+  display: none;
 }
 
 .enseigne-videoclub {
@@ -143,103 +147,115 @@ body {
   justify-content: center;
 }
 
+/* Taille compacte par défaut (Catalogue & Options) */
 .logo-memory-club {
   display: block;
-  height: 108px;
+  height: 74px;
   width: auto;
   max-width: 100%;
   overflow: visible;
-  filter: drop-shadow(0 0 16px rgba(199, 56, 255, 0.38));
+  filter: drop-shadow(0 0 14px rgba(199, 56, 255, 0.38));
+  transition: height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Grand format vitrine sur la page d'Accueil */
+body.vue-accueil-active .logo-memory-club {
+  height: 156px;
+  filter: drop-shadow(0 0 22px rgba(199, 56, 255, 0.48));
+}
+
+/* Synchro ultra-discrète calée en bas à droite sans jamais décaler le logo */
 .actions-entete {
-  justify-self: end;
+  position: absolute;
+  right: 12px;
+  bottom: 6px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
+  gap: 5px;
+  z-index: 2;
 }
 
-/* Micro-LED d'état de connexion (discrète, le texte reste en infobulle) */
+/* Micro-LED d'état de connexion */
 .pastille-etat {
   display: inline-block;
-  width: 9px;
-  height: 9px;
+  width: 7px;
+  height: 7px;
   padding: 0;
   font-size: 0;
   line-height: 0;
   overflow: hidden;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.35);
   background: var(--neon-cyan);
-  box-shadow: 0 0 8px var(--neon-cyan);
+  box-shadow: 0 0 6px var(--neon-cyan);
   flex-shrink: 0;
 }
 
 .pastille-etat.en-ligne {
   background: var(--neon-vert);
   border-color: #d8ffcf;
-  box-shadow: 0 0 7px var(--neon-vert), 0 0 12px rgba(57, 255, 20, 0.5);
+  box-shadow: 0 0 6px var(--neon-vert), 0 0 10px rgba(57, 255, 20, 0.45);
 }
 
 .pastille-etat.hors-ligne {
   background: var(--neon-jaune);
   border-color: #fff3bf;
-  box-shadow: 0 0 7px var(--neon-jaune), 0 0 12px rgba(255, 208, 0, 0.45);
+  box-shadow: 0 0 6px var(--neon-jaune), 0 0 10px rgba(255, 208, 0, 0.4);
 }
 
-/* Bouton Synchro discret placé tout à droite */
+/* Bouton Synchro miniature et très discret */
 .btn-synchro-discret {
   appearance: none;
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.68rem;
+  font-size: 0.58rem;
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: 0.8px;
-  color: rgba(163, 179, 224, 0.85);
-  background: rgba(12, 16, 40, 0.55);
-  border: 1px solid rgba(0, 229, 255, 0.24);
+  letter-spacing: 0.6px;
+  color: rgba(163, 179, 224, 0.65);
+  background: rgba(10, 14, 34, 0.42);
+  border: 1px solid rgba(0, 229, 255, 0.18);
   border-radius: 999px;
-  padding: 5px 10px;
+  padding: 2px 7px;
+  line-height: 1.3;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  gap: 4px;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .btn-synchro-discret:hover:not(:disabled) {
   color: #ffffff;
   background: rgba(0, 229, 255, 0.14);
-  border-color: rgba(0, 229, 255, 0.6);
-  box-shadow: 0 0 10px rgba(0, 229, 255, 0.25);
+  border-color: rgba(0, 229, 255, 0.55);
 }
 
 .btn-synchro-discret:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 @media (max-width: 640px) {
   .entete-interieur {
-    grid-template-columns: 1fr auto;
-    padding: 4px 12px 6px;
-    gap: 8px;
+    padding: 4px 12px 10px;
   }
-  .enseigne-spacer {
-    display: none;
-  }
-  .enseigne-videoclub {
-    justify-content: center;
-    padding-left: 24px;
+  body.vue-accueil-active .entete-interieur {
+    padding: 8px 12px 14px;
   }
   .logo-memory-club {
-    height: 84px;
+    height: 60px;
+  }
+  body.vue-accueil-active .logo-memory-club {
+    height: 120px;
+  }
+  .actions-entete {
+    right: 8px;
+    bottom: 4px;
   }
   .btn-synchro-discret {
-    padding: 4px 8px;
-    font-size: 0.64rem;
+    padding: 2px 6px;
+    font-size: 0.55rem;
   }
 }
 
@@ -1243,7 +1259,7 @@ select.select-retro option {
 
 .zone-notifications {
   position: fixed;
-  top: 124px;
+  top: 96px;
   right: 16px;
   left: 16px;
   max-width: 440px;
