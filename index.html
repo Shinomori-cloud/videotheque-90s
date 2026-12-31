@@ -14,24 +14,27 @@
 </head>
 <body>
 
-  <!-- EN-TÊTE STYLE ENSEIGNE NÉON 90'S -->
+  <!-- EN-TÊTE : ENSEIGNE NÉON DE VIDÉO-CLUB 90'S -->
   <header class="entete-app">
     <div class="bande-vhs"></div>
     <div class="entete-interieur">
-      <div class="bloc-marque">
-        <div class="logo-k7">VHS 90</div>
-        <div>
-          <div class="titre-marque">Mon Vidéo-Club</div>
-          <span class="sous-titre-marque" id="sous-titre-synchro">Catalogue personnel</span>
+      <div class="enseigne-videoclub">
+        <div class="bandes-retro-enseigne" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
         </div>
+        <div class="enseigne-titres">
+          <span class="titre-marque">VIDÉO-CLUB</span>
+          <span class="badge-neon-90">90'S</span>
+        </div>
+        <span class="masque" id="sous-titre-synchro">Catalogue personnel</span>
       </div>
 
       <div class="actions-entete">
-        <span id="pastille-connexion" class="pastille-etat hors-ligne">À configurer</span>
-        <button type="button" id="btn-rafraichir" class="btn btn-petit btn-secondaire" title="Synchroniser avec Google Sheets">
+        <span id="pastille-connexion" class="pastille-etat hors-ligne" title="État de synchronisation">À configurer</span>
+        <button type="button" id="btn-rafraichir" class="btn-console-haut" title="Synchroniser avec Google Sheets">
           Synchro
         </button>
-        <button type="button" id="btn-ouvrir-reglages" class="btn btn-petit btn-jaune" title="Réglages et connexion">
+        <button type="button" id="btn-ouvrir-reglages" class="btn-console-haut btn-console-reglages" title="Réglages et connexion">
           Réglages
         </button>
       </div>
@@ -287,17 +290,20 @@
 
   </main>
 
-  <!-- BARRE DE NAVIGATION BASSE -->
+  <!-- BARRE DE NAVIGATION BASSE : FAÇADE MAGNÉTOSCOPE VHS 90'S -->
   <nav class="barre-nav" aria-label="Navigation principale">
     <div class="barre-nav-interieur">
       <button type="button" id="nav-accueil" class="onglet-nav actif" data-cible="accueil">
-        <span>Accueil</span>
+        <span class="led-touche" aria-hidden="true"></span>
+        <span class="libelle-touche">Accueil</span>
       </button>
       <button type="button" id="nav-catalogue" class="onglet-nav" data-cible="catalogue">
-        <span>Catalogue</span>
+        <span class="led-touche" aria-hidden="true"></span>
+        <span class="libelle-touche">Catalogue</span>
       </button>
       <button type="button" id="nav-fichiers" class="onglet-nav" data-cible="fichiers">
-        <span>Scan &amp; USB</span>
+        <span class="led-touche" aria-hidden="true"></span>
+        <span class="libelle-touche">Scan &amp; USB</span>
       </button>
     </div>
   </nav>
