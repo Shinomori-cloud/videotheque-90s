@@ -1,5 +1,5 @@
 /**
- * MODULE VUE ACCUEIL : "LA K7 SURPRISE DU JOUR", COMPTEURS & RAYONS 90'S
+ * MODULE VUE ACCUEIL : VITRINE "NOUVEAUTÉS" (3 AFFICHES CHIFFONNÉES) & SÉLECTION TEXTE PAR RAYON
  */
 (function () {
   const ORDRE_RAYONS = [
@@ -14,94 +14,72 @@
   ];
 
   const VueAccueil = {
-    idSurpriseActuelle: null,
-    uniquementSurTel: false,
+    clesNouveautes: [],
+    selectionParRayon: {},
+    groupesIndex: {},
 
     /**
-     * Branche les événements de la page d'accueil au démarrage
+     * Branche les clics de la page d'accueil au démarrage
      */
     initialiser: function () {
-      const btnTirer = document.getElementById('btn-tirer-surprise');
-      if (btnTirer) {
-        btnTirer.addEventListener('click', function () {
-          VueAccueil.tirerNouvelleSurprise(true);
+      const btnRelancer = document.getElementById('btn-relancer-vitrine');
+      if (btnRelancer) {
+        btnRelancer.addEventListener('click', function () {
+          VueAccueil.tirerNouvelleVitrine(true);
         });
       }
 
-      const checkTel = document.getElementById('filtre-surprise-tel');
-      if (checkTel) {
-        checkTel.addEventListener('change', function () {
-          VueAccueil.uniquementSurTel = Boolean(checkTel.checked);
-          VueAccueil.tirerNouvelleSurprise(false);
+      const murNouveautes = document.getElementById('mur-nouveautes');
+      if (murNouveautes) {
+        murNouveautes.addEventListener('click', function (e) {
+          const affiche = e.target.closest('[data-ouvrir-k7-accueil]');
+          if (affiche && affiche.dataset.ouvrirK7Accueil) {
+            VueAccueil.ouvrirFicheDepuisAccueil(affiche.dataset.ouvrirK7Accueil);
+          }
+        });
+      }
+
+      const listeCategories = document.getElementById('liste-aleatoire-categories');
+      if (listeCategories) {
+        listeCategories.addEventListener('click', function (e) {
+          const btnRayon = e.target.closest('[data-aller-rayon]');
+          if (btnRayon && btnRayon.dataset.allerRayon) {
+            if (App.etat && App.etat.filtresCatalogue) {
+              App.etat.filtresCatalogue.tags = [];
+            }
+            App.ouvrirCatalogueFiltre({
+              categorie: btnRayon.dataset.allerRayon,
+              support: 'TOUS'
+            });
+            return;
+          }
+
+          const btnTitre = e.target.closest('[data-ouvrir-k7-accueil]');
+          if (btnTitre && btnTitre.dataset.ouvrirK7Accueil) {
+            VueAccueil.ouvrirFicheDepuisAccueil(btnTitre.dataset.ouvrirK7Accueil);
+          }
         });
       }
     },
 
     /**
-     * Retourne la liste des vidéos éligibles au tirage au sort
+     * Ouvre la fiche détaillée d'une K7 depuis l'Accueil même si le Catalogue est filtré
      */
-    obtenirCandidatsSurprise: function () {
-      const catalogue = (window.App && App.etat && App.etat.catalogue) || [];
-      if (!VueAccueil.uniquementSurTel) {
-        return catalogue;
+    ouvrirFicheDepuisAccueil: function (cleGroupe) {
+      const groupe = VueAccueil.groupesIndex[cleGroupe];
+      if (!groupe || !window.VueCatalogue) return;
+
+      if (!VueCatalogue.groupesCourants) {
+        VueCatalogue.groupesCourants = {};
       }
-      return catalogue.filter(function (v) {
-        return Boolean(v.surTelephone);
-      });
+      if (!VueCatalogue.groupesCourants[cleGroupe]) {
+        VueCatalogue.groupesCourants[cleGroupe] = groupe;
+      }
+      VueCatalogue.ouvrirModaleFicheK7(cleGroupe);
     },
 
     /**
-     * Choisit une vidéo au hasard (évite de répéter immédiatement la même K7)
-     */
-    tirerNouvelleSurprise: function (notifierTirage) {
-      const candidats = VueAccueil.obtenirCandidatsSurprise();
-
-      if (candidats.length === 0) {
-        VueAccueil.idSurpriseActuelle = null;
-        VueAccueil.rendreEncartSurprise();
-        if (notifierTirage) {
-          App.notifier(
-            VueAccueil.uniquementSurTel
-              ? 'Aucune vidéo marquée « Sur le téléphone » pour le moment.'
-              : 'Ton catalogue est vide : lance un premier scan pour tirer une K7 !',
-            'alerte'
-          );
-        }
-        return;
-      }
-
-      let bassin = candidats;
-      if (candidats.length > 1 && VueAccueil.idSurpriseActuelle) {
-        bassin = candidats.filter(function (v) {
-          return v.idVideo !== VueAccueil.idSurpriseActuelle;
-        });
-      }
-
-      const indexAleatoire = Math.floor(Math.random() * bassin.length);
-      VueAccueil.idSurpriseActuelle = bassin[indexAleatoire].idVideo;
-      VueAccueil.rendreEncartSurprise();
-    },
-
-    /**
-     * Associe une couleur d'étiquette 90's selon le nom du rayon
-     */
-    obtenirClasseBadgeCategorie: function (categorie) {
-      const nom = String(categorie || '').toLowerCase();
-      if (nom.indexOf('film') !== -1 || nom.indexOf('disney') !== -1) return 'badge-cat-films';
-      if (
-        nom.indexOf('série') !== -1 ||
-        nom.indexOf('serie') !== -1 ||
-        nom.indexOf('manga') !== -1 ||
-        nom.indexOf('anim') !== -1 ||
-        nom.indexOf('dessin') !== -1
-      ) {
-        return 'badge-cat-series';
-      }
-      return 'badge-cat-tv';
-    },
-
-    /**
-     * Trie les rayons selon l'ordre exact défini pour le Vidéo-Club
+     * Trie les noms de rayons selon l'ordre défini pour le Memory Club
      */
     trierNomsRayons: function (nomsRayons) {
       const ordreMinuscule = ORDRE_RAYONS.map(function (r) { return r.toLowerCase(); });
@@ -116,245 +94,223 @@
     },
 
     /**
-     * Redessine toute la vue Accueil
+     * Construit la liste complète des boîtiers K7 à partir du catalogue
+     */
+    obtenirTousLesGroupes: function () {
+      const catalogue = (window.App && App.etat && App.etat.catalogue) || [];
+      if (catalogue.length === 0) {
+        VueAccueil.groupesIndex = {};
+        return [];
+      }
+
+      if (window.VueCatalogue && typeof VueCatalogue.construireGroupesK7 === 'function') {
+        const res = VueCatalogue.construireGroupesK7(catalogue);
+        VueAccueil.groupesIndex = res.map || {};
+        return res.liste || [];
+      }
+
+      const index = {};
+      const liste = catalogue.map(function (v) {
+        const g = {
+          cleGroupe: 'FICHIER__' + v.idVideo,
+          rayon: v.categorie || 'Films',
+          titre: v.titreNormalise || v.titreAffiche || v.nomFichier || 'Sans titre',
+          annee: v.annee || '',
+          afficheUrl: v.afficheUrl || '',
+          videos: [v]
+        };
+        index[g.cleGroupe] = g;
+        return g;
+      });
+      VueAccueil.groupesIndex = index;
+      return liste;
+    },
+
+    /**
+     * Mélange une copie de tableau (Fisher-Yates)
+     */
+    melangerTableau: function (tableau) {
+      const copie = tableau.slice();
+      for (let i = copie.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copie[i];
+        copie[i] = copie[j];
+        copie[j] = tmp;
+      }
+      return copie;
+    },
+
+    /**
+     * Force un nouveau tirage aléatoire des 3 affiches et de la liste par rayon
+     */
+    tirerNouvelleVitrine: function (forcer) {
+      const groupes = VueAccueil.obtenirTousLesGroupes();
+      if (groupes.length === 0) {
+        VueAccueil.clesNouveautes = [];
+        VueAccueil.selectionParRayon = {};
+        VueAccueil.rendreAffichage();
+        return;
+      }
+
+      // 1. Tirage des 3 affiches Nouveautés (priorité aux K7 qui ont une pochette)
+      const avecAffiche = groupes.filter(function (g) {
+        return Boolean(g.afficheUrl);
+      });
+      let bassinAffiches = avecAffiche.length >= 3 ? avecAffiche : groupes;
+
+      if (forcer && bassinAffiches.length > 3 && VueAccueil.clesNouveautes.length > 0) {
+        const autres = bassinAffiches.filter(function (g) {
+          return VueAccueil.clesNouveautes.indexOf(g.cleGroupe) === -1;
+        });
+        if (autres.length >= 3) {
+          bassinAffiches = autres;
+        }
+      }
+
+      const melange = VueAccueil.melangerTableau(bassinAffiches);
+      VueAccueil.clesNouveautes = melange.slice(0, 3).map(function (g) {
+        return g.cleGroupe;
+      });
+
+      // 2. Tirage d'un titre au hasard par catégorie
+      const parRayon = {};
+      for (let i = 0; i < groupes.length; i++) {
+        const g = groupes[i];
+        const r = g.rayon || 'Collection';
+        if (!parRayon[r]) parRayon[r] = [];
+        parRayon[r].push(g);
+      }
+
+      const nouvelleSelection = {};
+      Object.keys(parRayon).forEach(function (rayon) {
+        const candidats = parRayon[rayon];
+        let bassin = candidats;
+        const precedent = VueAccueil.selectionParRayon[rayon];
+        if (forcer && candidats.length > 1 && precedent) {
+          bassin = candidats.filter(function (g) {
+            return g.cleGroupe !== precedent;
+          });
+        }
+        const choisi = bassin[Math.floor(Math.random() * bassin.length)];
+        if (choisi) {
+          nouvelleSelection[rayon] = choisi.cleGroupe;
+        }
+      });
+
+      VueAccueil.selectionParRayon = nouvelleSelection;
+      VueAccueil.rendreAffichage();
+    },
+
+    /**
+     * Point d'entrée appelé par api.js à chaque synchronisation ou chargement
      */
     rendre: function () {
-      VueAccueil.rendreEncartSurprise();
-      VueAccueil.rendreCompteurs();
-      VueAccueil.rendreRayons();
-    },
-
-    /**
-     * Affiche la fiche de la K7 tirée au sort (sans icônes modernes, sans chemin brut ni taille)
-     */
-    rendreEncartSurprise: function () {
-      const zoneContenu = document.getElementById('surprise-contenu');
-      const zoneActions = document.getElementById('zone-action-surprise');
-      const badgeCat = document.getElementById('surprise-categorie-badge');
-      if (!zoneContenu || !zoneActions || !badgeCat) return;
-
-      const candidats = VueAccueil.obtenirCandidatsSurprise();
-
-      if (candidats.length === 0) {
-        VueAccueil.idSurpriseActuelle = null;
-        badgeCat.textContent = 'Rayon vide';
-        badgeCat.className = 'badge badge-taille';
-
-        if (VueAccueil.uniquementSurTel && App.etat.catalogue.length > 0) {
-          zoneContenu.innerHTML =
-            '<div class="surprise-titre">Aucune K7 sur ton téléphone</div>' +
-            '<div class="surprise-dossier">Décoche l’option ci-dessus pour piocher dans ton disque dur, ou scanne le dossier vidéo de ton Honor 200.</div>';
-        } else {
-          zoneContenu.innerHTML =
-            '<div class="surprise-titre">Bienvenue dans ton Vidéo-Club 90’s !</div>' +
-            '<div class="surprise-dossier">Ouvre l’onglet « Scan &amp; USB » en bas de l’écran pour scanner ton disque dur une première fois.</div>';
-        }
-
-        zoneActions.innerHTML =
-          '<button type="button" id="btn-surprise-aller-scan" class="btn btn-primaire">Aller au Scan &amp; USB</button>';
-
-        const btnScan = document.getElementById('btn-surprise-aller-scan');
-        if (btnScan) {
-          btnScan.addEventListener('click', function () {
-            App.naviguerVers('fichiers');
-          });
-        }
+      const groupes = VueAccueil.obtenirTousLesGroupes();
+      if (groupes.length === 0) {
+        VueAccueil.clesNouveautes = [];
+        VueAccueil.selectionParRayon = {};
+        VueAccueil.rendreAffichage();
         return;
       }
 
-      let video = null;
-      for (let i = 0; i < candidats.length; i++) {
-        if (candidats[i].idVideo === VueAccueil.idSurpriseActuelle) {
-          video = candidats[i];
-          break;
-        }
-      }
-
-      if (!video) {
-        const idx = Math.floor(Math.random() * candidats.length);
-        video = candidats[idx];
-        VueAccueil.idSurpriseActuelle = video.idVideo;
-      }
-
-      const aCatalogue = Boolean(window.VueCatalogue && typeof VueCatalogue.obtenirInfosAffichage === 'function');
-      const infos = aCatalogue
-        ? VueCatalogue.obtenirInfosAffichage(video)
-        : {
-            titre: video.titreNormalise || video.titreAffiche || video.nomFichier,
-            annee: video.annee || '',
-            realisateur: video.realisateur || '',
-            rayon: video.categorie || 'Collection',
-            estDossier: Boolean(video.sousDossier)
-          };
-
-      badgeCat.textContent = infos.rayon || 'Collection';
-      badgeCat.className = 'badge ' + VueAccueil.obtenirClasseBadgeCategorie(infos.rayon);
-
-      let badgesPresenceHtml = '';
-      if (video.surTelephone && video.surDisque) {
-        badgesPresenceHtml =
-          '<span class="badge badge-tel">Sur le téléphone</span>' +
-          '<span class="badge badge-disque">Aussi sur le disque</span>';
-      } else if (video.surTelephone) {
-        badgesPresenceHtml = '<span class="badge badge-tel">Sur le téléphone</span>';
-      } else {
-        badgesPresenceHtml = '<span class="badge badge-disque-seul">Disque dur uniquement</span>';
-      }
-
-      const detailsSousTitre = [];
-      if (infos.annee) detailsSousTitre.push(App.echapperHtml(infos.annee));
-      if (infos.realisateur) detailsSousTitre.push(App.echapperHtml(infos.realisateur));
-
-      if (infos.estDossier && window.VueCatalogue && typeof VueCatalogue.harmoniserNomEpisode === 'function') {
-        detailsSousTitre.push(App.echapperHtml(VueCatalogue.harmoniserNomEpisode(video.nomFichier, infos.titre)));
-      }
-
-      const ligneDetailHtml = detailsSousTitre.length > 0
-        ? '<div class="surprise-dossier">' + detailsSousTitre.join(' • ') + '</div>'
-        : '';
-
-      zoneContenu.innerHTML =
-        '<div class="ligne-badges" style="margin-bottom: 8px;">' +
-          badgesPresenceHtml +
-        '</div>' +
-        '<div class="surprise-titre">' + App.echapperHtml(infos.titre) + '</div>' +
-        ligneDetailHtml;
-
-      const nomLecteur = (App.etat.config.Lecteur_Prefere || 'VLC') === 'XPLAYER' ? 'XPlayer' : 'VLC';
-      let boutonsHtml =
-        '<button type="button" id="btn-surprise-lire" class="btn btn-primaire">Lire dans ' + nomLecteur + '</button>';
-
-      if (!video.surTelephone && video.surDisque) {
-        boutonsHtml +=
-          '<button type="button" id="btn-surprise-copier" class="btn btn-cyan">Copier sur le tel</button>';
-      }
-
-      zoneActions.innerHTML = boutonsHtml;
-
-      const btnLire = document.getElementById('btn-surprise-lire');
-      if (btnLire) {
-        btnLire.addEventListener('click', function () {
-          if (window.VueCatalogue && typeof window.VueCatalogue.lancerVideo === 'function') {
-            window.VueCatalogue.lancerVideo(video.idVideo);
-          }
-        });
-      }
-
-      const btnCopier = document.getElementById('btn-surprise-copier');
-      if (btnCopier) {
-        btnCopier.addEventListener('click', function () {
-          if (window.VueFichiers && typeof window.VueFichiers.copierVersTelephone === 'function') {
-            window.VueFichiers.copierVersTelephone(video.idVideo, btnCopier);
-          }
-        });
-      }
-    },
-
-    /**
-     * Affiche les 3 cartes de statistiques rapides en nombre de K7 (cohérent avec le Catalogue)
-     */
-    rendreCompteurs: function () {
-      const grille = document.getElementById('grille-stats-accueil');
-      if (!grille) return;
-
-      const catalogue = App.etat.catalogue || [];
-      const peutGrouper = Boolean(window.VueCatalogue && typeof VueCatalogue.construireGroupesK7 === 'function');
-
-      let nbTotal = 0;
-      let nbSurTel = 0;
-      let nbDisqueSeul = 0;
-
-      if (peutGrouper) {
-        nbTotal = VueCatalogue.construireGroupesK7(catalogue).liste.length;
-        nbSurTel = VueCatalogue.construireGroupesK7(
-          catalogue.filter(function (v) { return Boolean(v.surTelephone); })
-        ).liste.length;
-        nbDisqueSeul = VueCatalogue.construireGroupesK7(
-          catalogue.filter(function (v) { return !v.surTelephone && Boolean(v.surDisque); })
-        ).liste.length;
-      } else {
-        nbTotal = catalogue.length;
-        for (let i = 0; i < catalogue.length; i++) {
-          if (catalogue[i].surTelephone) nbSurTel++;
-          else if (catalogue[i].surDisque) nbDisqueSeul++;
-        }
-      }
-
-      grille.innerHTML =
-        '<div class="carte-stat" data-filtre-support="TOUS" style="border-top: 6px solid var(--orange-action);">' +
-          '<span class="stat-valeur">' + nbTotal + '</span>' +
-          '<span class="stat-libelle">Total collection (K7)</span>' +
-        '</div>' +
-        '<div class="carte-stat" data-filtre-support="TEL" style="border-top: 6px solid var(--cyan-succes);">' +
-          '<span class="stat-valeur">' + nbSurTel + '</span>' +
-          '<span class="stat-libelle">Sur mon Honor 200</span>' +
-        '</div>' +
-        '<div class="carte-stat" data-filtre-support="DISQUE_SEUL" style="border-top: 6px solid var(--jaune-arcade);">' +
-          '<span class="stat-valeur">' + nbDisqueSeul + '</span>' +
-          '<span class="stat-libelle">Disque dur seul</span>' +
-        '</div>';
-
-      grille.querySelectorAll('.carte-stat').forEach(function (carte) {
-        carte.addEventListener('click', function () {
-          if (App.etat && App.etat.filtresCatalogue) {
-            App.etat.filtresCatalogue.tags = [];
-          }
-          App.ouvrirCatalogueFiltre({
-            categorie: 'TOUTES',
-            support: carte.dataset.filtreSupport
-          });
-        });
+      // Conserve le tirage en cours s'il est toujours valide, sinon effectue le premier tirage
+      const nouveautesValides = VueAccueil.clesNouveautes.filter(function (cle) {
+        return Boolean(VueAccueil.groupesIndex[cle]);
       });
+
+      if (nouveautesValides.length === 0 || Object.keys(VueAccueil.selectionParRayon).length === 0) {
+        VueAccueil.tirerNouvelleVitrine(false);
+      } else {
+        VueAccueil.clesNouveautes = nouveautesValides;
+        VueAccueil.rendreAffichage();
+      }
     },
 
     /**
-     * Affiche les boutons d'accès direct aux 8 rayons dans l'ordre exact choisi
+     * Dessine le mur des 3 affiches chiffonnées et la liste texte par rayon
      */
-    rendreRayons: function () {
-      const grille = document.getElementById('grille-rayons-accueil');
-      if (!grille) return;
+    rendreAffichage: function () {
+      VueAccueil.rendreMurNouveautes();
+      VueAccueil.rendreListeParRayon();
+    },
 
-      const catalogue = App.etat.catalogue || [];
-      if (catalogue.length === 0) {
-        grille.innerHTML =
-          '<div class="aide-champ">Tes rayons apparaîtront automatiquement ici dès ton premier scan.</div>';
+    rendreMurNouveautes: function () {
+      const mur = document.getElementById('mur-nouveautes');
+      if (!mur) return;
+
+      if (VueAccueil.clesNouveautes.length === 0) {
+        mur.innerHTML =
+          '<div class="etat-vide" style="width: 100%;">' +
+            '<div style="font-weight: 900;">Aucune affiche à exposer pour le moment</div>' +
+            '<p class="aide-champ">Ouvre « Options » puis « Mise à jour » pour scanner ta collection.</p>' +
+          '</div>';
         return;
       }
 
-      const peutGrouper = Boolean(window.VueCatalogue && typeof VueCatalogue.construireGroupesK7 === 'function');
-      const elements = peutGrouper ? VueCatalogue.construireGroupesK7(catalogue).liste : catalogue;
+      const cartesHtml = VueAccueil.clesNouveautes.map(function (cle, index) {
+        const k7 = VueAccueil.groupesIndex[cle];
+        if (!k7) return '';
 
-      const compteursParCat = {};
-      for (let i = 0; i < elements.length; i++) {
-        const cat = (peutGrouper ? elements[i].rayon : elements[i].categorie) || 'Non classé';
-        compteursParCat[cat] = (compteursParCat[cat] || 0) + 1;
+        const visuel = k7.afficheUrl
+          ? '<img src="' + App.echapperHtml(k7.afficheUrl) + '" alt="' + App.echapperHtml(k7.titre) + '" loading="lazy" />'
+          : '<div class="affiche-sans-img"><span>' + App.echapperHtml(k7.titre) + '</span></div>';
+
+        const sousInfo = k7.annee
+          ? App.echapperHtml(k7.rayon + ' • ' + k7.annee)
+          : App.echapperHtml(k7.rayon);
+
+        return (
+          '<button type="button" class="affiche-nouveaute affiche-pos-' + (index + 1) + '" data-ouvrir-k7-accueil="' + App.echapperHtml(k7.cleGroupe) + '">' +
+            '<span class="scotch-affiche" aria-hidden="true"></span>' +
+            '<div class="affiche-papier">' +
+              visuel +
+              '<div class="effet-chiffonne" aria-hidden="true"></div>' +
+            '</div>' +
+            '<div class="legende-affiche-nouveaute">' +
+              '<span class="titre-affiche-nouveaute">' + App.echapperHtml(k7.titre) + '</span>' +
+              '<span class="meta-affiche-nouveaute">' + sousInfo + '</span>' +
+            '</div>' +
+          '</button>'
+        );
+      });
+
+      mur.innerHTML = cartesHtml.join('');
+    },
+
+    rendreListeParRayon: function () {
+      const liste = document.getElementById('liste-aleatoire-categories');
+      if (!liste) return;
+
+      const rayons = VueAccueil.trierNomsRayons(Object.keys(VueAccueil.selectionParRayon));
+      if (rayons.length === 0) {
+        liste.innerHTML =
+          '<li class="aide-champ">Ta sélection par rayon apparaîtra ici dès ton premier scan.</li>';
+        return;
       }
 
-      const categories = VueAccueil.trierNomsRayons(Object.keys(compteursParCat));
+      const lignesHtml = rayons.map(function (rayon) {
+        const cle = VueAccueil.selectionParRayon[rayon];
+        const k7 = VueAccueil.groupesIndex[cle];
+        if (!k7) return '';
 
-      let html = '';
-      categories.forEach(function (cat) {
-        const classeCouleur = VueAccueil.obtenirClasseBadgeCategorie(cat);
-        html +=
-          '<button type="button" class="btn ' + classeCouleur + ' btn-rayon-cat" data-cat="' + App.echapperHtml(cat) + '">' +
-            '<span>' + App.echapperHtml(cat) + '</span>' +
-            '<span class="badge badge-taille">' + compteursParCat[cat] + ' K7</span>' +
-          '</button>';
+        const anneeTxt = k7.annee
+          ? '<span class="annee-ligne-rayon">(' + App.echapperHtml(k7.annee) + ')</span>'
+          : '';
+
+        return (
+          '<li class="ligne-rayon-aleatoire">' +
+            '<button type="button" class="nom-categorie-liste" data-aller-rayon="' + App.echapperHtml(rayon) + '">' +
+              App.echapperHtml(rayon) +
+            '</button>' +
+            '<span class="separateur-ligne-rayon" aria-hidden="true"></span>' +
+            '<button type="button" class="titre-aleatoire-liste" data-ouvrir-k7-accueil="' + App.echapperHtml(k7.cleGroupe) + '">' +
+              App.echapperHtml(k7.titre) + ' ' + anneeTxt +
+            '</button>' +
+          '</li>'
+        );
       });
 
-      grille.innerHTML = html;
-
-      grille.querySelectorAll('.btn-rayon-cat').forEach(function (bouton) {
-        bouton.addEventListener('click', function () {
-          if (App.etat && App.etat.filtresCatalogue) {
-            App.etat.filtresCatalogue.tags = [];
-          }
-          App.ouvrirCatalogueFiltre({
-            categorie: bouton.dataset.cat,
-            support: 'TOUS'
-          });
-        });
-      });
+      liste.innerHTML = lignesHtml.join('');
     }
   };
 
