@@ -42,6 +42,12 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Verrouillage complet du scroll de la page derrière une pop-up ouverte */
+html.modale-ouverte,
+body.modale-ouverte {
+  overflow: hidden !important;
+}
+
 /* Effet mur de briques nocturne + lueur néon diffuse */
 body {
   font-family: 'Trebuchet MS', 'Segoe UI', Verdana, sans-serif;
@@ -241,7 +247,7 @@ body {
 }
 
 /* ==========================================================================
-   BARRE DE NAVIGATION BASSE (TUBES NÉON)
+   BARRE DE NAVIGATION BASSE (TUBES NÉON SANS ICÔNES MODERNES)
    ========================================================================== */
 
 .barre-nav {
@@ -271,22 +277,17 @@ body {
   color: var(--texte-secondaire);
   border: 1.5px solid rgba(0, 229, 255, 0.35);
   border-radius: 8px;
-  padding: 7px 6px;
+  padding: 10px 8px;
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.8px;
   cursor: pointer;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
   transition: all 0.15s ease;
-}
-
-.onglet-nav .icone-nav {
-  font-size: 1.1rem;
 }
 
 .onglet-nav.actif {
@@ -426,7 +427,7 @@ body {
 }
 
 /* ==========================================================================
-   CATALOGUE : RECHERCHE, FILTRES & JAQUETTES NÉON
+   CATALOGUE : RECHERCHE & FILTRES EN LISTES DÉROULANTES (MULTI-TAGS)
    ========================================================================== */
 
 .panneau-filtres {
@@ -444,6 +445,13 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.ligne-filtres-deroulants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  align-items: stretch;
 }
 
 .champ-saisie,
@@ -470,6 +478,119 @@ body {
 
 .champ-recherche {
   flex: 1 1 220px;
+}
+
+/* Menu déroulant personnalisé à cases à cocher pour les #Tags */
+.dropdown-tags {
+  position: relative;
+  display: flex;
+}
+
+.btn-dropdown-tags {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.btn-dropdown-tags::after {
+  content: '▾';
+  font-size: 0.85rem;
+  color: var(--neon-cyan);
+  flex-shrink: 0;
+}
+
+.panneau-dropdown-tags {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 240px;
+  z-index: 45;
+  background: rgba(7, 10, 28, 0.98);
+  border: 1.5px solid var(--neon-cyan);
+  border-radius: 8px;
+  box-shadow: var(--glow-cyan), 0 14px 30px rgba(0, 0, 0, 0.88);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.entete-dropdown-tags {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgba(0, 229, 255, 0.28);
+  font-size: 0.74rem;
+  color: var(--texte-secondaire);
+}
+
+.lien-effacer-tags {
+  appearance: none;
+  background: none;
+  border: none;
+  color: var(--neon-magenta);
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.74rem;
+  font-weight: 900;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.liste-options-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--neon-cyan) rgba(4, 6, 16, 0.8);
+}
+
+.option-tag-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.8rem;
+  color: var(--texte-principal);
+  transition: background 0.12s ease;
+}
+
+.option-tag-check:hover {
+  background: rgba(0, 229, 255, 0.12);
+}
+
+.option-tag-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--neon-magenta);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.option-tag-nom {
+  flex: 1;
+  font-weight: 700;
+}
+
+.option-tag-compte {
+  font-size: 0.72rem;
+  color: var(--neon-cyan);
+  background: rgba(0, 229, 255, 0.12);
+  padding: 1px 6px;
+  border-radius: 999px;
 }
 
 .groupe-puces {
@@ -500,7 +621,7 @@ body {
   text-shadow: 0 0 6px var(--neon-cyan);
 }
 
-/* Grille de cartes vidéo */
+/* Grille de cartes vidéo (Vue Liste) */
 .grille-catalogue {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -520,24 +641,6 @@ body {
 .carte-video:hover {
   border-color: var(--neon-magenta);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65), var(--glow-magenta);
-}
-
-/* Tranche néon façon dos de cassette VHS */
-.tranche-k7 {
-  width: 10px;
-  flex-shrink: 0;
-  background: linear-gradient(180deg, var(--neon-cyan), var(--neon-magenta));
-  box-shadow: 2px 0 10px rgba(0, 229, 255, 0.45);
-}
-
-.tranche-k7.sur-tel {
-  background: linear-gradient(180deg, var(--neon-vert), var(--neon-cyan));
-  box-shadow: 2px 0 10px rgba(57, 255, 20, 0.45);
-}
-
-.tranche-k7.disque-seul {
-  background: linear-gradient(180deg, var(--neon-jaune), var(--neon-rouge));
-  box-shadow: 2px 0 10px rgba(255, 208, 0, 0.45);
 }
 
 .corps-carte-video {
@@ -560,10 +663,10 @@ body {
 
 .chemin-video {
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   color: var(--texte-secondaire);
   margin-top: 5px;
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .ligne-badges {
@@ -765,19 +868,20 @@ body {
 }
 
 /* ==========================================================================
-   MODALES & NOTIFICATIONS NÉON
+   MODALES (SCROLL ISOLÉ SANS BOUGER L'ARRIÈRE-PLAN) & NOTIFICATIONS
    ========================================================================== */
 
 .modale-fond {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(3, 5, 16, 0.82);
+  background: rgba(3, 5, 16, 0.84);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
+  overscroll-behavior: contain;
 }
 
 .modale-boite {
@@ -787,12 +891,61 @@ body {
   box-shadow: var(--glow-cyan), 0 12px 32px rgba(0, 0, 0, 0.75);
   width: 100%;
   max-width: 480px;
-  max-height: 90vh;
+  max-height: 88vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+/* Modale Fiche K7 : en-tête fixe et corps interne défilant sans écrasement */
+.modale-boite-fiche {
+  max-width: 580px;
+  max-height: 88vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.entete-modale-fiche {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.25);
+}
+
+#detail-k7-contenu {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--neon-cyan) rgba(4, 6, 16, 0.85);
+}
+
+#detail-k7-contenu::-webkit-scrollbar {
+  width: 7px;
+}
+
+#detail-k7-contenu::-webkit-scrollbar-track {
+  background: rgba(4, 6, 16, 0.85);
+  border-radius: 999px;
+}
+
+#detail-k7-contenu::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--neon-cyan), var(--neon-magenta));
+  border-radius: 999px;
 }
 
 .champ-groupe {
@@ -876,37 +1029,8 @@ body {
 }
 
 /* ==========================================================================
-   BARRE DE #TAGS & ÉTAGÈRES DÉFILABLES DU VIDÉO-CLUB (BOÎTIERS K7 RÉALISTES)
+   ÉTAGÈRES DÉFILABLES DU VIDÉO-CLUB (BOÎTIERS K7 RÉALISTES)
    ========================================================================== */
-
-.barre-tags-catalogue {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 7px;
-  overflow-x: auto;
-  padding: 6px 2px 4px;
-  margin-top: 6px;
-  border-top: 1px dashed rgba(0, 229, 255, 0.22);
-  scrollbar-width: thin;
-  scrollbar-color: var(--neon-magenta) rgba(5, 8, 22, 0.6);
-}
-
-.puce-filtre.puce-tag {
-  flex-shrink: 0;
-  font-size: 0.74rem;
-  padding: 4px 10px;
-  border-color: rgba(255, 34, 184, 0.45);
-  color: #ffd6f3;
-  background: rgba(255, 34, 184, 0.08);
-}
-
-.puce-filtre.puce-tag.actif {
-  background: rgba(255, 34, 184, 0.28);
-  border-color: var(--neon-magenta);
-  color: #ffffff;
-  box-shadow: var(--glow-magenta);
-  text-shadow: 0 0 6px var(--neon-magenta);
-}
 
 .conteneur-rayons-vhs {
   display: flex;
@@ -1163,7 +1287,7 @@ body {
   width: 100%;
   height: 100%;
   background: #0b0c10;
-  border-radius: 2px 2px 2px 2px;
+  border-radius: 2px;
   overflow: hidden;
   display: flex;
   box-shadow:
@@ -1310,7 +1434,7 @@ body {
   background-repeat: no-repeat;
 }
 
-/* Infos de support (Disque / Tél) et nombre d'épisodes placées dans l'encart sous l'affiche */
+/* Infos de support (Disque / Téléphone) et nombre d'épisodes placées dans l'encart sous l'affiche */
 .vhs-infos-encart {
   display: flex;
   flex-wrap: wrap;
@@ -1406,8 +1530,15 @@ body {
 }
 
 /* ==========================================================================
-   MODALE FICHE K7 : ÉDITEUR DE POCHETTE (DISQUE / TMDB) & DOSSIERS DE SAISONS
+   MODALE FICHE K7 : ÉDITEUR DE POCHETTE & DOSSIERS DE SAISONS SANS ÉCRASEMENT
    ========================================================================== */
+
+.resume-haut-modale-k7 {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  flex-shrink: 0;
+}
 
 .modale-apercu-pochette {
   width: 96px;
@@ -1440,10 +1571,10 @@ body {
   border: 1px solid rgba(0, 229, 255, 0.35);
   border-radius: 8px;
   padding: 12px;
-  margin-bottom: 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .grille-candidats-tmdb {
@@ -1452,6 +1583,7 @@ body {
   gap: 10px;
   max-height: 260px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px 2px;
 }
 
@@ -1509,17 +1641,16 @@ body {
   color: var(--neon-cyan);
 }
 
-/* Liste des sous-dossiers (Saisons) et épisodes dans la modale Fiche K7 */
+/* Liste des sous-dossiers (Saisons) et épisodes : chaque élément garde sa taille réelle */
 .liste-episodes-modale {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 44vh;
-  overflow-y: auto;
-  padding-right: 4px;
+  flex-shrink: 0;
 }
 
 .bloc-saison-k7 {
+  flex-shrink: 0;
   border: 1px solid rgba(0, 229, 255, 0.35);
   border-radius: 8px;
   background: rgba(8, 12, 30, 0.9);
@@ -1529,10 +1660,11 @@ body {
 .entete-saison-k7 {
   appearance: none;
   width: 100%;
+  min-height: 44px;
   background: linear-gradient(90deg, rgba(0, 229, 255, 0.14), rgba(255, 34, 184, 0.1));
   border: none;
   color: #ffffff;
-  padding: 10px 12px;
+  padding: 11px 14px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1553,16 +1685,34 @@ body {
 .saison-nom {
   font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
   font-weight: 800;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
+  line-height: 1.3;
   color: #ffffff;
 }
 
 .saison-compteur {
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   font-weight: 900;
   color: var(--neon-cyan);
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icone-chevron-saison {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 229, 255, 0.5);
+  background: rgba(5, 8, 22, 0.85);
+  color: #ffffff;
+  font-size: 0.82rem;
+  line-height: 1;
 }
 
 .corps-saison-k7 {
@@ -1573,6 +1723,7 @@ body {
 }
 
 .ligne-episode-k7 {
+  flex-shrink: 0;
   background: rgba(5, 8, 22, 0.92);
   border: 1px solid rgba(0, 229, 255, 0.25);
   border-radius: 7px;
