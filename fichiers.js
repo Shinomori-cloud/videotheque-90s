@@ -33,6 +33,7 @@
         const inpDisque = document.createElement('input');
         inpDisque.type = 'file';
         inpDisque.multiple = true;
+        inpDisque.accept = ACCEPT_VIDEO_ANDROID;
         inpDisque.className = 'masque';
         document.body.appendChild(inpDisque);
 
@@ -49,6 +50,7 @@
         const inpTel = document.createElement('input');
         inpTel.type = 'file';
         inpTel.multiple = true;
+        inpTel.accept = ACCEPT_VIDEO_ANDROID;
         inpTel.className = 'masque';
         document.body.appendChild(inpTel);
 
@@ -210,17 +212,10 @@
     },
 
     /**
-     * Formate une taille en octets en Mo ou Go
+     * Désactive le formatage lisible des tailles de fichiers dans l'interface
      */
-    formaterTaille: function (octets) {
-      const val = Number(octets) || 0;
-      if (val <= 0) return '0 Mo';
-      const unGo = 1024 * 1024 * 1024;
-      const unMo = 1024 * 1024;
-      if (val >= unGo) {
-        return (val / unGo).toFixed(2).replace('.', ',') + ' Go';
-      }
-      return Math.max(1, Math.round(val / unMo)) + ' Mo';
+    formaterTaille: function () {
+      return '';
     },
 
     /**
@@ -429,7 +424,7 @@
             sousDossier: classement.sousDossier,
             cheminRelatif: nouveauxSegments.join('/'),
             tailleOctets: fichier.size,
-            tailleLisible: VueFichiers.formaterTaille(fichier.size),
+            tailleLisible: '',
             dateFichier: VueFichiers.formaterDateFichier(fichier.lastModified)
           });
 
@@ -517,7 +512,7 @@
             sousDossier: classement.sousDossier,
             cheminRelatif: segmentsRelatifs.join('/'),
             tailleOctets: f.size,
-            tailleLisible: VueFichiers.formaterTaille(f.size),
+            tailleLisible: '',
             dateFichier: VueFichiers.formaterDateFichier(f.lastModified)
           });
         }
@@ -653,7 +648,7 @@
 
         const dossierTel = App.etat.config.Chemin_Base_Telephone || '/storage/emulated/0/Movies/Videotheque';
         const valide = await App.demanderConfirmation({
-          titre: '📥 COPIER SUR TON HONOR 200',
+          titre: 'COPIER SUR TON HONOR 200',
           texte:
             'Android empêche les pages web d’écrire directement un film sur le téléphone. ' +
             'Le nom du fichier (« ' + video.nomFichier + ' ») vient d’être copié. ' +
@@ -684,9 +679,9 @@
       // Mode natif direct (PC / navigateurs compatibles showDirectoryPicker)
       if (!App.etat.dossierDisqueHandle || !App.etat.dossierTelHandle) {
         const pret = await App.demanderConfirmation({
-          titre: '🔌 PRÉPARATION DU TRANSFERT USB -> TEL',
+          titre: 'PRÉPARATION DU TRANSFERT USB -> TEL',
           texte:
-            'Pour copier « ' + (video.titreAffiche || video.nomFichier) + ' » (' + (video.tailleLisible || '') + '), ' +
+            'Pour copier « ' + (video.titreAffiche || video.nomFichier) + ' », ' +
             'sélectionne le dossier du disque USB et le dossier vidéo de destination.',
           libelleConfirmer: 'Choisir les dossiers',
           classeBouton: 'btn-primaire'
@@ -760,7 +755,7 @@
               true,
               'Copie en cours (' + pct + ' %) — ' + (video.titreAffiche || video.nomFichier),
               pct,
-              VueFichiers.formaterTaille(octetsCopies) + ' sur ' + VueFichiers.formaterTaille(tailleTotale)
+              'Avancement du transfert : ' + pct + ' %'
             );
             dernierRafraichissement = maintenant;
           }
@@ -821,7 +816,7 @@
           : 'ATTENTION : cette vidéo n’est PAS enregistrée sur ton disque dur !';
 
         const valide = await App.demanderConfirmation({
-          titre: '🗑️ RETIRER DU HONOR 200',
+          titre: 'RETIRER DU HONOR 200',
           texte:
             'Android bloque la suppression directe depuis une page web. ' +
             'Supprime « ' + video.nomFichier + ' » (nom copié) dans « ' + dossierTel + ' » via l’appli Fichiers, puis confirme ici. ' +
@@ -855,7 +850,7 @@
         : 'ATTENTION : cette vidéo n’est PAS marquée comme présente sur ton disque dur externe !';
 
       const confirmer = await App.demanderConfirmation({
-        titre: '🗑️ RETIRER DU TÉLÉPHONE',
+        titre: 'RETIRER DU TÉLÉPHONE',
         texte: 'Supprimer « ' + (video.titreAffiche || video.nomFichier) + ' » ? ' + avertissementSecurite,
         libelleConfirmer: 'Supprimer du téléphone',
         classeBouton: 'btn-danger'
