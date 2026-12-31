@@ -1935,7 +1935,7 @@ select.select-retro option {
   flex-shrink: 0;
 }
 
-/* Rangée horizontale aimantée 2 par 2 */
+/* Rangée horizontale aimantée par paires */
 .rangee-cassettes {
   display: flex;
   flex-wrap: nowrap;
@@ -1963,14 +1963,13 @@ select.select-retro option {
   border-radius: 999px;
 }
 
-/* Paire de 2 cassettes : unité de défilement et de snap tactile */
+/* Paire de 2 cassettes : sans scroll-snap-stop pour ne pas bloquer le saut de 20 K7 */
 .paire-vhs {
   display: flex;
   flex-wrap: nowrap;
   gap: 14px;
   flex-shrink: 0;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
 }
 
 .planche-etagere {
@@ -2315,14 +2314,14 @@ select.select-retro option {
 }
 
 /* ==========================================================================
-   TUILES D'INFOS COMPACTES & SCROLLABLES SOUS LES AFFICHES VHS
+   TUILES D'INFOS COMPACTES & SCROLLABLES SOUS LES AFFICHES VHS (SANS TAGS)
    ========================================================================== */
 
 .vhs-legende {
   background: rgba(8, 12, 32, 0.92);
   border: 1px solid rgba(0, 229, 255, 0.24);
   border-radius: 7px;
-  padding: 6px 7px;
+  padding: 5px 6px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2330,15 +2329,15 @@ select.select-retro option {
   flex: 1;
 }
 
-/* Zone d'informations à hauteur réduite, scrollable si beaucoup de tags/infos */
+/* Zone d'informations ultra-compacte, scrollable si elle dépasse */
 .vhs-legende-scroll {
-  max-height: 58px;
+  max-height: 46px;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   padding-right: 2px;
   scrollbar-width: thin;
   scrollbar-color: rgba(0, 229, 255, 0.5) transparent;
@@ -2359,29 +2358,6 @@ select.select-retro option {
   font-weight: 700;
   color: var(--neon-cyan);
   line-height: 1.25;
-}
-
-.vhs-ligne-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-}
-
-.vhs-mini-tag {
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 0.58rem;
-  font-weight: 900;
-  color: #ffd6f3;
-  background: rgba(255, 34, 184, 0.14);
-  border: 1px solid rgba(255, 34, 184, 0.4);
-  border-radius: 4px;
-  padding: 1px 4px;
-  line-height: 1.2;
-  cursor: pointer;
-}
-
-.vhs-mini-tag:hover {
-  background: rgba(255, 34, 184, 0.32);
 }
 
 .vhs-infos-encart {
