@@ -1010,133 +1010,118 @@ body {
 }
 
 /* ==========================================================================
-   BOÎTIER VHS PLASTIQUE NOIR 3D HAUTE FIDÉLITÉ (SANS LIGNE JAUNE, REFLET VINYLE)
+   BOÎTIER VHS DE FACE : JAQUETTE ENROULÉE À GAUCHE & FLANC DROIT À ENCOCHES
    ========================================================================== */
 
 .vhs-scene-3d {
   position: relative;
   width: 100%;
-  perspective: 820px;
-  padding: 4px 10px 6px 2px;
+  padding: 0 10px 6px 0;
 }
 
 .vhs-boite-3d {
   position: relative;
   width: 100%;
-  transform-style: preserve-3d;
-  transform: rotateY(-13deg) rotateX(2.5deg);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.2s ease;
 }
 
 .boitier-vhs:hover .vhs-boite-3d {
-  transform: rotateY(-6deg) rotateX(1deg) translateY(-6px);
+  transform: translateY(-5px);
 }
 
-/* Ombre réaliste projetée sur la planche de l'étagère */
+/* Ombre posée sous le boîtier sur la planche de l'étagère */
 .vhs-ombre-portee {
   position: absolute;
-  left: 6px;
-  right: 4px;
+  left: 4px;
+  right: 2px;
   bottom: 0;
-  height: 12px;
+  height: 10px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 78%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.4) 55%, transparent 78%);
   filter: blur(3px);
   pointer-events: none;
-  transition: transform 0.24s ease, opacity 0.24s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
 .boitier-vhs:hover .vhs-ombre-portee {
-  transform: scale(0.92);
-  opacity: 0.72;
+  transform: scale(0.93);
+  opacity: 0.7;
 }
 
-/* Tranche supérieure moulée du boîtier VHS (lèvres plastiques + gorge creusée au centre) */
+/* Suppression de la tranche du dessus (boîtier vu de face) */
 .vhs-tranche-haut {
-  position: absolute;
-  top: -7px;
-  left: 4px;
-  right: -7px;
-  height: 8px;
-  transform-origin: bottom left;
-  transform: skewX(-51deg);
-  background: linear-gradient(
-    180deg,
-    #353942 0%,
-    #14161b 20%,
-    #040507 48%,
-    #0f1116 74%,
-    #2d313a 100%
-  );
-  border-top: 1px solid rgba(255, 255, 255, 0.26);
-  border-radius: 2px 2px 0 0;
-  z-index: 1;
+  display: none;
 }
 
-/* Tranche droite d'ouverture du boîtier plastique noir brillant (comme sur ta photo) */
+/* Flanc droit du boîtier plastique noir avec encoches d'ouverture au milieu */
 .vhs-tranche-droite {
   position: absolute;
-  top: 0;
-  bottom: 1px;
-  right: -13px;
-  width: 14px;
-  transform-origin: top left;
-  transform: rotateY(68deg);
+  top: 2px;
+  bottom: 2px;
+  right: -10px;
+  width: 10px;
   background:
-    /* Reflet brillant vertical sur le plastique noir poli */
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.16) 0%,
-      rgba(255, 255, 255, 0.04) 22%,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.03) 25%,
       rgba(0, 0, 0, 0.35) 55%,
-      rgba(255, 255, 255, 0.07) 85%,
-      rgba(0, 0, 0, 0.6) 100%
+      rgba(255, 255, 255, 0.05) 85%,
+      rgba(0, 0, 0, 0.55) 100%
     ),
-    /* Gorge centrale d'ouverture entre les 2 coques du boîtier */
     linear-gradient(
       90deg,
-      #272a32 0%,
-      #13151a 24%,
-      #030406 46%,
-      #030406 56%,
-      #181b22 78%,
-      #2f333d 100%
+      #06070a 0%,
+      #242832 28%,
+      #040507 52%,
+      #1c2029 78%,
+      #2d323e 100%
     );
-  border-right: 1px solid rgba(255, 255, 255, 0.2);
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
-  border-bottom: 1px solid #000000;
+  border-top: 1px solid #2f333f;
+  border-right: 1px solid #383d4a;
+  border-bottom: 1px solid #050608;
   border-radius: 0 3px 3px 0;
+  box-shadow: 3px 4px 10px rgba(0, 0, 0, 0.8);
   z-index: 2;
 }
 
-/* Encoche moulée d'ouverture ("OPEN") au milieu de la tranche droite */
+/* Encoches striées moulées au centre du côté droit */
 .vhs-tranche-droite::after {
   content: '';
   position: absolute;
-  left: 3px;
-  right: 3px;
-  top: 41%;
-  height: 18%;
+  left: 1px;
+  right: 1px;
+  top: 40%;
+  height: 20%;
   border-radius: 2px;
-  background: linear-gradient(180deg, #020203, #12141a 50%, #020203);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.15),
-    0 1px 0 rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background:
+    repeating-linear-gradient(
+      180deg,
+      #030406 0px,
+      #030406 3px,
+      #1f232d 3px,
+      #1f232d 5px
+    );
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.92);
 }
 
-/* Coque avant en polypropylène noir moulé (lèvres noires visibles en haut, bas et charnière) */
+/* Coque noire visible uniquement en haut (7px), à droite (4px) et en bas (7px) : 0 bordure à gauche */
 .vhs-face-avant {
   position: relative;
   z-index: 3;
   width: 100%;
   aspect-ratio: 2 / 3.08;
   background: linear-gradient(145deg, #252830 0%, #121419 45%, #07080b 100%);
-  border-radius: 4px 3px 3px 4px;
-  /* Lèvres plastiques noires qui dépassent en haut (7px), en bas (7px) et sur la charnière gauche (8px) */
-  padding: 7px 2px 7px 8px;
-  border: 1px solid #323640;
+  border-radius: 3px;
+  padding: 7px 4px 7px 0;
+  border-top: 1px solid #343842;
+  border-right: 1px solid #282c35;
+  border-bottom: 1px solid #14161c;
+  border-left: none;
   box-shadow:
-    inset 1px 1px 2px rgba(255, 255, 255, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.24),
     inset 0 -2px 3px rgba(0, 0, 0, 0.95),
     -3px 6px 14px rgba(0, 0, 0, 0.75);
   display: flex;
@@ -1147,43 +1132,43 @@ body {
 .boitier-vhs:hover .vhs-face-avant {
   border-color: rgba(0, 229, 255, 0.65);
   box-shadow:
-    inset 1px 1px 2px rgba(255, 255, 255, 0.35),
+    inset 0 1px 2px rgba(255, 255, 255, 0.35),
     inset 0 -2px 3px rgba(0, 0, 0, 0.95),
     0 0 16px rgba(0, 229, 255, 0.28);
 }
 
-/* Bourrelet arrondi noir de la charnière gauche du boîtier (sans AUCUNE ligne jaune) */
+/* Pli transparent à gauche : l'image va jusqu'au bord comme si la pochette continuait sur la tranche */
 .vhs-charniere-gauche {
   position: absolute;
   left: 0;
-  top: 0;
-  bottom: 0;
-  width: 7px;
+  top: 7px;
+  bottom: 7px;
+  width: 8px;
   background: linear-gradient(
     90deg,
-    #08090c 0%,
-    #2c303a 38%,
-    #14161c 75%,
-    #050608 100%
+    rgba(0, 0, 0, 0.34) 0px,
+    rgba(255, 255, 255, 0.24) 2px,
+    rgba(255, 255, 255, 0.05) 4px,
+    rgba(0, 0, 0, 0.12) 6px,
+    transparent 8px
   );
-  border-right: 1px solid rgba(0, 0, 0, 0.95);
-  z-index: 4;
+  border: none;
+  z-index: 6;
   pointer-events: none;
 }
 
-/* Jaquette papier glissée sous la pochette transparente */
+/* Jaquette papier qui affleure le bord gauche sans marge */
 .vhs-pochette-interieure {
   position: relative;
   width: 100%;
   height: 100%;
   background: #0b0c10;
-  border-radius: 1px 2px 2px 1px;
+  border-radius: 2px 2px 2px 2px;
   overflow: hidden;
   display: flex;
-  /* Légère ombre interne du papier glissé sous le plastique */
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.95),
-    0 -1px 1px rgba(0, 0, 0, 0.85);
+    1px 1px 2px rgba(0, 0, 0, 0.95),
+    1px -1px 1px rgba(0, 0, 0, 0.85);
 }
 
 .vhs-image-affiche {
@@ -1194,7 +1179,7 @@ body {
   filter: contrast(1.03) saturate(1.02);
 }
 
-/* Boîtier plastique noir vierge (quand aucune affiche n'est définie) fidèle à ta photo */
+/* Boîtier plastique noir vierge (quand aucune affiche n'est définie) */
 .vhs-boitier-noir-nu {
   width: 100%;
   height: 100%;
@@ -1247,49 +1232,36 @@ body {
   color: #505668;
 }
 
-/* Film vinyle transparent tendu sur le boîtier (soudures haut/bas + reflet brillant statique) */
+/* Film vinyle transparent tendu jusqu'au bord gauche + reflet statique */
 .vhs-film-plastique {
   position: absolute;
-  inset: 6px 1px 6px 7px;
+  inset: 6px 3px 6px 0;
   pointer-events: none;
   z-index: 5;
-  border-radius: 1px 2px 2px 1px;
-  /* Lignes de thermosoudure horizontales en haut et en bas du blister transparent */
+  border-radius: 2px;
   border-top: 1px solid rgba(255, 255, 255, 0.34);
   border-bottom: 1px solid rgba(255, 255, 255, 0.2);
   background:
-    /* Bandeau de lumière spéculaire doux en biais sur le film plastique */
     linear-gradient(
       114deg,
-      rgba(255, 255, 255, 0.3) 0%,
-      rgba(255, 255, 255, 0.13) 11%,
-      rgba(255, 255, 255, 0.02) 24%,
-      transparent 36%,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(255, 255, 255, 0.11) 12%,
+      rgba(255, 255, 255, 0.02) 25%,
+      transparent 38%,
       transparent 57%,
       rgba(255, 255, 255, 0.08) 64%,
       rgba(255, 255, 255, 0.02) 70%,
       transparent 76%,
-      rgba(0, 0, 0, 0.34) 100%
+      rgba(0, 0, 0, 0.32) 100%
     ),
-    /* Rebord bombé du film vinyle le long de la charnière gauche et de l'arête droite */
-    linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.24) 0px,
-      rgba(0, 0, 0, 0.28) 3px,
-      transparent 9px,
-      transparent calc(100% - 6px),
-      rgba(255, 255, 255, 0.16) calc(100% - 2px),
-      rgba(0, 0, 0, 0.35) 100%
-    ),
-    /* Léger reflet brillant en haut de la pochette plastique */
     radial-gradient(
       ellipse at 36% 8%,
-      rgba(255, 255, 255, 0.2) 0%,
+      rgba(255, 255, 255, 0.18) 0%,
       transparent 48%
     );
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.18),
-    inset 0 -3px 5px rgba(0, 0, 0, 0.55);
+    inset 0 2px 3px rgba(255, 255, 255, 0.16),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.5);
 }
 
 /* Pastilles discrètes sur le boîtier (support & compteur de vidéos) */
