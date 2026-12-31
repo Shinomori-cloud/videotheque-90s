@@ -691,7 +691,6 @@
         const itemsHtml = [];
         for (let c = 0; c < cassettes.length; c++) {
           const k7 = cassettes[c];
-          const pastilleSupport = k7.surTelephone ? '📱' : '💾';
           const nbVideos = k7.videos.length;
 
           const metaParties = [];
@@ -701,9 +700,24 @@
             ? metaParties.join(' • ')
             : App.echapperHtml(k7.rayon);
 
-          const badgeSerie = (k7.estDossier || nbVideos > 1)
-            ? '<span class="vhs-badge-episodes">' + nbVideos + (nbVideos > 1 ? ' vidéos' : ' vidéo') + '</span>'
+          let badgeSupportLegende = '';
+          if (k7.surTelephone && k7.surDisque) {
+            badgeSupportLegende = '<span class="vhs-info-puce sur-tel" title="Présent sur le téléphone et le disque dur">📱 Tél + 💾</span>';
+          } else if (k7.surTelephone) {
+            badgeSupportLegende = '<span class="vhs-info-puce sur-tel" title="Présent sur le téléphone">📱 Tél</span>';
+          } else {
+            badgeSupportLegende = '<span class="vhs-info-puce sur-disque" title="Présent sur le disque dur">💾 Disque</span>';
+          }
+
+          const badgeEpisodesLegende = (k7.estDossier || nbVideos > 1)
+            ? '<span class="vhs-info-puce nb-episodes">' + nbVideos + (nbVideos > 1 ? ' épisodes' : ' épisode') + '</span>'
             : '';
+
+          const ligneInfosEncart =
+            '<div class="vhs-infos-encart">' +
+              badgeSupportLegende +
+              badgeEpisodesLegende +
+            '</div>';
 
           let contenuJaquette = '';
           if (k7.afficheUrl) {
@@ -738,7 +752,7 @@
           } else {
             actionRapide =
               '<button type="button" class="btn btn-cyan btn-petit vhs-btn-rapide" data-action-k7="OUVRIR_FICHE" data-cle-groupe="' + App.echapperHtml(k7.cleGroupe) + '">' +
-                '📼 Ouvrir K7 (' + nbVideos + ')' +
+                '📼 Ouvrir K7' +
               '</button>';
           }
 
@@ -754,8 +768,6 @@
                       contenuJaquette +
                     '</div>' +
                     '<div class="vhs-film-plastique"></div>' +
-                    '<span class="vhs-pastille-support" title="' + (k7.surTelephone ? 'Sur le téléphone' : 'Sur le disque dur') + '">' + pastilleSupport + '</span>' +
-                    badgeSerie +
                   '</div>' +
                 '</div>' +
                 '<div class="vhs-ombre-portee"></div>' +
@@ -764,6 +776,7 @@
                 '<div>' +
                   '<h3 class="vhs-titre-normalise">' + App.echapperHtml(k7.titre) + '</h3>' +
                   '<div class="vhs-meta-ligne">' + sousLigneMeta + '</div>' +
+                  ligneInfosEncart +
                   htmlMiniTags +
                 '</div>' +
                 actionRapide +
@@ -988,7 +1001,7 @@
           '<div class="bloc-saison-k7">' +
             '<button type="button" class="entete-saison-k7 ' + classeOuvert + '" data-basculer-saison="' + idSaison + '">' +
               '<span class="saison-nom">📁 ' + App.echapperHtml(nomSaison) + '</span>' +
-              '<span class="saison-compteur">' + listeEps.length + (listeEps.length > 1 ? ' vidéos ' : ' vidéo ') +
+              '<span class="saison-compteur">' + listeEps.length + (listeEps.length > 1 ? ' épisodes ' : ' épisode ') +
                 '<span class="icone-chevron-saison">' + iconeChevron + '</span>' +
               '</span>' +
             '</button>' +
@@ -1009,7 +1022,7 @@
           '<div class="bloc-saison-k7">' +
             '<button type="button" class="entete-saison-k7" data-basculer-saison="saison_racine">' +
               '<span class="saison-nom">📄 Fichiers à la racine du dossier</span>' +
-              '<span class="saison-compteur">' + fichiersDirects.length + (fichiersDirects.length > 1 ? ' vidéos ' : ' vidéo ') +
+              '<span class="saison-compteur">' + fichiersDirects.length + (fichiersDirects.length > 1 ? ' épisodes ' : ' épisode ') +
                 '<span class="icone-chevron-saison">▸</span>' +
               '</span>' +
             '</button>' +
