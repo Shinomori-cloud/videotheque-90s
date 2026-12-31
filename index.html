@@ -183,7 +183,7 @@
          ================================================================== -->
     <section id="vue-accueil" class="vue-section">
 
-      <!-- SECTION NOUVEAUTÉS : 3 AFFICHES AU HASARD, DÉSORDONNÉES ET CHIFFONNÉES -->
+      <!-- SECTION NOUVEAUTÉS : 3 AFFICHES DU JOUR (24H), DÉSORDONNÉES ET CHIFFONNÉES -->
       <div class="bloc-vitrine-nouveautes">
         <div class="entete-section entete-vitrine">
           <h2 class="titre-section titre-nouveautes">Nouveautés</h2>
@@ -194,7 +194,7 @@
         </div>
       </div>
 
-      <!-- PANNEAU TRANSPARENT LUMINEUX VISSÉ AU MUR : UN TITRE AU HASARD PAR CATÉGORIE -->
+      <!-- PANNEAU TRANSPARENT LUMINEUX VISSÉ AU MUR : UN TITRE DU JOUR (24H) PAR CATÉGORIE -->
       <div class="bloc-selection-rayons">
         <span class="vis-coin vis-hg" aria-hidden="true"></span>
         <span class="vis-coin vis-hd" aria-hidden="true"></span>
@@ -213,75 +213,67 @@
     </section>
 
     <!-- ==================================================================
-         ÉCRAN 2 : CATALOGUE COMPLET, RAYONS VHS & AFFICHES TMDB
+         ÉCRAN 2 : CATALOGUE COMPLET & RAYONS VHS
          ================================================================== -->
     <section id="vue-catalogue" class="vue-section masque">
 
-      <div class="entete-section">
+      <div class="entete-section entete-catalogue-ligne">
         <h1 class="titre-section">Catalogue K7</h1>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
-          <button type="button" id="btn-mode-affichage" class="btn btn-petit btn-cyan" title="Basculer entre Étagères VHS et Vue Liste">
-            Vue Liste
-          </button>
-          <button type="button" id="btn-enrichir-tmdb" class="btn btn-petit btn-primaire" title="Récupérer les affiches, années et réalisateurs via TMDB">
-            Affiches TMDB
-          </button>
-          <span id="compteur-catalogue" class="compteur-retro">0 K7</span>
-        </div>
+        <button type="button" id="btn-mode-affichage" class="btn-mode-mini" title="Basculer entre Étagères VHS et Vue Liste">
+          Vue Liste
+        </button>
       </div>
 
-      <!-- Barre de progression lors de la récupération des affiches TMDB -->
-      <div id="bloc-progression-tmdb" class="bloc-scanner masque">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-          <div id="titre-progression-tmdb" style="font-weight: 900;">Récupération des affiches TMDB…</div>
-          <button type="button" id="btn-stopper-tmdb" class="btn btn-petit btn-danger">Stop</button>
-        </div>
-        <div class="barre-progression-fond">
-          <div id="barre-progression-tmdb" class="barre-progression-remplissage"></div>
-        </div>
-        <div id="detail-progression-tmdb" class="aide-champ">Préparation…</div>
-      </div>
+      <!-- Encart de recherche & filtres replié par défaut -->
+      <div class="accordeon-filtres">
+        <button type="button" id="btn-toggle-filtres" class="btn-toggle-filtres" aria-expanded="false" aria-controls="panneau-filtres-catalogue">
+          <span class="libelle-toggle-filtres">Recherche, tri &amp; filtres</span>
+          <span id="resume-filtres-actifs" class="resume-filtres-actifs"></span>
+          <span class="chevron-toggle-filtres" aria-hidden="true">▾</span>
+        </button>
 
-      <div class="panneau-filtres">
-        <div class="ligne-recherche">
-          <input
-            type="search"
-            id="champ-recherche-catalogue"
-            class="champ-saisie champ-recherche"
-            placeholder="Rechercher un film, une série, un réalisateur, une année…"
-            autocomplete="off"
-          />
-          <select id="select-tri-catalogue" class="select-retro" aria-label="Trier le catalogue">
-            <option value="TITRE_ASC">Titre (A → Z)</option>
-            <option value="TITRE_DESC">Titre (Z → A)</option>
-            <option value="ANNEE_DESC">Année (récent → ancien)</option>
-            <option value="ANNEE_ASC">Année (ancien → récent)</option>
-            <option value="DOSSIER_ASC">Sous-dossier (A → Z)</option>
-          </select>
-        </div>
+        <div id="panneau-filtres-catalogue" class="panneau-filtres masque">
+          <div class="ligne-recherche">
+            <input
+              type="search"
+              id="champ-recherche-catalogue"
+              class="champ-saisie champ-recherche"
+              placeholder="Rechercher un film, une série, un réalisateur, une année…"
+              autocomplete="off"
+            />
+            <select id="select-tri-catalogue" class="select-retro" aria-label="Trier le catalogue">
+              <option value="ALEATOIRE_24H">Sélection du jour (24h)</option>
+              <option value="TITRE_ASC">Titre (A → Z)</option>
+              <option value="TITRE_DESC">Titre (Z → A)</option>
+              <option value="ANNEE_DESC">Année (récent → ancien)</option>
+              <option value="ANNEE_ASC">Année (ancien → récent)</option>
+              <option value="DOSSIER_ASC">Sous-dossier (A → Z)</option>
+            </select>
+          </div>
 
-        <!-- Filtres en listes déroulantes (Rayon, Emplacement, Multi-Tags) -->
-        <div class="ligne-filtres-deroulants">
-          <select id="select-categorie-catalogue" class="select-retro" aria-label="Filtrer par rayon">
-            <option value="TOUTES">Tous les rayons</option>
-          </select>
+          <!-- Filtres en listes déroulantes (Rayon, Emplacement, Multi-Tags) -->
+          <div class="ligne-filtres-deroulants">
+            <select id="select-categorie-catalogue" class="select-retro" aria-label="Filtrer par rayon">
+              <option value="TOUTES">Tous les rayons</option>
+            </select>
 
-          <select id="select-support-catalogue" class="select-retro" aria-label="Filtrer par emplacement">
-            <option value="TOUS">Toute la collection</option>
-            <option value="TEL">Sur le téléphone</option>
-            <option value="DISQUE_SEUL">Disque dur uniquement</option>
-          </select>
+            <select id="select-support-catalogue" class="select-retro" aria-label="Filtrer par emplacement">
+              <option value="TOUS">Toute la collection</option>
+              <option value="TEL">Sur le téléphone</option>
+              <option value="DISQUE_SEUL">Disque dur uniquement</option>
+            </select>
 
-          <div id="conteneur-dropdown-tags" class="dropdown-tags">
-            <button type="button" id="btn-dropdown-tags" class="select-retro btn-dropdown-tags" aria-expanded="false">
-              Tags : Tous
-            </button>
-            <div id="panneau-dropdown-tags" class="panneau-dropdown-tags masque">
-              <div class="entete-dropdown-tags">
-                <span id="resume-dropdown-tags">Tous les tags</span>
-                <button type="button" id="btn-effacer-tags" class="lien-effacer-tags">Tout décocher</button>
+            <div id="conteneur-dropdown-tags" class="dropdown-tags">
+              <button type="button" id="btn-dropdown-tags" class="select-retro btn-dropdown-tags" aria-expanded="false">
+                Tags : Tous
+              </button>
+              <div id="panneau-dropdown-tags" class="panneau-dropdown-tags masque">
+                <div class="entete-dropdown-tags">
+                  <span id="resume-dropdown-tags">Tous les tags</span>
+                  <button type="button" id="btn-effacer-tags" class="lien-effacer-tags">Tout décocher</button>
+                </div>
+                <div id="liste-options-tags" class="liste-options-tags"></div>
               </div>
-              <div id="liste-options-tags" class="liste-options-tags"></div>
             </div>
           </div>
         </div>
@@ -292,7 +284,7 @@
     </section>
 
     <!-- ==================================================================
-         ÉCRAN 3 : OPTIONS (ONGLET PARAMÈTRES DE CONNEXION & ONGLET MISE À JOUR)
+         ÉCRAN 3 : OPTIONS (ONGLET MISE À JOUR & ONGLET PARAMÈTRES DE CONNEXION)
          ================================================================== -->
     <section id="vue-fichiers" class="vue-section masque">
 
@@ -310,14 +302,40 @@
         </button>
       </div>
 
-      <!-- SOUS-ONGLET 1 : MISE À JOUR (SCAN DISQUE USB & TÉLÉPHONE) -->
+      <!-- SOUS-ONGLET 1 : MISE À JOUR (COMPTEURS FICHIERS, SCAN USB/TEL & AFFICHES TMDB) -->
       <div id="panneau-options-maj" class="panneau-option">
+
+        <!-- Compteurs rapides pour vérifier le nombre de fichiers Disque & Téléphone lors des scans -->
+        <div class="bandeau-compteurs-fichiers" aria-live="polite">
+          <div class="carte-compteur-fichier">
+            <span class="compteur-fichier-valeur" id="nb-fichiers-disque">0</span>
+            <span class="compteur-fichier-libelle">Fichiers Disque</span>
+          </div>
+          <div class="carte-compteur-fichier">
+            <span class="compteur-fichier-valeur compteur-tel" id="nb-fichiers-tel">0</span>
+            <span class="compteur-fichier-libelle">Fichiers Téléphone</span>
+          </div>
+        </div>
+
+        <!-- Barre de progression lors d'un scan ou d'une copie USB -> Téléphone -->
         <div id="bloc-progression-transfert" class="bloc-scanner masque">
           <div id="titre-progression" style="font-weight: 900;">Opération en cours…</div>
           <div class="barre-progression-fond">
             <div id="barre-progression" class="barre-progression-remplissage"></div>
           </div>
           <div id="detail-progression" class="aide-champ">Préparation…</div>
+        </div>
+
+        <!-- Barre de progression lors de la récupération des affiches TMDB -->
+        <div id="bloc-progression-tmdb" class="bloc-scanner masque">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+            <div id="titre-progression-tmdb" style="font-weight: 900;">Récupération des affiches TMDB…</div>
+            <button type="button" id="btn-stopper-tmdb" class="btn btn-petit btn-danger">Stop</button>
+          </div>
+          <div class="barre-progression-fond">
+            <div id="barre-progression-tmdb" class="barre-progression-remplissage"></div>
+          </div>
+          <div id="detail-progression-tmdb" class="aide-champ">Préparation…</div>
         </div>
 
         <div class="grille-scanner">
@@ -408,6 +426,19 @@
                 Scan alternatif lecture seule
               </button>
               <input type="file" id="input-secours-tel" webkitdirectory multiple class="masque" />
+            </div>
+          </div>
+
+          <!-- BLOC ENRICHISSEMENT DES POCHETTES TMDB -->
+          <div class="bloc-scanner">
+            <div class="etiquette-k7">3. POCHETTES &amp; INFOS TMDB</div>
+            <p class="aide-champ">
+              Récupère automatiquement les affiches manquantes, les années de sortie et les réalisateurs en français pour tes nouvelles K7 scannées.
+            </p>
+            <div>
+              <button type="button" id="btn-enrichir-tmdb" class="btn btn-primaire" title="Récupérer les affiches, années et réalisateurs via TMDB">
+                Affiches TMDB
+              </button>
             </div>
           </div>
 
