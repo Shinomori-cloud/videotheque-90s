@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070918" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Vidéo-Club 90's — Ma Vidéothèque</title>
+  <title>Memory Club — Ma Vidéothèque</title>
   <script>
     window.__VHS_V = Math.floor(Date.now() / 60000);
     document.write('<link rel="stylesheet" href="styles.css?v=' + window.__VHS_V + '" />');
@@ -14,18 +14,94 @@
 </head>
 <body>
 
-  <!-- EN-TÊTE : ENSEIGNE NÉON DE VIDÉO-CLUB 90'S -->
+  <!-- EN-TÊTE : ENSEIGNE NÉON CENTRÉE "MEMORY CLUB" -->
   <header class="entete-app">
-    <div class="bande-vhs"></div>
     <div class="entete-interieur">
-      <div class="enseigne-videoclub">
-        <div class="bandes-retro-enseigne" aria-hidden="true">
-          <span></span><span></span><span></span><span></span>
-        </div>
-        <div class="enseigne-titres">
-          <span class="titre-marque">VIDÉO-CLUB</span>
-          <span class="badge-neon-90">90'S</span>
-        </div>
+      <div class="enseigne-spacer" aria-hidden="true"></div>
+
+      <div class="enseigne-videoclub" aria-label="Memory Club">
+        <svg class="logo-memory-club" viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Memory Club">
+          <defs>
+            <filter id="glow-violet" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="4.5" result="blur1" />
+              <feGaussianBlur stdDeviation="1.5" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur1" />
+                <feMergeNode in="blur2" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="glow-cyan" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="4" result="blur1" />
+              <feGaussianBlur stdDeviation="1.2" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur1" />
+                <feMergeNode in="blur2" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="glow-lime" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3.5" result="blur1" />
+              <feMerge>
+                <feMergeNode in="blur1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Étoile rétro 90's néon violet en arrière-plan -->
+          <g filter="url(#glow-violet)">
+            <polygon
+              points="132,12 178,44 195,22 214,50 302,88 260,96 270,114 236,104 190,120 165,86 100,82 142,58"
+              fill="rgba(76, 12, 128, 0.42)"
+              stroke="#c738ff"
+              stroke-width="4.5"
+              stroke-linejoin="round"
+            />
+            <polygon
+              points="132,12 178,44 195,22 214,50 302,88 260,96 270,114 236,104 190,120 165,86 100,82 142,58"
+              fill="none"
+              stroke="#f6d8ff"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+            />
+          </g>
+
+          <!-- Texte principal "MEMORY" en néon cyan -->
+          <g filter="url(#glow-cyan)">
+            <text
+              x="180"
+              y="76"
+              text-anchor="middle"
+              font-family="'Arial Black', 'Impact', sans-serif"
+              font-size="44"
+              font-weight="900"
+              letter-spacing="2.5"
+              fill="#00e5ff"
+              stroke="#e0ffff"
+              stroke-width="1.8"
+              transform="rotate(3.5 180 70)"
+            >MEMORY</text>
+          </g>
+
+          <!-- Sous-texte "club" en néon jaune-vert -->
+          <g filter="url(#glow-lime)">
+            <text
+              x="224"
+              y="100"
+              text-anchor="middle"
+              font-family="'Trebuchet MS', 'Comic Sans MS', cursive, sans-serif"
+              font-size="22"
+              font-weight="900"
+              font-style="italic"
+              letter-spacing="1"
+              fill="#d4ff2a"
+              stroke="#faffcc"
+              stroke-width="0.9"
+              transform="rotate(3.5 224 96)"
+            >club</text>
+          </g>
+        </svg>
         <span class="masque" id="sous-titre-synchro">Catalogue personnel</span>
       </div>
 
@@ -89,7 +165,7 @@
       <!-- ACCÈS DIRECT AUX RAYONS (FILMS, SÉRIES, TÉLÉVISION...) -->
       <div>
         <div class="entete-section" style="margin-bottom: 12px;">
-          <h2 class="titre-section">Tes rayons du Vidéo-Club</h2>
+          <h2 class="titre-section">Tes rayons du Memory Club</h2>
         </div>
         <div id="grille-rayons-accueil" class="grille-rayons"></div>
       </div>
@@ -313,7 +389,7 @@
        ==================================================================== -->
   <div id="modale-reglages" class="modale-fond masque" role="dialog" aria-modal="true">
     <div class="modale-boite">
-      <div class="etiquette-k7">RÉGLAGES DU VIDÉO-CLUB</div>
+      <div class="etiquette-k7">RÉGLAGES DU MEMORY CLUB</div>
 
       <div class="champ-groupe">
         <label for="champ-url-api">URL de ton moteur Apps Script (se termine par /exec)</label>
