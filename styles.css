@@ -34,7 +34,7 @@
   --glow-jaune: 0 0 8px rgba(255, 208, 0, 0.55), 0 0 18px rgba(255, 208, 0, 0.2);
   --rayon-neon: 10px;
 
-  /* Unité d'espacement vertical réduite d'un tiers (58px PC / 48px mobile) */
+  /* Unité d'espacement vertical de la vitrine d'Accueil (58px PC / 48px mobile) */
   --ecart-vitrine: 58px;
 }
 
@@ -91,7 +91,7 @@ body {
 }
 
 /* ==========================================================================
-   EN-TÊTE : PLAQUE MÉTAL BROSSÉ SUBTILE ACCROCHÉE AU MUR + NÉON À OMBRE PORTÉE
+   EN-TÊTE : FOND MÉTAL BROSSÉ SANS PLAQUE NI CLOUS + LOGO NÉON EN RELIEF
    ========================================================================== */
 
 .entete-app {
@@ -99,15 +99,36 @@ body {
   top: 0;
   z-index: 50;
   padding-top: env(safe-area-inset-top, 0px);
-  background: linear-gradient(
-    180deg,
-    rgba(6, 8, 22, 0.94) 0%,
-    rgba(8, 11, 28, 0.84) 74%,
-    rgba(7, 9, 24, 0.25) 100%
-  );
-  backdrop-filter: blur(10px);
+  /* Texture métal brossé sombre directement dans le bandeau plein écran (accentuée avec subtilité) */
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.036) 0px,
+      rgba(255, 255, 255, 0.036) 1px,
+      rgba(0, 0, 0, 0.075) 1px,
+      rgba(0, 0, 0, 0.075) 2.5px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.014) 0px,
+      transparent 40px,
+      rgba(0, 0, 0, 0.04) 80px
+    ),
+    radial-gradient(
+      ellipse at 50% 45%,
+      rgba(48, 60, 108, 0.34) 0%,
+      rgba(12, 16, 38, 0.2) 55%,
+      transparent 82%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(8, 11, 28, 0.98) 0%,
+      rgba(12, 16, 38, 0.93) 70%,
+      rgba(7, 9, 24, 0.58) 100%
+    );
+  backdrop-filter: blur(12px);
   border-bottom: none;
-  box-shadow: 0 12px 30px rgba(3, 5, 14, 0.6);
+  box-shadow: 0 14px 34px rgba(3, 5, 14, 0.72);
 }
 
 /* Lueur néon douce et fondue sous l'en-tête */
@@ -119,141 +140,68 @@ body {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(199, 56, 255, 0.32) 22%,
-    rgba(0, 229, 255, 0.5) 50%,
-    rgba(199, 56, 255, 0.32) 78%,
+    rgba(199, 56, 255, 0.35) 22%,
+    rgba(0, 229, 255, 0.55) 50%,
+    rgba(199, 56, 255, 0.35) 78%,
     transparent 100%
   );
-  box-shadow: 0 0 14px rgba(0, 229, 255, 0.3);
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
 }
 
 .entete-interieur {
   position: relative;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 6px 16px 8px;
+  padding: 6px 16px 6px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 body.vue-accueil-active .entete-interieur {
-  padding: 10px 16px 14px;
+  padding: 8px 16px 10px;
 }
 
 .enseigne-spacer {
   display: none;
 }
 
-/* Plaque support en métal brossé sombre et discret, vissée au mur */
+/* Conteneur du logo totalement nu : aucune plaque, aucune bordure, aucune vis */
 .enseigne-videoclub {
-  position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 24px 8px;
-  border-radius: 11px;
-  background:
-    /* Micro-grain métal brossé horizontal ultra-subtil */
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.022) 0px,
-      rgba(255, 255, 255, 0.022) 1px,
-      rgba(0, 0, 0, 0.03) 1px,
-      rgba(0, 0, 0, 0.03) 2.5px
-    ),
-    /* Reflet métallique diagonal discret */
-    linear-gradient(
-      135deg,
-      rgba(36, 44, 78, 0.62) 0%,
-      rgba(15, 20, 42, 0.76) 48%,
-      rgba(8, 11, 26, 0.84) 100%
-    );
-  border: 1px solid rgba(150, 178, 230, 0.18);
-  border-top-color: rgba(210, 230, 255, 0.28);
-  border-bottom-color: rgba(3, 5, 14, 0.9);
-  box-shadow:
-    0 14px 28px rgba(0, 0, 0, 0.82),
-    0 4px 10px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 0 24px rgba(199, 56, 255, 0.12);
-  transition: padding 0.25s ease;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
 }
 
-body.vue-accueil-active .enseigne-videoclub {
-  padding: 12px 34px 14px;
-  border-radius: 14px;
-  box-shadow:
-    0 22px 44px rgba(0, 0, 0, 0.9),
-    0 8px 18px rgba(0, 0, 0, 0.8),
-    0 0 32px rgba(199, 56, 255, 0.16),
-    inset 0 1px 1px rgba(255, 255, 255, 0.18),
-    inset 0 0 34px rgba(0, 229, 255, 0.1);
-}
-
-/* Les 4 vis métalliques dans les coins de la plaque du logo (haut-gauche/haut-droit via ::before, bas-gauche/bas-droit via ::after) */
 .enseigne-videoclub::before,
 .enseigne-videoclub::after {
-  content: '';
-  position: absolute;
-  left: 9px;
-  right: 9px;
-  height: 7px;
-  pointer-events: none;
-  z-index: 3;
-  background-image:
-    radial-gradient(circle at 35% 32%, #eef4ff 0%, #8a99b8 42%, #2b3347 72%, #0a0d16 100%),
-    radial-gradient(circle at 35% 32%, #eef4ff 0%, #8a99b8 42%, #2b3347 72%, #0a0d16 100%);
-  background-size: 7px 7px, 7px 7px;
-  background-position: left center, right center;
-  background-repeat: no-repeat;
-  filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.9));
+  display: none !important;
 }
 
-.enseigne-videoclub::before {
-  top: 8px;
-}
-
-.enseigne-videoclub::after {
-  bottom: 8px;
-}
-
-body.vue-accueil-active .enseigne-videoclub::before,
-body.vue-accueil-active .enseigne-videoclub::after {
-  left: 12px;
-  right: 12px;
-  height: 9px;
-  background-size: 9px 9px, 9px 9px;
-}
-
-body.vue-accueil-active .enseigne-videoclub::before {
-  top: 11px;
-}
-
-body.vue-accueil-active .enseigne-videoclub::after {
-  bottom: 11px;
-}
-
-/* Taille compacte par défaut (Catalogue & Options) + ombre portée nette sur la plaque */
+/* Taille compacte par défaut (Catalogue & Options) + ombre portée franche de relief */
 .logo-memory-club {
   display: block;
-  height: 68px;
+  height: 72px;
   width: auto;
   max-width: 100%;
   overflow: visible;
   filter:
-    drop-shadow(0 5px 5px rgba(0, 0, 0, 0.92))
+    drop-shadow(0 6px 6px rgba(0, 0, 0, 0.94))
     drop-shadow(0 0 14px rgba(199, 56, 255, 0.42));
   transition: height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Très grand format vitrine sur la page d'Accueil avec ombre portée profonde (tubes décollés de la plaque) */
+/* Très grand format vitrine sur l'Accueil avec double ombre portée profonde (tubes décollés du fond) */
 body.vue-accueil-active .logo-memory-club {
-  height: 185px;
+  height: 192px;
   filter:
-    drop-shadow(0 10px 8px rgba(0, 0, 0, 0.95))
-    drop-shadow(0 18px 22px rgba(0, 0, 0, 0.78))
-    drop-shadow(0 0 26px rgba(199, 56, 255, 0.55));
+    drop-shadow(0 11px 8px rgba(0, 0, 0, 0.96))
+    drop-shadow(0 20px 24px rgba(0, 0, 0, 0.82))
+    drop-shadow(0 0 28px rgba(199, 56, 255, 0.56));
 }
 
 /* Synchro ultra-discrète calée en bas à droite sans jamais décaler le logo */
@@ -337,22 +285,16 @@ body.vue-accueil-active .logo-memory-club {
 
 @media (max-width: 640px) {
   .entete-interieur {
-    padding: 4px 12px 7px;
+    padding: 4px 12px 6px;
   }
   body.vue-accueil-active .entete-interieur {
-    padding: 6px 12px 12px;
-  }
-  .enseigne-videoclub {
-    padding: 4px 18px 6px;
-  }
-  body.vue-accueil-active .enseigne-videoclub {
-    padding: 9px 22px 11px;
+    padding: 4px 12px 10px;
   }
   .logo-memory-club {
-    height: 54px;
+    height: 58px;
   }
   body.vue-accueil-active .logo-memory-club {
-    height: 132px;
+    height: 140px;
   }
   .actions-entete {
     right: 8px;
@@ -374,7 +316,7 @@ body.vue-accueil-active .logo-memory-club {
   padding: 22px 16px 36px;
 }
 
-/* Écart 1x (réduit d'un tiers) entre le trait sous le logo et "Nouveautés" */
+/* Écart 1x entre le trait sous le logo et "Nouveautés" */
 body.vue-accueil-active .conteneur-principal {
   padding-top: var(--ecart-vitrine);
   padding-bottom: 52px;
@@ -386,9 +328,9 @@ body.vue-accueil-active .conteneur-principal {
   gap: 24px;
 }
 
-/* Écart 2x (réduit d'un tiers) entre le bas des affiches et "À l'affiche..." */
+/* Écart légèrement réduit entre le bas des affiches et "À l'affiche..." (1.65x au lieu de 2x) */
 #vue-accueil {
-  gap: calc(var(--ecart-vitrine) * 2);
+  gap: calc(var(--ecart-vitrine) * 1.65);
 }
 
 .entete-section {
@@ -424,10 +366,10 @@ body.vue-accueil-active .conteneur-principal {
 }
 
 /* ==========================================================================
-   ACCUEIL VITRINE : NÉONS RONDS & TABLEAU TRANSPARENT LUMINEUX VISSÉ AU MUR
+   ACCUEIL VITRINE : NÉONS RONDS & TABLEAU TRANSPARENT LUMINEUX À VIS FENDUES
    ========================================================================== */
 
-/* Écart 1x (réduit d'un tiers) entre le titre "Nouveautés" et les 3 affiches */
+/* Écart 1x entre le titre "Nouveautés" et les 3 affiches */
 .bloc-vitrine-nouveautes {
   display: flex;
   flex-direction: column;
@@ -472,7 +414,7 @@ body.vue-accueil-active .conteneur-principal {
   pointer-events: none;
 }
 
-/* Titre "À l'affiche dans chaque rayon" : droit, lettres rondes + fort reflet cyan */
+/* Titre "À l'affiche dans chaque rayon" : fort reflet cyan + ombre portée profonde de relief */
 .bloc-selection-rayons .titre-section {
   position: relative;
   display: inline-block;
@@ -489,7 +431,8 @@ body.vue-accueil-active .conteneur-principal {
     0 0 20px var(--neon-cyan),
     0 0 38px var(--neon-cyan),
     0 0 64px rgba(0, 229, 255, 0.9),
-    4px 7px 6px rgba(0, 0, 0, 0.92);
+    6px 10px 5px rgba(0, 0, 0, 0.98),
+    10px 16px 14px rgba(0, 0, 0, 0.9);
 }
 
 .bloc-selection-rayons .titre-section::before {
@@ -690,65 +633,105 @@ body.vue-accueil-active .conteneur-principal {
 .bloc-selection-rayons {
   position: relative;
   background:
-    /* Reflet vitré diagonal sur le plexiglas */
     linear-gradient(
       125deg,
-      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.13) 0%,
       rgba(255, 255, 255, 0.03) 18%,
       rgba(0, 229, 255, 0.05) 46%,
       rgba(255, 34, 184, 0.04) 76%,
-      rgba(255, 255, 255, 0.08) 100%
+      rgba(255, 255, 255, 0.09) 100%
     ),
     rgba(8, 14, 34, 0.22);
   backdrop-filter: blur(2.5px);
   -webkit-backdrop-filter: blur(2.5px);
-  border: 1.5px solid rgba(130, 246, 255, 0.62);
-  border-top-color: rgba(225, 253, 255, 0.88);
-  border-bottom-color: rgba(0, 229, 255, 0.48);
+  border: 1.5px solid rgba(130, 246, 255, 0.65);
+  border-top-color: rgba(230, 254, 255, 0.9);
+  border-bottom-color: rgba(0, 229, 255, 0.5);
   border-radius: 14px;
-  /* Grande ombre portée profonde sur le mur + tranche acrylique lumineuse */
   box-shadow:
-    0 24px 48px rgba(0, 0, 0, 0.92),
-    0 10px 20px rgba(0, 0, 0, 0.82),
-    0 0 26px rgba(0, 229, 255, 0.34),
-    0 0 54px rgba(0, 229, 255, 0.16),
+    0 28px 54px rgba(0, 0, 0, 0.95),
+    0 12px 24px rgba(0, 0, 0, 0.88),
+    0 0 28px rgba(0, 229, 255, 0.35),
+    0 0 56px rgba(0, 229, 255, 0.16),
     inset 0 0 24px rgba(0, 229, 255, 0.18),
-    inset 0 1px 1px rgba(255, 255, 255, 0.55);
-  padding: 24px 24px 22px;
+    inset 0 1px 1px rgba(255, 255, 255, 0.58);
+  padding: 26px 26px 24px;
 }
 
-/* Les 4 vis / entretoises chromées dans les coins du tableau transparent */
+/* Suppression des anciennes pseudo-vis grossières */
 .bloc-selection-rayons::before,
 .bloc-selection-rayons::after {
+  display: none !important;
+}
+
+/* Vraies têtes de vis rondes chromées avec encoche centrale pour tournevis plat */
+.vis-coin {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    #ffffff 0%,
+    #dde7f5 24%,
+    #8c9cb8 55%,
+    #3d4963 82%,
+    #181e2c 100%
+  );
+  border: 1px solid rgba(12, 16, 28, 0.88);
+  box-shadow:
+    2px 4px 5px rgba(0, 0, 0, 0.95),
+    0 1px 2px rgba(0, 0, 0, 0.85),
+    inset 0 1px 1px rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* Encoche creusée au milieu de chaque vis (fente tournevis plat avec rebord éclairé) */
+.vis-coin::after {
   content: '';
   position: absolute;
-  left: 11px;
-  right: 11px;
-  height: 11px;
-  pointer-events: none;
-  z-index: 5;
-  background-image:
-    radial-gradient(circle at 32% 30%, #ffffff 0%, #c8d8f0 28%, #5e6e8c 58%, #1a2234 82%, #070a12 100%),
-    radial-gradient(circle at 32% 30%, #ffffff 0%, #c8d8f0 28%, #5e6e8c 58%, #1a2234 82%, #070a12 100%);
-  background-size: 11px 11px, 11px 11px;
-  background-position: left center, right center;
-  background-repeat: no-repeat;
-  filter: drop-shadow(2px 4px 4px rgba(0, 0, 0, 0.95));
+  top: 50%;
+  left: 15%;
+  right: 15%;
+  height: 2px;
+  border-radius: 1px;
+  background: #141926;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.58),
+    inset 0 1px 1px rgba(0, 0, 0, 0.95);
+  transform: translateY(-50%) rotate(var(--angle-fente, -25deg));
 }
 
-.bloc-selection-rayons::before {
-  top: 11px;
+.vis-hg {
+  top: 10px;
+  left: 10px;
+  --angle-fente: -28deg;
 }
 
-.bloc-selection-rayons::after {
-  bottom: 11px;
+.vis-hd {
+  top: 10px;
+  right: 10px;
+  --angle-fente: 36deg;
+}
+
+.vis-bg {
+  bottom: 10px;
+  left: 10px;
+  --angle-fente: 18deg;
+}
+
+.vis-bd {
+  bottom: 10px;
+  right: 10px;
+  --angle-fente: -44deg;
 }
 
 .liste-texte-categories {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   background: transparent !important;
 }
 
@@ -766,7 +749,7 @@ body.vue-accueil-active .conteneur-principal {
   background: rgba(0, 229, 255, 0.09) !important;
 }
 
-/* Titres des rayons : en gras arrondi néon + ombre portée franche sur le mur derrière la vitre */
+/* Titres des rayons : en gras arrondi néon + double ombre portée bien marquée pour le relief */
 .nom-categorie-liste {
   appearance: none;
   -webkit-appearance: none;
@@ -787,7 +770,8 @@ body.vue-accueil-active .conteneur-principal {
     0 0 2px #ffffff,
     0 0 8px var(--neon-magenta),
     0 0 18px rgba(255, 34, 184, 0.85),
-    4px 6px 5px rgba(0, 0, 0, 0.95);
+    6px 9px 4px rgba(0, 0, 0, 0.98),
+    9px 14px 11px rgba(0, 0, 0, 0.9);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -798,17 +782,18 @@ body.vue-accueil-active .conteneur-principal {
     0 0 4px #ffffff,
     0 0 12px var(--neon-magenta),
     0 0 24px var(--neon-magenta),
-    4px 6px 5px rgba(0, 0, 0, 0.95);
+    6px 9px 4px rgba(0, 0, 0, 0.98),
+    9px 14px 11px rgba(0, 0, 0, 0.92);
 }
 
 .separateur-ligne-rayon {
   flex: 1 1 18px;
-  border-bottom: 1px dotted rgba(190, 245, 255, 0.34);
+  border-bottom: 1px dotted rgba(190, 245, 255, 0.36);
   min-width: 12px;
-  filter: drop-shadow(2px 4px 2px rgba(0, 0, 0, 0.85));
+  filter: drop-shadow(5px 8px 3px rgba(0, 0, 0, 0.95));
 }
 
-/* Résultats écrits à la craie fluo lumineuse + ombre portée profonde décollée du mur */
+/* Résultats écrits à la craie fluo lumineuse + ombre portée très profonde sur le mur derrière la vitre */
 .titre-aleatoire-liste {
   appearance: none;
   -webkit-appearance: none;
@@ -820,19 +805,19 @@ body.vue-accueil-active .conteneur-principal {
   padding: 0;
   cursor: pointer;
   font-family: 'Caveat', 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
-  font-size: 1.38rem;
+  font-size: 1.4rem;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: 0.4px;
   color: #fcffeb;
   text-align: right;
-  /* Éclat fluo intense + double ombre portée décalée projetée sur le mur derrière la vitre */
   text-shadow:
     0 0 2px #ffffff,
     0 0 9px rgba(220, 255, 70, 0.85),
     0 0 20px rgba(0, 229, 255, 0.45),
-    5px 8px 4px rgba(1, 3, 10, 0.96),
-    7px 12px 10px rgba(0, 0, 0, 0.85);
+    7px 11px 4px rgba(1, 2, 8, 0.99),
+    10px 16px 12px rgba(0, 0, 0, 0.92),
+    13px 20px 20px rgba(0, 0, 0, 0.78);
   transition: color 0.14s ease, transform 0.14s ease;
 }
 
@@ -842,8 +827,8 @@ body.vue-accueil-active .conteneur-principal {
     0 0 4px #ffffff,
     0 0 12px rgba(0, 229, 255, 0.95),
     0 0 24px rgba(220, 255, 70, 0.7),
-    5px 8px 4px rgba(1, 3, 10, 0.98),
-    7px 12px 10px rgba(0, 0, 0, 0.88);
+    7px 11px 4px rgba(1, 2, 8, 1),
+    10px 16px 12px rgba(0, 0, 0, 0.94);
 }
 
 .annee-ligne-rayon {
@@ -888,21 +873,16 @@ body.vue-accueil-active .conteneur-principal {
     right: -9px;
   }
   .bloc-selection-rayons {
-    padding: 22px 18px 20px;
+    padding: 24px 18px 22px;
   }
-  .bloc-selection-rayons::before,
-  .bloc-selection-rayons::after {
-    left: 9px;
-    right: 9px;
-    height: 9px;
-    background-size: 9px 9px, 9px 9px;
+  .vis-coin {
+    width: 11px;
+    height: 11px;
   }
-  .bloc-selection-rayons::before {
-    top: 9px;
-  }
-  .bloc-selection-rayons::after {
-    bottom: 9px;
-  }
+  .vis-hg { top: 8px; left: 8px; }
+  .vis-hd { top: 8px; right: 8px; }
+  .vis-bg { bottom: 8px; left: 8px; }
+  .vis-bd { bottom: 8px; right: 8px; }
   .ligne-rayon-aleatoire {
     flex-wrap: wrap;
     gap: 2px 6px;
@@ -991,7 +971,6 @@ body.vue-accueil-active .conteneur-principal {
   backdrop-filter: blur(12px);
   border-top: none;
   box-shadow: 0 -14px 32px rgba(4, 6, 16, 0.75);
-  /* Marge basse garantie au-dessus de la barre système noire Android / Hermit */
   padding: 10px 14px max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
 }
 
@@ -1812,7 +1791,7 @@ select.select-retro option {
 .etat-vide {
   background: var(--carte-fond);
   border: 2px dashed rgba(0, 229, 255, 0.45);
-  border-radius: var(--rayon-neon);
+  border-radius: (--rayon-neon);
   padding: 28px 18px;
   text-align: center;
   display: flex;
