@@ -307,100 +307,167 @@ body.vue-accueil-active .logo-memory-club {
 }
 
 /* ==========================================================================
-   ACCUEIL VITRINE : MUR "NOUVEAUTÉS" (3 AFFICHES CHIFFONNÉES) & LISTE RAYONS
+   ACCUEIL VITRINE : TITRES NÉONS, 3 AFFICHES CHIFFONNÉES & LISTE RAYONS
    ========================================================================== */
 
 .bloc-vitrine-nouveautes {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 
 .entete-vitrine {
-  border-bottom: 1px dashed rgba(255, 34, 184, 0.35);
-  padding-bottom: 10px;
+  border-bottom: none;
+  padding-bottom: 4px;
 }
 
+/* Effet vrai tube néon magenta pour "Nouveautés" */
 .titre-nouveautes {
-  font-size: 1.4rem;
-  letter-spacing: 2px;
+  font-family: 'Arial Rounded MT Bold', 'Trebuchet MS', 'Arial Black', sans-serif;
+  font-size: 1.5rem;
+  font-style: italic;
+  letter-spacing: 3px;
+  color: #fff6fd;
   text-shadow:
-    0 0 8px var(--neon-magenta),
-    0 0 20px rgba(255, 34, 184, 0.6);
+    0 0 3px #ffffff,
+    0 0 8px #ff66d4,
+    0 0 16px var(--neon-magenta),
+    0 0 30px var(--neon-magenta),
+    0 0 46px rgba(255, 34, 184, 0.75);
 }
 
-/* Mur d'affiches légèrement désordonné */
+/* Effet vrai tube néon cyan pour "À l'affiche dans chaque rayon" */
+.bloc-selection-rayons .titre-section {
+  font-family: 'Arial Rounded MT Bold', 'Trebuchet MS', 'Arial Black', sans-serif;
+  font-size: 1.28rem;
+  font-style: italic;
+  letter-spacing: 2.2px;
+  color: #f0feff;
+  text-shadow:
+    0 0 3px #ffffff,
+    0 0 8px #70f4ff,
+    0 0 16px var(--neon-cyan),
+    0 0 30px var(--neon-cyan),
+    0 0 44px rgba(0, 229, 255, 0.7);
+}
+
+/* Mur d'affiches réduites, désordonnées et qui se chevauchent légèrement */
 .mur-affiches-nouveautes {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
   align-items: flex-start;
-  gap: 28px 34px;
-  padding: 18px 10px 22px;
+  padding: 16px 12px 20px;
 }
 
 .affiche-nouveaute {
   appearance: none;
+  -webkit-appearance: none;
   position: relative;
-  width: 210px;
-  background: transparent;
-  border: none;
+  width: 148px;
+  margin: 0 -14px;
+  background: transparent !important;
+  border: none !important;
   padding: 0;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   text-align: center;
-  transition: transform 0.22s ease, z-index 0.2s ease;
+  transition: transform 0.22s ease, z-index 0.15s ease;
 }
 
-/* Inclinaisons et décalages verticaux pour le côté désordonné */
+/* Inclinaisons, décalages et chevauchement naturel */
 .affiche-pos-1 {
-  transform: rotate(-4.5deg) translateY(8px);
+  transform: rotate(-7deg) translateY(10px);
+  z-index: 2;
 }
 
 .affiche-pos-2 {
-  transform: rotate(2.8deg) translateY(-6px);
+  transform: rotate(3.5deg) translateY(-8px);
+  z-index: 4;
 }
 
 .affiche-pos-3 {
-  transform: rotate(-2.2deg) translateY(14px);
+  transform: rotate(-4.5deg) translateY(14px);
+  z-index: 3;
 }
 
 .affiche-nouveaute:hover {
-  transform: rotate(0deg) translateY(-8px) scale(1.04);
-  z-index: 10;
+  transform: rotate(0deg) translateY(-10px) scale(1.08);
+  z-index: 15;
 }
 
-/* Bout de scotch translucide en haut de chaque poster */
+/* On masque le scotch du haut pour mettre des scotchs sur les côtés */
 .scotch-affiche {
+  display: none;
+}
+
+/* Scotch translucide collé sur le côté GAUCHE de l'affiche */
+.affiche-nouveaute::before {
+  content: '';
   position: absolute;
-  top: -10px;
-  left: 50%;
-  width: 68px;
-  height: 20px;
-  transform: translateX(-50%) rotate(-3deg);
+  top: 26%;
+  left: -13px;
+  width: 34px;
+  height: 15px;
+  transform: rotate(-32deg);
   background: linear-gradient(
     90deg,
     rgba(255, 248, 214, 0.16) 0%,
-    rgba(255, 248, 214, 0.34) 45%,
-    rgba(255, 248, 214, 0.22) 100%
+    rgba(255, 248, 214, 0.36) 50%,
+    rgba(255, 248, 214, 0.18) 100%
   );
-  border-left: 1px dashed rgba(255, 255, 255, 0.22);
-  border-right: 1px dashed rgba(255, 255, 255, 0.22);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  border-left: 1px dashed rgba(255, 255, 255, 0.25);
+  border-right: 1px dashed rgba(255, 255, 255, 0.25);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(1px);
-  z-index: 6;
+  z-index: 8;
   pointer-events: none;
 }
 
-.affiche-pos-2 .scotch-affiche {
-  transform: translateX(-50%) rotate(4deg);
+/* Scotch translucide collé sur le côté DROIT de l'affiche */
+.affiche-nouveaute::after {
+  content: '';
+  position: absolute;
+  top: 52%;
+  right: -13px;
+  width: 34px;
+  height: 15px;
+  transform: rotate(28deg);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 248, 214, 0.16) 0%,
+    rgba(255, 248, 214, 0.36) 50%,
+    rgba(255, 248, 214, 0.18) 100%
+  );
+  border-left: 1px dashed rgba(255, 255, 255, 0.25);
+  border-right: 1px dashed rgba(255, 255, 255, 0.25);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(1px);
+  z-index: 8;
+  pointer-events: none;
 }
 
-.affiche-pos-3 .scotch-affiche {
-  transform: translateX(-50%) rotate(-5deg);
+.affiche-pos-2::before {
+  top: 18%;
+  transform: rotate(24deg);
+}
+
+.affiche-pos-2::after {
+  top: 62%;
+  transform: rotate(-22deg);
+}
+
+.affiche-pos-3::before {
+  top: 44%;
+  transform: rotate(-18deg);
+}
+
+.affiche-pos-3::after {
+  top: 20%;
+  transform: rotate(35deg);
 }
 
 /* Feuille d'affiche papier avec bords légèrement irréguliers et ombre portée */
@@ -409,10 +476,10 @@ body.vue-accueil-active .logo-memory-club {
   width: 100%;
   aspect-ratio: 2 / 3;
   background: #101324;
-  padding: 5px;
+  padding: 4px;
   border-radius: 2px;
   box-shadow:
-    0 14px 28px rgba(0, 0, 0, 0.78),
+    0 12px 24px rgba(0, 0, 0, 0.82),
     0 3px 8px rgba(0, 0, 0, 0.65),
     inset 0 0 0 1px rgba(255, 255, 255, 0.14);
   overflow: hidden;
@@ -423,25 +490,25 @@ body.vue-accueil-active .logo-memory-club {
   height: 100%;
   object-fit: cover;
   display: block;
-  filter: contrast(1.04) saturate(0.96);
+  filter: contrast(1.06) saturate(0.94);
 }
 
 .affiche-sans-img {
   width: 100%;
   height: 100%;
-  padding: 16px;
+  padding: 12px;
   background: linear-gradient(155deg, #1b2242 0%, #0b0f22 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Courier New', Courier, monospace;
   font-weight: 900;
-  font-size: 0.9rem;
+  font-size: 0.78rem;
   color: #f4f7ff;
   text-transform: uppercase;
 }
 
-/* Effet papier chiffonné : plis croisés, froissures diagonales et coins usés */
+/* Effet papier chiffonné renforcé : plis croisés, froissures diagonales et coins usés */
 .effet-chiffonne {
   position: absolute;
   inset: 0;
@@ -451,47 +518,47 @@ body.vue-accueil-active .logo-memory-club {
     /* Pli horizontal central */
     linear-gradient(
       180deg,
-      transparent 47.5%,
-      rgba(0, 0, 0, 0.34) 49.4%,
-      rgba(255, 255, 255, 0.24) 50.2%,
-      transparent 52.5%
+      transparent 47%,
+      rgba(0, 0, 0, 0.44) 49.3%,
+      rgba(255, 255, 255, 0.32) 50.2%,
+      transparent 52.8%
     ),
     /* Pli vertical central */
     linear-gradient(
       90deg,
-      transparent 47.5%,
-      rgba(0, 0, 0, 0.26) 49.5%,
-      rgba(255, 255, 255, 0.18) 50.4%,
-      transparent 52.5%
+      transparent 47%,
+      rgba(0, 0, 0, 0.36) 49.4%,
+      rgba(255, 255, 255, 0.24) 50.3%,
+      transparent 52.8%
     ),
-    /* Froissures diagonales */
+    /* Froissures diagonales marquées */
     linear-gradient(
-      132deg,
-      rgba(255, 255, 255, 0.16) 0%,
-      transparent 16%,
-      rgba(0, 0, 0, 0.24) 24%,
-      rgba(255, 255, 255, 0.14) 26%,
-      transparent 35%,
-      rgba(0, 0, 0, 0.2) 68%,
-      rgba(255, 255, 255, 0.14) 70%,
-      transparent 82%,
-      rgba(0, 0, 0, 0.32) 100%
+      128deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      transparent 14%,
+      rgba(0, 0, 0, 0.34) 22%,
+      rgba(255, 255, 255, 0.22) 24%,
+      transparent 33%,
+      rgba(0, 0, 0, 0.28) 66%,
+      rgba(255, 255, 255, 0.2) 68.5%,
+      transparent 79%,
+      rgba(0, 0, 0, 0.42) 100%
     ),
     linear-gradient(
-      42deg,
-      transparent 22%,
-      rgba(255, 255, 255, 0.12) 24%,
-      rgba(0, 0, 0, 0.18) 25.5%,
-      transparent 30%,
-      transparent 72%,
-      rgba(255, 255, 255, 0.11) 75%,
-      rgba(0, 0, 0, 0.16) 76.5%,
+      46deg,
+      transparent 18%,
+      rgba(255, 255, 255, 0.18) 20.5%,
+      rgba(0, 0, 0, 0.28) 22.5%,
+      transparent 28%,
+      transparent 70%,
+      rgba(255, 255, 255, 0.18) 73%,
+      rgba(0, 0, 0, 0.26) 75%,
       transparent 82%
     );
   box-shadow:
-    inset 0 0 18px rgba(0, 0, 0, 0.42),
-    inset 2px 2px 3px rgba(255, 255, 255, 0.14),
-    inset -2px -2px 4px rgba(0, 0, 0, 0.5);
+    inset 0 0 22px rgba(0, 0, 0, 0.52),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.18),
+    inset -3px -3px 6px rgba(0, 0, 0, 0.6);
 }
 
 .legende-affiche-nouveaute {
@@ -499,30 +566,31 @@ body.vue-accueil-active .logo-memory-club {
   flex-direction: column;
   gap: 2px;
   max-width: 100%;
+  padding: 0 4px;
 }
 
 .titre-affiche-nouveaute {
   font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
-  font-size: 0.92rem;
+  font-size: 0.82rem;
   font-weight: 900;
   color: #ffffff;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-  line-height: 1.25;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  line-height: 1.22;
 }
 
 .meta-affiche-nouveaute {
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
   color: var(--neon-cyan);
 }
 
-/* Liste texte : un titre au hasard par catégorie */
+/* Liste texte : un titre au hasard par catégorie (sans aucun surlignage blanc) */
 .bloc-selection-rayons {
-  background: var(--carte-fond);
-  border: 1.5px solid rgba(0, 229, 255, 0.35);
+  background: rgba(8, 12, 30, 0.78);
+  border: 1px solid rgba(0, 229, 255, 0.28);
   border-radius: var(--rayon-neon);
-  box-shadow: 0 0 16px rgba(0, 229, 255, 0.12);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.1);
   padding: 18px 20px;
 }
 
@@ -530,7 +598,8 @@ body.vue-accueil-active .logo-memory-club {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  background: transparent !important;
 }
 
 .ligne-rayon-aleatoire {
@@ -539,17 +608,22 @@ body.vue-accueil-active .logo-memory-club {
   gap: 10px;
   padding: 6px 4px;
   border-radius: 6px;
+  background: transparent !important;
   transition: background 0.14s ease;
 }
 
 .ligne-rayon-aleatoire:hover {
-  background: rgba(0, 229, 255, 0.07);
+  background: rgba(0, 229, 255, 0.08) !important;
 }
 
 .nom-categorie-liste {
   appearance: none;
-  background: none;
-  border: none;
+  -webkit-appearance: none;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none;
   padding: 0;
   cursor: pointer;
   font-family: 'Courier New', Courier, monospace;
@@ -570,20 +644,24 @@ body.vue-accueil-active .logo-memory-club {
 
 .separateur-ligne-rayon {
   flex: 1 1 24px;
-  border-bottom: 1px dotted rgba(163, 179, 224, 0.35);
+  border-bottom: 1px dotted rgba(163, 179, 224, 0.3);
   min-width: 16px;
 }
 
 .titre-aleatoire-liste {
   appearance: none;
-  background: none;
-  border: none;
+  -webkit-appearance: none;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none;
   padding: 0;
   cursor: pointer;
   font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
   font-size: 0.96rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #f4f7ff;
   text-align: right;
   transition: color 0.14s ease;
 }
@@ -602,11 +680,16 @@ body.vue-accueil-active .logo-memory-club {
 
 @media (max-width: 600px) {
   .mur-affiches-nouveautes {
-    gap: 24px 18px;
-    padding: 12px 4px 16px;
+    padding: 12px 6px 16px;
   }
   .affiche-nouveaute {
-    width: 152px;
+    width: 118px;
+    margin: 0 -10px;
+  }
+  .affiche-nouveaute::before,
+  .affiche-nouveaute::after {
+    width: 26px;
+    height: 12px;
   }
   .ligne-rayon-aleatoire {
     flex-wrap: wrap;
