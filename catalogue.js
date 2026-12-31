@@ -1,5 +1,5 @@
 /**
- * MODULE VUE CATALOGUE : BOÎTIERS VHS 3D PAR PAIRES, TRI 24H, FILTRES REPLIABLES & TUILES COMPACTES
+ * MODULE VUE CATALOGUE : BOÎTIERS VHS 3D PAR PAIRES (SCROLL STRICT 2 PAR 2, FLÈCHES x20), TRI 24H & FILTRES REPLIABLES
  */
 (function () {
   const ORDRE_RAYONS = [
@@ -181,9 +181,88 @@
         });
       }
 
-      // Délégation des clics sur les étagères, flèches (saut de 20 éléments) et boîtiers K7
+      // Délégation des clics et gestion tactile stricte 2 par 2 sur les étagères
       const listeCatalogue = document.getElementById('liste-catalogue');
       if (listeCatalogue) {
+        let gesteTactile = null;
+
+        listeCatalogue.addEventListener('touchstart', function (e) {
+          if (!e.touches || e.touches.length !== 1) return;
+          const rangee = e.target.closest('.rangee-cassettes');
+          if (!rangee) return;
+
+          const paires = rangee.querySelectorAll('.paire-vhs');
+          if (paires.length <= 1) return;
+
+          const pas = paires[1].offsetLeft - paires[0].offsetLeft;
+          if (pas <= 0) return;
+
+          gesteTactile = {
+            rangee: rangee,
+            paires: paires,
+            pas: pas,
+            indexDepart: Math.round(rangee.scrollLeft / pas),
+            scrollDepart: rangee.scrollLeft,
+            startX: e.touches[0].clientX,
+            startY: e.touches[0].clientY,
+            lastX: e.touches[0].clientX,
+            directionHorizontale: null
+          };
+        }, { passive: true });
+
+        listeCatalogue.addEventListener('touchmove', function (e) {
+          if (!gesteTactile || !e.touches || e.touches.length !== 1) return;
+
+          const x = e.touches[0].clientX;
+          const y = e.touches[0].clientY;
+          const dx = x - gesteTactile.startX;
+          const dy = y - gesteTactile.startY;
+          gesteTactile.lastX = x;
+
+          if (gesteTactile.directionHorizontale === null) {
+            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+            gesteTactile.directionHorizontale = Math.abs(dx) > Math.abs(dy);
+            if (gesteTactile.directionHorizontale) {
+              if (gesteTactile.rangee._snapTimer) {
+                clearTimeout(gesteTactile.rangee._snapTimer);
+              }
+              gesteTactile.rangee.style.scrollSnapType = 'none';
+            }
+          }
+
+          if (gesteTactile.directionHorizontale) {
+            e.preventDefault();
+            // Empêche de glisser de plus d'une paire (2 affiches) pendant le mouvement
+            const deltaLimite = Math.max(-gesteTactile.pas, Math.min(gesteTactile.pas, -dx));
+            gesteTactile.rangee.scrollLeft = gesteTactile.scrollDepart + deltaLimite;
+          }
+        }, { passive: false });
+
+        const terminerGesteTactile = function () {
+          if (!gesteTactile) return;
+          const g = gesteTactile;
+          gesteTactile = null;
+
+          if (!g.directionHorizontale) return;
+
+          const dx = g.lastX - g.startX;
+          let indexCible = g.indexDepart;
+          if (Math.abs(dx) >= 35) {
+            indexCible = dx < 0 ? g.indexDepart + 1 : g.indexDepart - 1;
+          }
+          indexCible = Math.max(0, Math.min(g.paires.length - 1, indexCible));
+
+          const cibleLeft = g.paires[indexCible].offsetLeft;
+          g.rangee.scrollTo({ left: cibleLeft, behavior: 'smooth' });
+
+          g.rangee._snapTimer = setTimeout(function () {
+            g.rangee.style.scrollSnapType = '';
+          }, 420);
+        };
+
+        listeCatalogue.addEventListener('touchend', terminerGesteTactile, { passive: true });
+        listeCatalogue.addEventListener('touchcancel', terminerGesteTactile, { passive: true });
+
         listeCatalogue.addEventListener('click', function (e) {
           const btnDefile = e.target.closest('[data-defile-rayon]');
           if (btnDefile) {
@@ -194,26 +273,6 @@
             if (rangee) {
               VueCatalogue.defilerDe20Elements(rangee, direction);
             }
-            return;
-          }
-
-          const puceTagCarte = e.target.closest('[data-filtrer-tag]');
-          if (puceTagCarte) {
-            e.stopPropagation();
-            const tagClique = puceTagCarte.dataset.filtrerTag;
-            const actuels = Array.isArray(App.etat.filtresCatalogue.tags)
-              ? App.etat.filtresCatalogue.tags.slice()
-              : [];
-            const idx = actuels.indexOf(tagClique);
-            if (idx === -1) {
-              actuels.push(tagClique);
-            } else {
-              actuels.splice(idx, 1);
-            }
-            App.etat.filtresCatalogue.tags = actuels;
-            VueCatalogue.rendrePucesCategories();
-            VueCatalogue.mettreAJourResumeFiltres();
-            VueCatalogue.rendreListeUniquement();
             return;
           }
 
@@ -304,19 +363,28 @@
     },
 
     /**
-     * Fait défiler une étagère de exactement 20 cassettes (soit 10 paires) vers la gauche ou la droite
+     * Fait défiler une étagère de exactement 20 cassettes (soit 10 paires) sans blocage de snap
      */
     defilerDe20Elements: function (rangee, direction) {
       const paires = rangee.querySelectorAll('.paire-vhs');
-      if (paires.length > 1) {
-        const pasUnePaire = paires[1].offsetLeft - paires[0].offsetLeft;
-        rangee.scrollBy({ left: direction * pasUnePaire * 10, behavior: 'smooth' });
-        return;
-      }
+      if (paires.length <= 1) return;
 
-      const premierBoitier = rangee.querySelector('.boitier-vhs');
-      const largeurUnitaire = premierBoitier ? (premierBoitier.offsetWidth + 14) : 175;
-      rangee.scrollBy({ left: direction * largeurUnitaire * 20, behavior: 'smooth' });
+      const pasUnePaire = paires[1].offsetLeft - paires[0].offsetLeft;
+      if (pasUnePaire <= 0) return;
+
+      const indexActuel = Math.round(rangee.scrollLeft / pasUnePaire);
+      const indexCible = Math.max(0, Math.min(paires.length - 1, indexActuel + direction * 10));
+      const positionCible = paires[indexCible].offsetLeft;
+
+      if (rangee._snapTimer) {
+        clearTimeout(rangee._snapTimer);
+      }
+      rangee.style.scrollSnapType = 'none';
+      rangee.scrollTo({ left: positionCible, behavior: 'smooth' });
+
+      rangee._snapTimer = setTimeout(function () {
+        rangee.style.scrollSnapType = '';
+      }, 650);
     },
 
     /**
@@ -903,7 +971,7 @@
     },
 
     /**
-     * Construit le HTML d'un boîtier VHS individuel avec tuile compacte scrollable et boutons Lire/Copier
+     * Construit le HTML d'un boîtier VHS individuel (sans tags sous l'affiche, tuile allégée)
      */
     construireCarteBoitierHtml: function (k7) {
       const nbVideos = k7.videos.length;
@@ -916,17 +984,7 @@
         ? '<div class="vhs-meta-ligne">' + metaParties.join(' • ') + '</div>'
         : '';
 
-      // 2. #Tags placés AVANT le support et les épisodes
-      let htmlMiniTags = '';
-      if (k7.tags.length > 0) {
-        htmlMiniTags = '<div class="vhs-ligne-tags">' +
-          k7.tags.map(function (t) {
-            return '<span class="vhs-mini-tag" data-filtrer-tag="' + App.echapperHtml(t) + '">' + App.echapperHtml(t) + '</span>';
-          }).join('') +
-        '</div>';
-      }
-
-      // 3. Support (Disque / Téléphone) + nombre d'épisodes
+      // 2. Support (Disque / Téléphone) + nombre d'épisodes
       let badgeSupportLegende = '';
       if (k7.surTelephone && k7.surDisque) {
         badgeSupportLegende = '<span class="vhs-info-puce sur-tel">Tel + Disque</span>';
@@ -937,7 +995,7 @@
       }
 
       const badgeEpisodesLegende = (k7.estDossier || nbVideos > 1)
-        ? '<span class="vhs-info-puce nb-episodes">' + nbVideos + (nbVideos > 1 ? ' ép.' : ' ép.') + '</span>'
+        ? '<span class="vhs-info-puce nb-episodes">' + nbVideos + ' ép.</span>'
         : '';
 
       const ligneInfosEncart =
@@ -946,7 +1004,7 @@
           badgeEpisodesLegende +
         '</div>';
 
-      // 4. Visuel du boîtier VHS
+      // 3. Visuel du boîtier VHS
       let contenuJaquette = '';
       if (k7.afficheUrl) {
         contenuJaquette =
@@ -962,7 +1020,7 @@
           '</div>';
       }
 
-      // 5. Boutons d'action : Lire + Copier côte à côte quand le titre n'est pas sur le téléphone
+      // 4. Boutons d'action : Lire + Copier côte à côte quand le titre n'est pas sur le téléphone
       let actionsHtml = '';
       const estFichierUnique = (nbVideos === 1 && !k7.estDossier);
 
@@ -1014,7 +1072,6 @@
           '<div class="vhs-legende">' +
             '<div class="vhs-legende-scroll">' +
               htmlMetaLigne +
-              htmlMiniTags +
               ligneInfosEncart +
             '</div>' +
             actionsHtml +
@@ -1024,7 +1081,7 @@
     },
 
     /**
-     * Construit les étagères horizontales défilables (groupées 2 par 2 pour le snap mobile)
+     * Construit les étagères horizontales défilables (groupées 2 par 2)
      */
     construireHtmlRayons: function (listeGroupes, modeTri) {
       const parRayon = {};
@@ -1044,7 +1101,7 @@
         const cassettes = parRayon[nomRayon];
         VueCatalogue.trierElements(cassettes, modeTri, true, nomRayon);
 
-        // Regroupement par paires pour que le scroll déplace les affiches 2 par 2 sur téléphone
+        // Regroupement par paires pour un défilement strict 2 par 2 sur téléphone
         const pairesHtml = [];
         for (let c = 0; c < cassettes.length; c += 2) {
           let contenuPaire = VueCatalogue.construireCarteBoitierHtml(cassettes[c]);
