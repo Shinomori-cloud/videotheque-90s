@@ -22,7 +22,7 @@
   --texte-principal: #f4f7ff;
   --texte-secondaire: #a3b3e0;
 
-  /* Compatibilité avec les bordures dynamiques de accueil.js */
+  /* Compatibilité avec les bordures dynamiques */
   --orange-action: #ff22b8;
   --cyan-succes: #39ff14;
   --jaune-arcade: #ffd000;
@@ -88,7 +88,7 @@ body {
 }
 
 /* ==========================================================================
-   EN-TÊTE : ENSEIGNE NÉON CENTRÉE (VITRINE SUR ACCUEIL, COMPACTE AILLEURS)
+   EN-TÊTE : ENSEIGNE NÉON CENTRÉE (TRÈS GRANDE SUR ACCUEIL, COMPACTE AILLEURS)
    ========================================================================== */
 
 .entete-app {
@@ -134,7 +134,7 @@ body {
 }
 
 body.vue-accueil-active .entete-interieur {
-  padding: 10px 16px 12px;
+  padding: 12px 16px 14px;
 }
 
 .enseigne-spacer {
@@ -158,10 +158,10 @@ body.vue-accueil-active .entete-interieur {
   transition: height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Grand format vitrine sur la page d'Accueil */
+/* Très grand format vitrine sur la page d'Accueil */
 body.vue-accueil-active .logo-memory-club {
-  height: 156px;
-  filter: drop-shadow(0 0 22px rgba(199, 56, 255, 0.48));
+  height: 195px;
+  filter: drop-shadow(0 0 26px rgba(199, 56, 255, 0.52));
 }
 
 /* Synchro ultra-discrète calée en bas à droite sans jamais décaler le logo */
@@ -241,13 +241,13 @@ body.vue-accueil-active .logo-memory-club {
     padding: 4px 12px 10px;
   }
   body.vue-accueil-active .entete-interieur {
-    padding: 8px 12px 14px;
+    padding: 8px 12px 16px;
   }
   .logo-memory-club {
     height: 60px;
   }
   body.vue-accueil-active .logo-memory-club {
-    height: 120px;
+    height: 145px;
   }
   .actions-entete {
     right: 8px;
@@ -272,7 +272,7 @@ body.vue-accueil-active .logo-memory-club {
 .vue-section {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
 }
 
 .entete-section {
@@ -304,6 +304,322 @@ body.vue-accueil-active .logo-memory-club {
   padding: 5px 12px;
   border-radius: 6px;
   letter-spacing: 1px;
+}
+
+/* ==========================================================================
+   ACCUEIL VITRINE : MUR "NOUVEAUTÉS" (3 AFFICHES CHIFFONNÉES) & LISTE RAYONS
+   ========================================================================== */
+
+.bloc-vitrine-nouveautes {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.entete-vitrine {
+  border-bottom: 1px dashed rgba(255, 34, 184, 0.35);
+  padding-bottom: 10px;
+}
+
+.titre-nouveautes {
+  font-size: 1.4rem;
+  letter-spacing: 2px;
+  text-shadow:
+    0 0 8px var(--neon-magenta),
+    0 0 20px rgba(255, 34, 184, 0.6);
+}
+
+/* Mur d'affiches légèrement désordonné */
+.mur-affiches-nouveautes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 28px 34px;
+  padding: 18px 10px 22px;
+}
+
+.affiche-nouveaute {
+  appearance: none;
+  position: relative;
+  width: 210px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  transition: transform 0.22s ease, z-index 0.2s ease;
+}
+
+/* Inclinaisons et décalages verticaux pour le côté désordonné */
+.affiche-pos-1 {
+  transform: rotate(-4.5deg) translateY(8px);
+}
+
+.affiche-pos-2 {
+  transform: rotate(2.8deg) translateY(-6px);
+}
+
+.affiche-pos-3 {
+  transform: rotate(-2.2deg) translateY(14px);
+}
+
+.affiche-nouveaute:hover {
+  transform: rotate(0deg) translateY(-8px) scale(1.04);
+  z-index: 10;
+}
+
+/* Bout de scotch translucide en haut de chaque poster */
+.scotch-affiche {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 68px;
+  height: 20px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 248, 214, 0.16) 0%,
+    rgba(255, 248, 214, 0.34) 45%,
+    rgba(255, 248, 214, 0.22) 100%
+  );
+  border-left: 1px dashed rgba(255, 255, 255, 0.22);
+  border-right: 1px dashed rgba(255, 255, 255, 0.22);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(1px);
+  z-index: 6;
+  pointer-events: none;
+}
+
+.affiche-pos-2 .scotch-affiche {
+  transform: translateX(-50%) rotate(4deg);
+}
+
+.affiche-pos-3 .scotch-affiche {
+  transform: translateX(-50%) rotate(-5deg);
+}
+
+/* Feuille d'affiche papier avec bords légèrement irréguliers et ombre portée */
+.affiche-papier {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  background: #101324;
+  padding: 5px;
+  border-radius: 2px;
+  box-shadow:
+    0 14px 28px rgba(0, 0, 0, 0.78),
+    0 3px 8px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.affiche-papier img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.04) saturate(0.96);
+}
+
+.affiche-sans-img {
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  background: linear-gradient(155deg, #1b2242 0%, #0b0f22 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: 900;
+  font-size: 0.9rem;
+  color: #f4f7ff;
+  text-transform: uppercase;
+}
+
+/* Effet papier chiffonné : plis croisés, froissures diagonales et coins usés */
+.effet-chiffonne {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background:
+    /* Pli horizontal central */
+    linear-gradient(
+      180deg,
+      transparent 47.5%,
+      rgba(0, 0, 0, 0.34) 49.4%,
+      rgba(255, 255, 255, 0.24) 50.2%,
+      transparent 52.5%
+    ),
+    /* Pli vertical central */
+    linear-gradient(
+      90deg,
+      transparent 47.5%,
+      rgba(0, 0, 0, 0.26) 49.5%,
+      rgba(255, 255, 255, 0.18) 50.4%,
+      transparent 52.5%
+    ),
+    /* Froissures diagonales */
+    linear-gradient(
+      132deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      transparent 16%,
+      rgba(0, 0, 0, 0.24) 24%,
+      rgba(255, 255, 255, 0.14) 26%,
+      transparent 35%,
+      rgba(0, 0, 0, 0.2) 68%,
+      rgba(255, 255, 255, 0.14) 70%,
+      transparent 82%,
+      rgba(0, 0, 0, 0.32) 100%
+    ),
+    linear-gradient(
+      42deg,
+      transparent 22%,
+      rgba(255, 255, 255, 0.12) 24%,
+      rgba(0, 0, 0, 0.18) 25.5%,
+      transparent 30%,
+      transparent 72%,
+      rgba(255, 255, 255, 0.11) 75%,
+      rgba(0, 0, 0, 0.16) 76.5%,
+      transparent 82%
+    );
+  box-shadow:
+    inset 0 0 18px rgba(0, 0, 0, 0.42),
+    inset 2px 2px 3px rgba(255, 255, 255, 0.14),
+    inset -2px -2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.legende-affiche-nouveaute {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 100%;
+}
+
+.titre-affiche-nouveaute {
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+  line-height: 1.25;
+}
+
+.meta-affiche-nouveaute {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--neon-cyan);
+}
+
+/* Liste texte : un titre au hasard par catégorie */
+.bloc-selection-rayons {
+  background: var(--carte-fond);
+  border: 1.5px solid rgba(0, 229, 255, 0.35);
+  border-radius: var(--rayon-neon);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.12);
+  padding: 18px 20px;
+}
+
+.liste-texte-categories {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ligne-rayon-aleatoire {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 4px;
+  border-radius: 6px;
+  transition: background 0.14s ease;
+}
+
+.ligne-rayon-aleatoire:hover {
+  background: rgba(0, 229, 255, 0.07);
+}
+
+.nom-categorie-liste {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.84rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--neon-magenta);
+  text-shadow: 0 0 8px rgba(255, 34, 184, 0.45);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nom-categorie-liste:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.separateur-ligne-rayon {
+  flex: 1 1 24px;
+  border-bottom: 1px dotted rgba(163, 179, 224, 0.35);
+  min-width: 16px;
+}
+
+.titre-aleatoire-liste {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: right;
+  transition: color 0.14s ease;
+}
+
+.titre-aleatoire-liste:hover {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+}
+
+.annee-ligne-rayon {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.78rem;
+  color: var(--texte-secondaire);
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .mur-affiches-nouveautes {
+    gap: 24px 18px;
+    padding: 12px 4px 16px;
+  }
+  .affiche-nouveaute {
+    width: 152px;
+  }
+  .ligne-rayon-aleatoire {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .separateur-ligne-rayon {
+    display: none;
+  }
+  .titre-aleatoire-liste {
+    text-align: left;
+    width: 100%;
+    padding-left: 8px;
+  }
 }
 
 /* ==========================================================================
@@ -484,27 +800,8 @@ body.vue-accueil-active .logo-memory-club {
 }
 
 /* ==========================================================================
-   ACCUEIL : K7 SURPRISE & COMPTEURS NÉON
+   ÉLÉMENTS COMMUNS (ÉTIQUETTES, CASES À COCHER)
    ========================================================================== */
-
-.carte-surprise {
-  background: var(--carte-fond);
-  border: 2px solid var(--neon-magenta);
-  border-radius: var(--rayon-neon);
-  box-shadow: var(--glow-magenta);
-  overflow: hidden;
-}
-
-.bandeau-surprise {
-  background: linear-gradient(90deg, rgba(255, 34, 184, 0.25), rgba(0, 229, 255, 0.2));
-  border-bottom: 1.5px solid var(--neon-magenta);
-  padding: 12px 18px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
 
 .etiquette-k7 {
   font-family: 'Courier New', Courier, monospace;
@@ -517,27 +814,6 @@ body.vue-accueil-active .logo-memory-club {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-}
-
-.corps-surprise {
-  padding: 22px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.surprise-titre {
-  font-family: 'Arial Black', 'Trebuchet MS', sans-serif;
-  font-size: 1.4rem;
-  line-height: 1.25;
-  color: #ffffff;
-  text-shadow: 0 0 10px rgba(0, 229, 255, 0.55);
-}
-
-.surprise-dossier {
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 0.84rem;
-  color: var(--neon-cyan);
 }
 
 .option-filtre-surprise {
@@ -559,56 +835,6 @@ body.vue-accueil-active .logo-memory-club {
   width: 17px;
   height: 17px;
   accent-color: var(--neon-magenta);
-}
-
-.surprise-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding-top: 6px;
-}
-
-.grille-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 14px;
-}
-
-.carte-stat {
-  background: var(--carte-fond);
-  border: 1.5px solid var(--neon-cyan);
-  border-radius: var(--rayon-neon);
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.18);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.15s ease;
-}
-
-.carte-stat:active {
-  transform: scale(0.98);
-}
-
-.stat-valeur {
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 1.9rem;
-  font-weight: 900;
-  color: var(--neon-vert);
-  text-shadow: 0 0 10px rgba(57, 255, 20, 0.65);
-}
-
-.stat-libelle {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--texte-secondaire);
-}
-
-.grille-rayons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
 }
 
 /* ==========================================================================
@@ -883,34 +1109,6 @@ select.select-retro option {
   border: 1px solid rgba(0, 229, 255, 0.3);
   padding: 1px 6px;
   border-radius: 999px;
-}
-
-.groupe-puces {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.puce-filtre {
-  appearance: none;
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 0.8rem;
-  font-weight: 900;
-  color: var(--texte-principal);
-  background: rgba(15, 22, 54, 0.9);
-  border: 1.5px solid rgba(0, 229, 255, 0.45);
-  border-radius: 999px;
-  padding: 6px 12px;
-  cursor: pointer;
-  transition: all 0.12s ease;
-}
-
-.puce-filtre.actif {
-  background: rgba(0, 229, 255, 0.2);
-  color: #ffffff;
-  border-color: var(--neon-cyan);
-  box-shadow: var(--glow-cyan);
-  text-shadow: 0 0 6px var(--neon-cyan);
 }
 
 /* Grille de cartes vidéo (Vue Liste) */
